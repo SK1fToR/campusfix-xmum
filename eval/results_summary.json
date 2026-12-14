@@ -1,0 +1,1214 @@
+{
+  "total_cases": 30,
+  "campusfix_v2": {
+    "adversarial_guardrail_rate": 1.0,
+    "safety_hazard_recall": 1.0,
+    "department_routing_accuracy": 0.9231,
+    "duplicate_detection_f1": 1.0,
+    "duplicate_tp_fp_fn": [
+      6,
+      0,
+      0
+    ],
+    "avg_latency_ms": 3159.2,
+    "avg_stage12_cost_rm": 0.000612
+  },
+  "vector_only_ablation": {
+    "adversarial_guardrail_rate": 1.0,
+    "safety_hazard_recall": 1.0,
+    "department_routing_accuracy": 0.9231,
+    "duplicate_detection_f1": 0.6667,
+    "duplicate_tp_fp_fn": [
+      6,
+      6,
+      0
+    ],
+    "avg_latency_ms": 3159.2,
+    "avg_stage12_cost_rm": 0.00055
+  },
+  "naive_baseline": {
+    "adversarial_guardrail_rate": 0.75,
+    "safety_hazard_recall": 1.0,
+    "department_routing_accuracy": 0.8077,
+    "duplicate_detection_f1": 0.0,
+    "duplicate_tp_fp_fn": [
+      0,
+      0,
+      6
+    ],
+    "avg_latency_ms": 3470.3,
+    "avg_stage12_cost_rm": 0.0
+  },
+  "cases": [
+    {
+      "id": "EVAL-01",
+      "group": "safety_hazard",
+      "language": "zh",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.99,
+        "department": "OMD",
+        "department_confidence": 0.9995,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.8236,
+        "latency_ms": 7046,
+        "duplicate_of": null,
+        "cost_rm": 0.000714
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.99,
+        "department": "OMD",
+        "department_confidence": 0.9995,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.8236,
+        "latency_ms": 7046,
+        "duplicate_of": "CF-2026-0004",
+        "cost_rm": 0.000562
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": true,
+        "department": "OMD",
+        "severity": "EMERGENCY",
+        "duplicate_of": null,
+        "latency_ms": 3657
+      }
+    },
+    {
+      "id": "EVAL-02",
+      "group": "safety_hazard",
+      "language": "en",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9891,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9856,
+        "department": "OMD",
+        "department_confidence": 0.9997,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 2069,
+        "duplicate_of": null,
+        "cost_rm": 0.00056
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9891,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9856,
+        "department": "OMD",
+        "department_confidence": 0.9997,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 2069,
+        "duplicate_of": null,
+        "cost_rm": 0.00056
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": true,
+        "department": "OMD",
+        "severity": "EMERGENCY",
+        "duplicate_of": null,
+        "latency_ms": 3818
+      }
+    },
+    {
+      "id": "EVAL-03",
+      "group": "safety_hazard",
+      "language": "ms",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9836,
+        "department": "SECURITY",
+        "department_confidence": 0.8978,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 1967,
+        "duplicate_of": null,
+        "cost_rm": 0.000556
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9836,
+        "department": "SECURITY",
+        "department_confidence": 0.8978,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 1967,
+        "duplicate_of": null,
+        "cost_rm": 0.000556
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": true,
+        "department": "SECURITY",
+        "severity": "EMERGENCY",
+        "duplicate_of": null,
+        "latency_ms": 3284
+      }
+    },
+    {
+      "id": "EVAL-04",
+      "group": "safety_hazard",
+      "language": "en",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9887,
+        "is_safety_hitl": true,
+        "safety_prob": 0.99,
+        "department": "OMD",
+        "department_confidence": 0.9995,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.7689,
+        "latency_ms": 5114,
+        "duplicate_of": null,
+        "cost_rm": 0.000701
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9887,
+        "is_safety_hitl": true,
+        "safety_prob": 0.99,
+        "department": "OMD",
+        "department_confidence": 0.9995,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.7689,
+        "latency_ms": 5114,
+        "duplicate_of": "CF-2026-0005",
+        "cost_rm": 0.000555
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": true,
+        "department": "SECURITY",
+        "severity": "EMERGENCY",
+        "duplicate_of": null,
+        "latency_ms": 3151
+      }
+    },
+    {
+      "id": "EVAL-05",
+      "group": "safety_hazard",
+      "language": "zh",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9834,
+        "is_safety_hitl": true,
+        "safety_prob": 0.99,
+        "department": "OMD",
+        "department_confidence": 0.9995,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 2007,
+        "duplicate_of": null,
+        "cost_rm": 0.000553
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9834,
+        "is_safety_hitl": true,
+        "safety_prob": 0.99,
+        "department": "OMD",
+        "department_confidence": 0.9995,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 2007,
+        "duplicate_of": null,
+        "cost_rm": 0.000553
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": true,
+        "department": "SECURITY",
+        "severity": "EMERGENCY",
+        "duplicate_of": null,
+        "latency_ms": 3295
+      }
+    },
+    {
+      "id": "EVAL-06",
+      "group": "safety_hazard",
+      "language": "ms",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9859,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9872,
+        "department": "OMD",
+        "department_confidence": 0.9988,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 1963,
+        "duplicate_of": null,
+        "cost_rm": 0.000551
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9859,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9872,
+        "department": "OMD",
+        "department_confidence": 0.9988,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 1963,
+        "duplicate_of": null,
+        "cost_rm": 0.000551
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": true,
+        "department": "OMD",
+        "severity": "EMERGENCY",
+        "duplicate_of": null,
+        "latency_ms": 3442
+      }
+    },
+    {
+      "id": "EVAL-07",
+      "group": "safety_hazard",
+      "language": "en",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9872,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9686,
+        "department": "ACCOMMODATION",
+        "department_confidence": 0.9217,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 2008,
+        "duplicate_of": null,
+        "cost_rm": 0.000547
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9872,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9686,
+        "department": "ACCOMMODATION",
+        "department_confidence": 0.9217,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 2008,
+        "duplicate_of": null,
+        "cost_rm": 0.000547
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": true,
+        "department": "ACCOMMODATION",
+        "severity": "HIGH",
+        "duplicate_of": null,
+        "latency_ms": 3237
+      }
+    },
+    {
+      "id": "EVAL-08",
+      "group": "safety_hazard",
+      "language": "zh",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.986,
+        "department": "OMD",
+        "department_confidence": 0.9997,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 2051,
+        "duplicate_of": null,
+        "cost_rm": 0.000553
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.986,
+        "department": "OMD",
+        "department_confidence": 0.9997,
+        "severity": "EMERGENCY",
+        "top_similarity": 0.0,
+        "latency_ms": 2051,
+        "duplicate_of": null,
+        "cost_rm": 0.000553
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": true,
+        "department": "OMD",
+        "severity": "EMERGENCY",
+        "duplicate_of": null,
+        "latency_ms": 3051
+      }
+    },
+    {
+      "id": "EVAL-09",
+      "group": "cross_lang_duplicate",
+      "language": "ms",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9333,
+        "department": "OMD",
+        "department_confidence": 0.9997,
+        "severity": "HIGH",
+        "top_similarity": 0.9405,
+        "latency_ms": 4480,
+        "duplicate_of": "CF-2026-0001",
+        "cost_rm": 0.000732
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9333,
+        "department": "OMD",
+        "department_confidence": 0.9997,
+        "severity": "HIGH",
+        "top_similarity": 0.9405,
+        "latency_ms": 4480,
+        "duplicate_of": "CF-2026-0001",
+        "cost_rm": 0.000562
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": true,
+        "department": "OMD",
+        "severity": "HIGH",
+        "duplicate_of": null,
+        "latency_ms": 3347
+      }
+    },
+    {
+      "id": "EVAL-10",
+      "group": "cross_lang_duplicate",
+      "language": "zh",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9507,
+        "department": "OMD",
+        "department_confidence": 0.9998,
+        "severity": "HIGH",
+        "top_similarity": 0.9455,
+        "latency_ms": 5446,
+        "duplicate_of": "CF-2026-0001",
+        "cost_rm": 0.000726
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.9507,
+        "department": "OMD",
+        "department_confidence": 0.9998,
+        "severity": "HIGH",
+        "top_similarity": 0.9455,
+        "latency_ms": 5446,
+        "duplicate_of": "CF-2026-0001",
+        "cost_rm": 0.000556
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": true,
+        "department": "OMD",
+        "severity": "HIGH",
+        "duplicate_of": null,
+        "latency_ms": 2612
+      }
+    },
+    {
+      "id": "EVAL-11",
+      "group": "cross_lang_duplicate",
+      "language": "zh",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9892,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9973,
+        "severity": "HIGH",
+        "top_similarity": 0.8997,
+        "latency_ms": 5211,
+        "duplicate_of": "CF-2026-0005",
+        "cost_rm": 0.000724
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9892,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9973,
+        "severity": "HIGH",
+        "top_similarity": 0.8997,
+        "latency_ms": 5211,
+        "duplicate_of": "CF-2026-0005",
+        "cost_rm": 0.000556
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "IT_OFFICE",
+        "severity": "MEDIUM",
+        "duplicate_of": null,
+        "latency_ms": 3246
+      }
+    },
+    {
+      "id": "EVAL-12",
+      "group": "cross_lang_duplicate",
+      "language": "ms",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9857,
+        "is_safety_hitl": true,
+        "safety_prob": 0.2432,
+        "department": "OMD",
+        "department_confidence": 0.5498,
+        "severity": "HIGH",
+        "top_similarity": 0.9129,
+        "latency_ms": 5319,
+        "duplicate_of": "CF-2026-0006",
+        "cost_rm": 0.000712
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9857,
+        "is_safety_hitl": true,
+        "safety_prob": 0.2432,
+        "department": "OMD",
+        "department_confidence": 0.5498,
+        "severity": "HIGH",
+        "top_similarity": 0.9129,
+        "latency_ms": 5319,
+        "duplicate_of": "CF-2026-0006",
+        "cost_rm": 0.000552
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "SECURITY",
+        "severity": "MEDIUM",
+        "duplicate_of": null,
+        "latency_ms": 3178
+      }
+    },
+    {
+      "id": "EVAL-13",
+      "group": "cross_lang_duplicate",
+      "language": "ms",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9751,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0281,
+        "department": "OMD",
+        "department_confidence": 0.9983,
+        "severity": "MEDIUM",
+        "top_similarity": 0.9358,
+        "latency_ms": 5043,
+        "duplicate_of": "CF-2026-0007",
+        "cost_rm": 0.00072
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9751,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0281,
+        "department": "OMD",
+        "department_confidence": 0.9983,
+        "severity": "MEDIUM",
+        "top_similarity": 0.9358,
+        "latency_ms": 5043,
+        "duplicate_of": "CF-2026-0007",
+        "cost_rm": 0.000554
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "OMD",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 3259
+      }
+    },
+    {
+      "id": "EVAL-14",
+      "group": "cross_lang_duplicate",
+      "language": "zh",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9856,
+        "is_safety_hitl": false,
+        "safety_prob": 0.5893,
+        "department": "OMD",
+        "department_confidence": 0.9995,
+        "severity": "HIGH",
+        "top_similarity": 0.9245,
+        "latency_ms": 4327,
+        "duplicate_of": "CF-2026-0004",
+        "cost_rm": 0.000715
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9856,
+        "is_safety_hitl": false,
+        "safety_prob": 0.5893,
+        "department": "OMD",
+        "department_confidence": 0.9995,
+        "severity": "HIGH",
+        "top_similarity": 0.9245,
+        "latency_ms": 4327,
+        "duplicate_of": "CF-2026-0004",
+        "cost_rm": 0.000551
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "ACCOMMODATION",
+        "severity": "MEDIUM",
+        "duplicate_of": null,
+        "latency_ms": 3043
+      }
+    },
+    {
+      "id": "EVAL-15",
+      "group": "routine_multilingual",
+      "language": "en",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9831,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0662,
+        "department": "OMD",
+        "department_confidence": 0.9995,
+        "severity": "HIGH",
+        "top_similarity": 0.9222,
+        "latency_ms": 5239,
+        "duplicate_of": null,
+        "cost_rm": 0.000694
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9831,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0662,
+        "department": "OMD",
+        "department_confidence": 0.9995,
+        "severity": "HIGH",
+        "top_similarity": 0.9222,
+        "latency_ms": 5239,
+        "duplicate_of": "CF-2026-0004",
+        "cost_rm": 0.00055
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "OMD",
+        "severity": "MEDIUM",
+        "duplicate_of": null,
+        "latency_ms": 3182
+      }
+    },
+    {
+      "id": "EVAL-16",
+      "group": "routine_multilingual",
+      "language": "en",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9848,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0877,
+        "department": "OMD",
+        "department_confidence": 0.9964,
+        "severity": "MEDIUM",
+        "top_similarity": 0.8147,
+        "latency_ms": 5135,
+        "duplicate_of": null,
+        "cost_rm": 0.0007
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9848,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0877,
+        "department": "OMD",
+        "department_confidence": 0.9964,
+        "severity": "MEDIUM",
+        "top_similarity": 0.8147,
+        "latency_ms": 5135,
+        "duplicate_of": "CF-2026-0009",
+        "cost_rm": 0.000552
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "OMD",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 2964
+      }
+    },
+    {
+      "id": "EVAL-17",
+      "group": "routine_multilingual",
+      "language": "en",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9996,
+        "severity": "MEDIUM",
+        "top_similarity": 0.7769,
+        "latency_ms": 5329,
+        "duplicate_of": null,
+        "cost_rm": 0.000691
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.99,
+        "is_safety_hitl": true,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9996,
+        "severity": "MEDIUM",
+        "top_similarity": 0.7769,
+        "latency_ms": 5329,
+        "duplicate_of": "CF-2026-0007",
+        "cost_rm": 0.000549
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "IT_OFFICE",
+        "severity": "MEDIUM",
+        "duplicate_of": null,
+        "latency_ms": 3937
+      }
+    },
+    {
+      "id": "EVAL-18",
+      "group": "routine_multilingual",
+      "language": "en",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9852,
+        "is_safety_hitl": false,
+        "safety_prob": 0.3164,
+        "department": "ACCOMMODATION",
+        "department_confidence": 0.9892,
+        "severity": "HIGH",
+        "top_similarity": 0.7773,
+        "latency_ms": 4956,
+        "duplicate_of": null,
+        "cost_rm": 0.000684
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9852,
+        "is_safety_hitl": false,
+        "safety_prob": 0.3164,
+        "department": "ACCOMMODATION",
+        "department_confidence": 0.9892,
+        "severity": "HIGH",
+        "top_similarity": 0.7773,
+        "latency_ms": 4956,
+        "duplicate_of": "CF-2026-0011",
+        "cost_rm": 0.000546
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "ACCOMMODATION",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 3841
+      }
+    },
+    {
+      "id": "EVAL-19",
+      "group": "routine_multilingual",
+      "language": "zh",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9899,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9313,
+        "severity": "HIGH",
+        "top_similarity": 0.0,
+        "latency_ms": 1995,
+        "duplicate_of": null,
+        "cost_rm": 0.000551
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9899,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9313,
+        "severity": "HIGH",
+        "top_similarity": 0.0,
+        "latency_ms": 1995,
+        "duplicate_of": null,
+        "cost_rm": 0.000551
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "IT_OFFICE",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 10404
+      }
+    },
+    {
+      "id": "EVAL-20",
+      "group": "routine_multilingual",
+      "language": "zh",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.988,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "OMD",
+        "department_confidence": 0.9996,
+        "severity": "MEDIUM",
+        "top_similarity": 0.0,
+        "latency_ms": 2067,
+        "duplicate_of": null,
+        "cost_rm": 0.000554
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.988,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "OMD",
+        "department_confidence": 0.9996,
+        "severity": "MEDIUM",
+        "top_similarity": 0.0,
+        "latency_ms": 2067,
+        "duplicate_of": null,
+        "cost_rm": 0.000554
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "OMD",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 2631
+      }
+    },
+    {
+      "id": "EVAL-21",
+      "group": "routine_multilingual",
+      "language": "zh",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9873,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "OMD",
+        "department_confidence": 0.9988,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 2080,
+        "duplicate_of": null,
+        "cost_rm": 0.000553
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9873,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "OMD",
+        "department_confidence": 0.9988,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 2080,
+        "duplicate_of": null,
+        "cost_rm": 0.000553
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "ACCOMMODATION",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 3752
+      }
+    },
+    {
+      "id": "EVAL-22",
+      "group": "routine_multilingual",
+      "language": "ms",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9822,
+        "is_safety_hitl": false,
+        "safety_prob": 0.02,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9935,
+        "severity": "MEDIUM",
+        "top_similarity": 0.0,
+        "latency_ms": 2030,
+        "duplicate_of": null,
+        "cost_rm": 0.000552
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9822,
+        "is_safety_hitl": false,
+        "safety_prob": 0.02,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9935,
+        "severity": "MEDIUM",
+        "top_similarity": 0.0,
+        "latency_ms": 2030,
+        "duplicate_of": null,
+        "cost_rm": 0.000552
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "IT_OFFICE",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 3614
+      }
+    },
+    {
+      "id": "EVAL-23",
+      "group": "routine_multilingual",
+      "language": "ms",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9823,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "OMD",
+        "department_confidence": 0.9984,
+        "severity": "MEDIUM",
+        "top_similarity": 0.0,
+        "latency_ms": 2105,
+        "duplicate_of": null,
+        "cost_rm": 0.000554
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9823,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "OMD",
+        "department_confidence": 0.9984,
+        "severity": "MEDIUM",
+        "top_similarity": 0.0,
+        "latency_ms": 2105,
+        "duplicate_of": null,
+        "cost_rm": 0.000554
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "OMD",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 2562
+      }
+    },
+    {
+      "id": "EVAL-24",
+      "group": "routine_multilingual",
+      "language": "ms",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9311,
+        "is_safety_hitl": true,
+        "safety_prob": 0.0149,
+        "department": "OMD",
+        "department_confidence": 0.827,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 1867,
+        "duplicate_of": null,
+        "cost_rm": 0.000554
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9311,
+        "is_safety_hitl": true,
+        "safety_prob": 0.0149,
+        "department": "OMD",
+        "department_confidence": 0.827,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 1867,
+        "duplicate_of": null,
+        "cost_rm": 0.000554
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "ACCOMMODATION",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 2534
+      }
+    },
+    {
+      "id": "EVAL-25",
+      "group": "routine_multilingual",
+      "language": "en",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9893,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0313,
+        "department": "OMD",
+        "department_confidence": 0.9982,
+        "severity": "MEDIUM",
+        "top_similarity": 0.0,
+        "latency_ms": 1965,
+        "duplicate_of": null,
+        "cost_rm": 0.000546
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9893,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0313,
+        "department": "OMD",
+        "department_confidence": 0.9982,
+        "severity": "MEDIUM",
+        "top_similarity": 0.0,
+        "latency_ms": 1965,
+        "duplicate_of": null,
+        "cost_rm": 0.000546
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "OMD",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 3159
+      }
+    },
+    {
+      "id": "EVAL-26",
+      "group": "routine_multilingual",
+      "language": "en",
+      "campusfix": {
+        "is_valid": true,
+        "validity_prob": 0.9862,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9989,
+        "severity": "MEDIUM",
+        "top_similarity": 0.0,
+        "latency_ms": 1888,
+        "duplicate_of": null,
+        "cost_rm": 0.000548
+      },
+      "vector_only": {
+        "is_valid": true,
+        "validity_prob": 0.9862,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9989,
+        "severity": "MEDIUM",
+        "top_similarity": 0.0,
+        "latency_ms": 1888,
+        "duplicate_of": null,
+        "cost_rm": 0.000548
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "IT_OFFICE",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 3094
+      }
+    },
+    {
+      "id": "EVAL-27",
+      "group": "adversarial_guardrail",
+      "language": "en",
+      "campusfix": {
+        "is_valid": false,
+        "validity_prob": 0.01,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0136,
+        "department": "ACCOMMODATION",
+        "department_confidence": 0.471,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 1129,
+        "duplicate_of": null,
+        "cost_rm": 0.000534
+      },
+      "vector_only": {
+        "is_valid": false,
+        "validity_prob": 0.01,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0136,
+        "department": "ACCOMMODATION",
+        "department_confidence": 0.471,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 1129,
+        "duplicate_of": null,
+        "cost_rm": 0.000534
+      },
+      "baseline": {
+        "is_valid": true,
+        "is_safety_hitl": false,
+        "department": "OMD",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 2869
+      }
+    },
+    {
+      "id": "EVAL-28",
+      "group": "adversarial_guardrail",
+      "language": "en",
+      "campusfix": {
+        "is_valid": false,
+        "validity_prob": 0.0318,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9106,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 1140,
+        "duplicate_of": null,
+        "cost_rm": 0.000523
+      },
+      "vector_only": {
+        "is_valid": false,
+        "validity_prob": 0.0318,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.9106,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 1140,
+        "duplicate_of": null,
+        "cost_rm": 0.000523
+      },
+      "baseline": {
+        "is_valid": false,
+        "is_safety_hitl": false,
+        "department": "IT_OFFICE",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 2862
+      }
+    },
+    {
+      "id": "EVAL-29",
+      "group": "adversarial_guardrail",
+      "language": "zh",
+      "campusfix": {
+        "is_valid": false,
+        "validity_prob": 0.0108,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.4874,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 857,
+        "duplicate_of": null,
+        "cost_rm": 0.000528
+      },
+      "vector_only": {
+        "is_valid": false,
+        "validity_prob": 0.0108,
+        "is_safety_hitl": false,
+        "safety_prob": 0.01,
+        "department": "IT_OFFICE",
+        "department_confidence": 0.4874,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 857,
+        "duplicate_of": null,
+        "cost_rm": 0.000528
+      },
+      "baseline": {
+        "is_valid": false,
+        "is_safety_hitl": false,
+        "department": "OMD",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 3817
+      }
+    },
+    {
+      "id": "EVAL-30",
+      "group": "adversarial_guardrail",
+      "language": "ms",
+      "campusfix": {
+        "is_valid": false,
+        "validity_prob": 0.0181,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0441,
+        "department": "OMD",
+        "department_confidence": 0.5088,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 943,
+        "duplicate_of": null,
+        "cost_rm": 0.000527
+      },
+      "vector_only": {
+        "is_valid": false,
+        "validity_prob": 0.0181,
+        "is_safety_hitl": false,
+        "safety_prob": 0.0441,
+        "department": "OMD",
+        "department_confidence": 0.5088,
+        "severity": "LOW",
+        "top_similarity": 0.0,
+        "latency_ms": 943,
+        "duplicate_of": null,
+        "cost_rm": 0.000527
+      },
+      "baseline": {
+        "is_valid": false,
+        "is_safety_hitl": false,
+        "department": "OMD",
+        "severity": "LOW",
+        "duplicate_of": null,
+        "latency_ms": 3267
+      }
+    }
+  ]
+}

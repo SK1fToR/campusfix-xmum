@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XMUM CampusFix — Official Campus Maintenance &amp; Safety Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: "class" };
+  </script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="antialiased min-h-screen flex flex-col font-sans">
+
+  <!-- ==================== OFFICIAL XMUM INSTITUTIONAL HEADER ==================== -->
+  <header style="background-color: var(--xmum-navy);" class="text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <!-- Custom Academic Emblem (Zero external image assets) -->
+        <div class="w-11 h-11 rounded-full bg-white/10 border-2 border-[#f6b618] flex items-center justify-center shrink-0">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3L2 8l10 5 10-5-10-5z" stroke="#f6b618" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M6 10.5v5.5c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-5.5" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" />
+            <path d="M20 9v6" stroke="#f6b618" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-base font-bold tracking-tight text-white">XMUM CampusFix</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-[#f6b618] text-[#122e66] font-bold">e-Services Portal</span>
+          </div>
+          <div class="text-xs text-blue-100/90">Xiamen University Malaysia · 厦门大学马来西亚分校</div>
+        </div>
+      </div>
+
+      <!-- Primary 4-Tab View Switcher -->
+      <nav aria-label="Primary portal navigation" class="flex items-center gap-1 bg-white/10 p-1 rounded-xl overflow-x-auto max-w-full">
+        <button type="button" data-view="student" class="nav-pill active px-3 py-1.5 rounded-lg text-xs whitespace-nowrap">
+          Report an Issue
+        </button>
+        <button type="button" data-view="track" class="nav-pill px-3 py-1.5 rounded-lg text-xs whitespace-nowrap">
+          Track My Ticket
+        </button>
+        <button type="button" data-view="staff" class="nav-pill px-3 py-1.5 rounded-lg text-xs whitespace-nowrap flex items-center gap-1.5">
+          <span>OMD Staff Portal</span>
+          <span id="nav-hitl-badge" class="hidden px-1.5 py-0.5 rounded-full text-xs font-bold bg-red-500 text-white leading-none">0</span>
+        </button>
+        <button type="button" data-view="judge" class="nav-pill px-3 py-1.5 rounded-lg text-xs whitespace-nowrap">
+          Judge Split Demo
+        </button>
+      </nav>
+
+      <!-- Right Utility Controls -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="health-pill" title="Backend API & daily spend status" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 border border-white/15 text-blue-100">
+          <span id="health-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="health-text">Connecting...</span>
+        </span>
+        <button id="btn-qr-modal" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/20 text-white transition">
+          Room QR
+        </button>
+        <button id="btn-theme-toggle" type="button" title="Switch to dark mode" aria-label="Switch to dark mode" aria-pressed="false" class="theme-toggle-btn w-9 h-9 rounded-full inline-flex items-center justify-center bg-white/15 hover:bg-white/25 border border-white/20 text-white transition focus:outline-none focus:ring-2 focus:ring-[#f6b618]/80 shrink-0">
+          <!-- Moon Icon (shown in Light Mode to switch to Dark) -->
+          <svg id="icon-moon" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <!-- Sun Icon (shown in Dark Mode to switch to Light) -->
+          <svg id="icon-sun" class="hidden w-[18px] h-[18px] text-[#f6b618]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <span id="theme-toggle-sr" class="sr-only">Switch to dark mode</span>
+        </button>
+      </div>
+    </div>
+    <!-- XMUM Heritage Gold Accent Bar -->
+    <div class="h-1 w-full bg-[#f6b618]"></div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== VIEWS 1 & 4: SHARED INTAKE + OPTIONAL JUDGE INSPECTOR ==================== -->
+    <section id="view-intake-workspace" class="space-y-6">
+
+      <!-- View 1 Only: Institutional Welcome, XMUM Campus Trust Strip & 6 Quick-Issue Category Tiles -->
+      <div id="student-hero-section" class="space-y-5">
+        <div class="surface-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#1c449c] dark:text-blue-300">Campus Maintenance &amp; Safety Helpdesk</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">Zero-PNC Protected</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold leading-snug">Report a campus fault in 10 seconds — in English, 中文, or Bahasa Melayu.</h1>
+            <p class="text-sm muted-text">
+              Covers OMD Facilities (B1-G13), Accommodation (B1-107), IT Office (B1-G09 / A3), and Campus Security. Every photo has GPS &amp; EXIF metadata stripped automatically.
+            </p>
+          </div>
+
+          <!-- XMUM Campus Trust Strip -->
+          <div class="subtle-box rounded-xl p-3.5 text-xs space-y-1.5 min-w-[260px]">
+            <div class="font-bold text-[#122e66] dark:text-blue-200">XMUM Campus Trust &amp; Privacy Strip</div>
+            <div class="muted-text">• CAS SSO Hashed Pseudonym (No Student ID stored)</div>
+            <div class="muted-text">• Block-Level Wi-Fi + Room QR Anti-Spoofing</div>
+            <div class="muted-text">• Automatic EXIF/GPS Photo Strip &amp; Zero-PNC Guard</div>
+            <div class="text-red-600 dark:text-red-400 font-bold pt-1">24h Emergency OMD Hotline: +60 17-313 5947</div>
+          </div>
+        </div>
+
+        <!-- 6 Visual Quick-Issue Category Tiles -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-sm font-bold">1. What kind of issue are you reporting?</h2>
+            <span class="text-xs muted-text">Tap a tile to highlight &amp; pre-fill a starter description (optional)</span>
+          </div>
+          <div id="category-tiles" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <button type="button" data-cat="HVAC" data-sample="The air conditioner in my room is not cooling properly and is dripping water onto the floor." class="cat-tile rounded-xl p-3 text-left">
+              <div class="text-lg mb-1" aria-hidden="true">❄️</div>
+              <div class="text-xs font-bold">Aircon / HVAC</div>
+              <div class="text-xs muted-text">Not cool, leaking</div>
+            </button>
+            <button type="button" data-cat="ELECTRICAL" data-sample="Wall power socket is cracked and sparked when plugging in a charger, with a faint burning smell." class="cat-tile rounded-xl p-3 text-left">
+              <div class="text-lg mb-1" aria-hidden="true">⚡</div>
+              <div class="text-xs font-bold">Electrical &amp; Safety</div>
+              <div class="text-xs muted-text">Sparks, power out</div>
+            </button>
+            <button type="button" data-cat="PLUMBING" data-sample="Overhead water pipe in the corridor is leaking continuously and making the floor slippery." class="cat-tile rounded-xl p-3 text-left">
+              <div class="text-lg mb-1" aria-hidden="true">💧</div>
+              <div class="text-xs font-bold">Water / Plumbing</div>
+              <div class="text-xs muted-text">Pipe leak, toilet</div>
+            </button>
+            <button type="button" data-cat="IT" data-sample="Classroom projector HDMI signal keeps cutting out during lectures and Wi-Fi is unstable." class="cat-tile rounded-xl p-3 text-left">
+              <div class="text-lg mb-1" aria-hidden="true">📽️</div>
+              <div class="text-xs font-bold">Wi-Fi &amp; Classroom</div>
+              <div class="text-xs muted-text">Projector, network</div>
+            </button>
+            <button type="button" data-cat="HOSTEL" data-sample="Hostel room RFID access card reader / door latch is not locking properly." class="cat-tile rounded-xl p-3 text-left">
+              <div class="text-lg mb-1" aria-hidden="true">🔑</div>
+              <div class="text-xs font-bold">Hostel Lock / RFID</div>
+              <div class="text-xs muted-text">Door access, keys</div>
+            </button>
+            <button type="button" data-cat="CIVIL" data-sample="Broken study chair hinge and loose ceiling panel in the tutorial room." class="cat-tile rounded-xl p-3 text-left">
+              <div class="text-lg mb-1" aria-hidden="true">🪑</div>
+              <div class="text-xs font-bold">Furniture &amp; Building</div>
+              <div class="text-xs muted-text">Desks, doors, glass</div>
+            </button>
+          </div>
+          <div id="category-hint-bar" class="hidden mt-2.5 subtle-box rounded-xl px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span id="category-hint-text" class="secondary-text"></span>
+            <button id="btn-apply-category-sample" type="button" class="text-xs font-bold text-[#1c449c] dark:text-blue-300 hover:underline">Use Starter Template</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 4 Only: Judge Split Demo Header Banner -->
+      <div id="judge-hero-banner" class="hidden surface-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[#f6b618]">
+        <div class="text-xs space-y-0.5">
+          <div class="font-bold text-sm text-[#122e66] dark:text-blue-200">Judge Split Demo — Live Presentation Mode</div>
+          <p class="muted-text">Clean Student / Lecturer intake on the left, paired live with the 3-Model AI Triage Inspector on the right (hidden from everyday students).</p>
+        </div>
+        <div class="font-mono text-xs px-3 py-1.5 rounded-lg subtle-box font-semibold">
+          Cost: RM 0.0006–0.009 / ticket · 100% Safety Recall · 100% Dedup F1
+        </div>
+      </div>
+
+      <!-- Shared Grid: Student Mode (7+5) / Judge Split Mode (5 stacked + 7 AI Inspector) -->
+      <div id="intake-main-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Shared Left Group (Single Form + Single Student Guidance Card — ZERO duplicate IDs!) -->
+        <div id="intake-left-group" class="lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- GUIDED INTAKE FORM CARD -->
+          <div id="intake-form-card" class="lg:col-span-7 surface-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b divider-soft">
+              <h2 class="text-sm font-bold">2. Location &amp; Issue Details</h2>
+              <button id="toggle-presets" type="button" aria-expanded="false" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-[#1c449c] border border-blue-200 hover:bg-blue-100 dark:bg-blue-950/50 dark:text-blue-200 dark:border-blue-800 dark:hover:bg-blue-900/50 transition">
+                Demo Scenarios (with Sample Photos) ▾
+              </button>
+            </div>
+
+            <!-- QR Auto-Fill Verification Banner (?block=D3&floor=L4&room=D3-405&role=student) -->
+            <div id="qr-autofill-banner" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-700 dark:text-emerald-200 px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-semibold">
+                <span>✓</span>
+                <span id="qr-autofill-text">QR Room Verified</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 dark:bg-emerald-800 dark:text-emerald-100 font-bold text-xs">QR Room Verified</span>
+            </div>
+
+            <!-- Collapsible Demo Scenarios Drawer (6 Presets from /api/demo/presets) -->
+            <div id="presets-drawer" class="hidden subtle-box rounded-xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold secondary-text">1-Click Competition Scenarios (auto-attaches real sample JPEG defect photos!):</span>
+                <span class="text-xs muted-text">6 live presets</span>
+              </div>
+              <div id="preset-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+
+            <!-- Main Report Form -->
+            <form id="report-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label for="input-role" class="block text-xs font-semibold mb-1">I am a</label>
+                  <select id="input-role" class="portal-input w-full rounded-xl px-3 py-2 text-xs">
+                    <option value="student">Student / Resident</option>
+                    <option value="lecturer">Lecturer / Staff</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="input-block" class="block text-xs font-semibold mb-1">XMUM Block</label>
+                  <select id="input-block" required class="portal-input w-full rounded-xl px-3 py-2 text-xs">
+                    <optgroup label="Hostels (D Series)">
+                      <option value="D1">D1 — Hostel D1</option>
+                      <option value="D2">D2 — Hostel D2</option>
+                      <option value="D3" selected>D3 — Hostel D3</option>
+                      <option value="D4">D4 — Hostel D4</option>
+                      <option value="D5">D5 — Hostel D5</option>
+                      <option value="D6">D6 — Canteen / Dining</option>
+                    </optgroup>
+                    <optgroup label="Hostels (LY Series)">
+                      <option value="LY2">LY2 — Hostel LY2</option>
+                      <option value="LY4">LY4 — Hostel LY4</option>
+                      <option value="LY5">LY5 — Hostel LY5</option>
+                      <option value="LY6">LY6 — Hostel LY6</option>
+                      <option value="LY7">LY7 — Hostel LY7</option>
+                      <option value="LY8">LY8 — Hostel LY8</option>
+                      <option value="LY9">LY9 — Hostel LY9</option>
+                    </optgroup>
+                    <optgroup label="Academic &amp; Admin">
+                      <option value="A1">A1 — Academic Block A1</option>
+                      <option value="A2">A2 — Academic Block A2</option>
+                      <option value="A3">A3 — Library &amp; Admin</option>
+                      <option value="A4">A4 — Engineering &amp; Labs</option>
+                      <option value="A5">A5 — Academic Block A5</option>
+                      <option value="B1">B1 — OMD / SAO Hub</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div>
+                  <label for="input-floor" class="block text-xs font-semibold mb-1">Floor</label>
+                  <input id="input-floor" type="text" value="L4" placeholder="e.g. L4" class="portal-input w-full rounded-xl px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label for="input-room" class="block text-xs font-semibold mb-1">Room / Area</label>
+                  <input id="input-room" type="text" value="D3-405" placeholder="e.g. D3-405" class="portal-input w-full rounded-xl px-3 py-2 text-xs" />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <label for="input-description" class="text-xs font-semibold">Describe the issue (English / 中文 / Bahasa Melayu)</label>
+                  <select id="input-language" aria-label="Preferred response language" class="portal-input rounded-lg px-2.5 py-1 text-xs">
+                    <option value="auto">Auto-Detect Language</option>
+                    <option value="en">English</option>
+                    <option value="zh">中文 (Mandarin)</option>
+                    <option value="ms">Bahasa Melayu</option>
+                  </select>
+                </div>
+                <textarea id="input-description" rows="3" required placeholder="Example: Aircon in D3-405 is dripping water onto the desk... (Zero-PNC: do not enter your name or student ID)" class="portal-input w-full rounded-xl px-3 py-2.5 text-xs leading-relaxed"></textarea>
+              </div>
+
+              <!-- Photo Upload + Sample Defect Attachment Preview -->
+              <div class="space-y-2.5">
+                <div class="subtle-box rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 border-dashed border-2">
+                  <div class="text-xs space-y-0.5 min-w-0 flex-1">
+                    <div class="font-semibold">📷 Attach Photo (Optional — EXIF/GPS auto-stripped)</div>
+                    <div id="image-label" class="muted-text truncate">Upload JPEG/PNG/WebP or pick a Demo Scenario with a sample defect photo</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <label class="cursor-pointer px-3 py-1.5 rounded-lg surface-card text-xs font-semibold hover:border-[#1c449c] transition">
+                      <input id="input-image" type="file" accept="image/*" class="hidden" />
+                      <span>Choose Photo</span>
+                    </label>
+                    <button id="btn-clear-image" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800 text-xs font-semibold">
+                      Clear
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Thumbnail Preview -->
+                <div id="image-preview-wrap" class="hidden subtle-box rounded-xl p-3 flex items-center gap-3">
+                  <img id="image-preview" alt="Attached defect photo preview" class="w-20 h-20 rounded-lg object-cover border divider-soft shrink-0 bg-slate-200 dark:bg-slate-800" />
+                  <div class="text-xs space-y-1 min-w-0">
+                    <span id="image-preview-badge" class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 font-semibold">
+                      Sample Photo Ready (EXIF/GPS will be stripped)
+                    </span>
+                    <div id="image-preview-caption" class="font-semibold truncate"></div>
+                    <div class="muted-text">Will be resized to ≤1024px RGB JPEG with all EXIF/GPS metadata removed.</div>
+                  </div>
+                </div>
+              </div>
+
+              <button id="btn-submit" type="submit" class="btn-xmum-primary w-full py-3 px-4 rounded-xl font-bold text-sm shadow-sm flex items-center justify-center gap-2">
+                <span id="submit-spinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                <span id="submit-label">Submit Campus Maintenance Report</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- CLEAN FORMATTED STUDENT GUIDANCE CARD (ZERO TECHNICAL JARGON!) -->
+          <div id="student-guidance-card" class="lg:col-span-5 surface-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b divider-soft">
+                <h2 class="text-sm font-bold">3. Instant Status &amp; Guidance</h2>
+                <span id="student-stage-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold subtle-box muted-text">Ready</span>
+              </div>
+
+              <!-- Friendly 3-Step Student Progress Bar (No Model Names!) -->
+              <div class="grid grid-cols-3 gap-2">
+                <div id="sstep-privacy" class="student-step">1. Privacy Checked</div>
+                <div id="sstep-safety" class="student-step">2. Safety Assessed</div>
+                <div id="sstep-notified" class="student-step">3. Unit Notified</div>
+              </div>
+
+              <!-- Clean Guidance Output Container -->
+              <div id="student-output-body" class="subtle-box rounded-xl p-4 text-xs leading-relaxed space-y-2.5">
+                <div class="font-semibold secondary-text">Your maintenance confirmation &amp; safety instructions will appear here immediately.</div>
+                <p class="muted-text">
+                  Submit any report on the left — or open <strong>Demo Scenarios (with Sample Photos)</strong> to test Mandarin hazard escalation, Malay cross-language deduplication, or Lecturer classroom AV dispatch.
+                </p>
+                <div class="pt-1 flex flex-wrap gap-2">
+                  <span class="px-2 py-0.5 rounded bg-blue-50 text-[#1c449c] dark:bg-blue-950/50 dark:text-blue-200 font-semibold">English · 中文 · BM</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 font-semibold">Malaysia Time (MYT)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Emergency OMD 24h Hotline Bar -->
+            <div id="student-hotline-bar" class="hidden p-3.5 rounded-xl bg-red-600 text-white text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm">
+              <div>
+                <div class="font-bold">XMUM 24h Emergency OMD Hotline</div>
+                <div class="font-mono font-bold text-sm">+60 17-313 5947</div>
+              </div>
+              <button id="btn-hotline-track" type="button" class="hidden px-3 py-1.5 rounded-lg bg-white text-red-700 hover:bg-red-50 font-bold transition">
+                Track Ticket →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 4 ONLY: LIVE 3-MODEL AI TRIAGE INSPECTOR (Right 7 columns in Judge Split Demo) -->
+        <div id="judge-inspector-column" class="hidden lg:col-span-7 surface-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b divider-soft">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold text-[#122e66] dark:text-blue-200">Live 3-Model AI Triage Inspector</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 text-xs font-bold">Live SSE Stream</span>
+            </div>
+            <div id="cost-pill" class="font-mono text-xs px-2.5 py-1 rounded-lg subtle-box font-semibold">
+              Last Run: —
+            </div>
+          </div>
+
+          <!-- 4-Stage Technical Pipeline Chips -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div id="step-media_guard" class="stage-chip">0. Privacy Guard</div>
+            <div id="step-calibrated_triage" class="stage-chip">1. Decision 1</div>
+            <div id="step-embedding" class="stage-chip">2. Embed 2</div>
+            <div id="step-agent_loop" class="stage-chip">3. Flash-Lite Loop</div>
+          </div>
+
+          <!-- Resilience Notice Banner (Shown if resilience_notice SSE fires) -->
+          <div id="resilience-banner" class="hidden rounded-xl border border-amber-400 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:border-amber-600 dark:text-amber-100 p-3 text-xs flex items-start justify-between gap-3">
+            <div id="resilience-banner-body" class="space-y-1"></div>
+            <button id="resilience-close" type="button" class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-200/70 dark:bg-amber-800/60 shrink-0">Dismiss</button>
+          </div>
+
+          <!-- Stage 1 Calibrated Gauges -->
+          <div id="decision-panel" class="hidden subtle-box rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#1c449c] dark:text-blue-300">Stage 1 · gemini-decision-1 (Calibrated Probabilities, 0 output tokens)</span>
+              <span id="decision-hitl-tag" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+            </div>
+            <div id="decision-gauges" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div id="decision-reasons" class="text-xs"></div>
+          </div>
+
+          <!-- Live Trace Feed -->
+          <div id="trace-feed" class="space-y-2.5 max-h-[640px] overflow-y-auto pr-1">
+            <div class="subtle-box rounded-xl p-6 text-center text-xs space-y-1.5">
+              <div class="font-bold text-sm">3-Stage Multimodal Pipeline Ready</div>
+              <p class="muted-text max-w-lg mx-auto">
+                Submit any report on the left to watch <code class="md-code">gemini-decision-1</code> calibrated risk gauges, <code class="md-code">gemini-embedding-2</code> 768-dim cross-language cosine similarity, and <code class="md-code">gemini-3.5-flash-lite</code> Interactions API tool calls stream live.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TRACK MY TICKET ==================== -->
+    <section id="view-track" class="hidden space-y-5">
+      <div class="surface-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h1 class="text-lg font-bold">Track My Ticket</h1>
+            <p class="text-xs muted-text">Enter your Ticket Reference ID (Zero-PNC — no login required) to view live dispatch status and timeline in Malaysia Time (MYT).</p>
+          </div>
+          <form id="track-form" class="flex items-center gap-2">
+            <input id="track-input" type="text" value="CF-2026-0001" placeholder="e.g. CF-2026-0001" class="portal-input rounded-xl px-3.5 py-2 text-xs font-mono uppercase w-48" />
+            <button id="btn-track-lookup" type="submit" class="btn-xmum-primary px-4 py-2 rounded-xl text-xs font-bold">Look Up</button>
+          </form>
+        </div>
+
+        <!-- Quick-Pick Active/Recent Ticket Chips -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold muted-text">Quick-Pick Active &amp; Recent XMUM Tickets:</div>
+          <div id="track-quick-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Lookup Error Banner -->
+        <div id="track-error" class="hidden rounded-xl bg-red-50 border border-red-300 text-red-900 dark:bg-red-950/40 dark:border-red-700 dark:text-red-200 p-3.5 text-xs font-semibold"></div>
+
+        <!-- Lookup Result Panel -->
+        <div id="track-result" class="hidden subtle-box rounded-2xl p-5 space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: OMD STAFF OPERATIONS PORTAL ==================== -->
+    <section id="view-staff" class="hidden space-y-5">
+
+      <!-- Top Staff Toolbar -->
+      <div class="surface-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base font-bold">OMD &amp; Campus Operations Staff Portal</h1>
+          <p class="text-xs muted-text">Supervisor HITL approvals, 19-block campus health map, SLA watchdog, and full ticket lifecycle control.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-watchdog" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700 text-xs font-bold transition">
+            ⏱️ Run SLA Watchdog (+4h Sim)
+          </button>
+          <button id="btn-reset" type="button" class="px-3.5 py-2 rounded-xl subtle-box hover:border-[#1c449c] text-xs font-bold transition">
+            🔄 Reset Demo DB
+          </button>
+          <button id="btn-refresh-staff" type="button" class="px-3 py-2 rounded-xl subtle-box hover:border-[#1c449c] text-xs font-semibold transition">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Watchdog Alert Banner -->
+      <div id="watchdog-banner" class="hidden rounded-2xl border border-amber-400 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:border-amber-600 dark:text-amber-100 p-4 flex flex-wrap items-start justify-between gap-3">
+        <div id="watchdog-banner-body" class="text-xs space-y-1"></div>
+        <button id="watchdog-close" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 dark:bg-amber-800 dark:text-amber-100">Dismiss</button>
+      </div>
+
+      <!-- 5 Institutional KPI Cards -->
+      <div id="kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+
+      <!-- Pinned HITL Supervisor Approvals Section -->
+      <div id="hitl-queue-section" class="hidden surface-card rounded-2xl p-5 border-l-4 border-l-red-600 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200 text-xs font-bold">ACTION REQUIRED · HITL</span>
+            <h2 class="text-sm font-bold">Pending Supervisor Approvals</h2>
+          </div>
+          <span class="text-xs muted-text">Mandatory human verification before dispatch</span>
+        </div>
+        <div id="hitl-queue-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Interactive Clickable 19-Block XMUM Campus Map -->
+      <div class="surface-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold">Interactive 19-Block XMUM Campus Map</h2>
+            <p class="text-xs muted-text">Click any building block to inspect its tickets &amp; filter the operational queue below.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1.5 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>HITL / Escalated</span>
+            <span class="inline-flex items-center gap-1.5 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>High / Preventive</span>
+            <span class="inline-flex items-center gap-1.5 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Routine Open</span>
+            <span class="inline-flex items-center gap-1.5 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Clear</span>
+            <button id="btn-clear-block-map" type="button" class="hidden px-2.5 py-1 rounded-lg bg-blue-50 text-[#1c449c] border border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-700 font-bold text-xs">
+              Show All Blocks
+            </button>
+          </div>
+        </div>
+
+        <div id="heatmap-grid" class="space-y-3"></div>
+
+        <!-- Clicked Block Summary & Preventive Alerts Detail Panel -->
+        <div id="block-detail-panel" class="subtle-box rounded-xl p-4 text-xs space-y-1.5">
+          <div class="font-bold text-[#1c449c] dark:text-blue-300">All 19 XMUM Blocks Overview</div>
+          <div class="muted-text">Click any building block tile above (e.g., <strong>D2</strong>, <strong>D3</strong>, <strong>A4</strong>, <strong>LY4</strong>) to inspect its active tickets, preventive maintenance flags, and filter the ticket list below.</div>
+        </div>
+      </div>
+
+      <!-- Preventive Maintenance Alerts Panel -->
+      <div id="preventive-box" class="surface-card rounded-2xl p-4 border-l-4 border-l-amber-500 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-amber-800 dark:text-amber-300">⚠️ Systemic &amp; Preventive Maintenance Alerts (≥3 Faults / 30 Days)</h2>
+          <span class="text-xs muted-text">Computed by deterministic Watchdog cluster scan</span>
+        </div>
+        <div id="preventive-list" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Operational Tickets List + Audit Drawer -->
+      <div class="surface-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-sm font-bold">Operational Tickets Queue</h2>
+            <span id="active-block-filter-pill" class="hidden px-2.5 py-0.5 rounded-full bg-blue-100 text-[#122e66] dark:bg-blue-900/50 dark:text-blue-200 text-xs font-bold"></span>
+            <button id="btn-clear-block-filter" type="button" class="hidden text-xs font-bold text-[#1c449c] dark:text-blue-300 hover:underline">Show All Blocks</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="filter-status" class="text-xs muted-text font-semibold">Status:</label>
+            <select id="filter-status" class="portal-input rounded-xl px-3 py-1.5 text-xs">
+              <option value="">All Statuses</option>
+              <option value="PENDING_SUPERVISOR_APPROVAL">Pending HITL</option>
+              <option value="ESCALATED">SLA Escalated</option>
+              <option value="DISPATCHED">Dispatched</option>
+              <option value="OPEN">Open</option>
+              <option value="RESOLVED">Resolved</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tickets-list" class="space-y-2.5"></div>
+
+        <!-- Human-Readable Ticket Audit Drawer -->
+        <div id="ticket-audit-drawer" class="hidden subtle-box rounded-2xl p-4 space-y-3 border-2 border-[#1c449c]/40">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b divider-soft">
+            <div>
+              <h3 id="audit-title" class="text-sm font-bold text-[#122e66] dark:text-blue-200">Ticket Audit Trail</h3>
+              <div id="audit-meta" class="text-xs muted-text mt-0.5"></div>
+            </div>
+            <button id="audit-close" type="button" class="px-2.5 py-1 rounded-lg surface-card text-xs font-semibold hover:border-[#1c449c]">Close ✕</button>
+          </div>
+          <div id="audit-timeline" class="space-y-2"></div>
+          <details class="pt-1">
+            <summary class="cursor-pointer text-xs font-semibold muted-text hover:text-[#1c449c] dark:hover:text-blue-300">
+              Technical Audit Payload (Raw JSON)
+            </summary>
+            <div id="audit-raw-json" class="mt-2 space-y-2 max-h-60 overflow-y-auto"></div>
+          </details>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== OFFLINE LOCAL SVG ROOM QR STICKER MODAL ==================== -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold">XMUM Physical Room QR Sticker</h3>
+          <p class="text-xs muted-text">100% Offline Local SVG via <code class="md-code">/api/qr</code> — works without internet</p>
+        </div>
+        <button id="qr-modal-close" type="button" aria-label="Close Room QR modal" class="px-2.5 py-1 rounded-lg subtle-box text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Live Room Controls inside Modal -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div>
+          <label for="qr-block" class="block font-semibold mb-1">Block</label>
+          <select id="qr-block" class="portal-input w-full rounded-lg px-2 py-1.5 text-xs">
+            <option value="D1">D1</option>
+            <option value="D2">D2</option>
+            <option value="D3" selected>D3</option>
+            <option value="D4">D4</option>
+            <option value="D5">D5</option>
+            <option value="D6">D6</option>
+            <option value="LY2">LY2</option>
+            <option value="LY4">LY4</option>
+            <option value="LY5">LY5</option>
+            <option value="LY6">LY6</option>
+            <option value="LY7">LY7</option>
+            <option value="LY8">LY8</option>
+            <option value="LY9">LY9</option>
+            <option value="A1">A1</option>
+            <option value="A2">A2</option>
+            <option value="A3">A3</option>
+            <option value="A4">A4</option>
+            <option value="A5">A5</option>
+            <option value="B1">B1</option>
+          </select>
+        </div>
+        <div>
+          <label for="qr-floor" class="block font-semibold mb-1">Floor</label>
+          <input id="qr-floor" type="text" value="L4" class="portal-input w-full rounded-lg px-2 py-1.5 text-xs" />
+        </div>
+        <div>
+          <label for="qr-room" class="block font-semibold mb-1">Room</label>
+          <input id="qr-room" type="text" value="D3-405" class="portal-input w-full rounded-lg px-2 py-1.5 text-xs" />
+        </div>
+        <div>
+          <label for="qr-role" class="block font-semibold mb-1">Role</label>
+          <select id="qr-role" class="portal-input w-full rounded-lg px-2 py-1.5 text-xs">
+            <option value="student">Student</option>
+            <option value="lecturer">Lecturer</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Printable Sticker Card -->
+      <div id="qr-printable-sticker" class="bg-white rounded-xl border-2 border-[#122e66] p-4 flex flex-col items-center text-slate-900 space-y-2">
+        <div class="w-full text-center pb-2 border-b border-slate-200">
+          <div class="text-xs font-extrabold tracking-wider uppercase text-[#122e66]">XMUM CampusFix · Instant Report</div>
+          <div class="text-xs text-slate-600">Xiamen University Malaysia · 厦门大学马来西亚分校</div>
+        </div>
+        <img id="qr-sticker-img" alt="Offline XMUM Room QR Code SVG" class="w-48 h-48 rounded" />
+        <div id="qr-sticker-label" class="font-mono font-bold text-sm text-[#122e66]">Block D3 · L4 · D3-405</div>
+        <div class="text-xs text-slate-600 text-center">Scan → Snap Photo → EN / 中文 / BM · 24h OMD: +60 17-313 5947</div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a id="qr-test-link" href="#" class="btn-xmum-primary flex-1 text-center py-2 px-3 rounded-xl text-xs font-bold">
+          Simulate Scanning This QR →
+        </a>
+        <button id="qr-copy-url" type="button" class="px-3 py-2 rounded-xl subtle-box hover:border-[#1c449c] text-xs font-semibold">
+          Copy Link
+        </button>
+        <button id="qr-print-btn" type="button" class="px-3 py-2 rounded-xl subtle-box hover:border-[#1c449c] text-xs font-semibold">
+          Print Sticker
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CLEAN INSTITUTIONAL FOOTER ==================== -->
+  <footer class="border-t divider-soft py-3.5 px-4 text-xs muted-text mt-8" style="background-color: var(--bg-surface);">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <strong class="secondary-text">XMUM CampusFix</strong> · Full AI Disclosure:
+        <code class="md-code">gemini-decision-1</code>,
+        <code class="md-code">gemini-embedding-2</code>,
+        <code class="md-code">gemini-3.5-flash-lite</code>
+        (<code class="md-code">google-genai</code>) · FastAPI, SQLite, Pillow, Tailwind CSS.
+      </div>
+      <div class="text-emerald-700 dark:text-emerald-400 font-semibold">
+        100% Zero-PNC Compliant · MYT (UTC+8) · EXIF/GPS Auto-Stripped
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

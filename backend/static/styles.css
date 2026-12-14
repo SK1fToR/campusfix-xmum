@@ -1,0 +1,360 @@
+/* ==========================================================================
+   XMUM CampusFix — Hybrid Official Institutional Portal Styles
+   Light Mode Default (#F4F6FA / #FFFFFF) + High-Contrast Dark Mode (#0B1220)
+   XMUM Brand Tokens: Deep Navy #122E66 · Royal Blue #1C449C · Gold #F6B618
+   ========================================================================== */
+
+:root,
+html.theme-light {
+  --bg-page: #f4f6fa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #eef2f9;
+  --border-soft: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-main: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --xmum-navy: #122e66;
+  --xmum-blue: #1c449c;
+  --xmum-blue-hover: #163780;
+  --xmum-gold: #f6b618;
+  --input-bg: #ffffff;
+  --code-bg: #eef2ff;
+  --code-text: #1e3a8a;
+  --track-bg: #e2e8f0;
+  --scroll-track: #f1f5f9;
+  --scroll-thumb: #cbd5e1;
+  --scroll-thumb-hover: #94a3b8;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+html.theme-dark,
+html.dark {
+  --bg-page: #0b1220;
+  --bg-surface: #111c33;
+  --bg-subtle: #16233f;
+  --bg-hover: #1d2d50;
+  --border-soft: #243456;
+  --border-strong: #334a78;
+  --text-main: #f8fafc;
+  --text-secondary: #e2e8f0;
+  --text-muted: #94a3b8;
+  --xmum-navy: #0e224e;
+  --xmum-blue: #2563eb;
+  --xmum-blue-hover: #1d4ed8;
+  --xmum-gold: #f6b618;
+  --input-bg: #0d172b;
+  --code-bg: #1e293b;
+  --code-text: #93c5fd;
+  --track-bg: #1e293b;
+  --scroll-track: #0b1220;
+  --scroll-thumb: #334155;
+  --scroll-thumb-hover: #475569;
+  --shadow-card: 0 4px 14px rgba(2, 6, 23, 0.35);
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-size: 14px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Surfaces & Inputs */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.subtle-box {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+}
+
+.portal-input {
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.portal-input:focus {
+  outline: none;
+  border-color: var(--xmum-blue);
+  box-shadow: 0 0 0 3px rgba(28, 68, 156, 0.18);
+}
+
+.portal-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.muted-text {
+  color: var(--text-muted);
+}
+
+.secondary-text {
+  color: var(--text-secondary);
+}
+
+.divider-soft {
+  border-color: var(--border-soft);
+}
+
+.btn-xmum-primary {
+  background-color: var(--xmum-blue);
+  color: #ffffff;
+  transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.btn-xmum-primary:hover:not(:disabled) {
+  background-color: var(--xmum-blue-hover);
+}
+
+.btn-xmum-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Header Navigation Pills */
+.nav-pill {
+  color: rgba(219, 234, 254, 0.92);
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nav-pill:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.nav-pill.active {
+  background-color: #ffffff;
+  color: #122e66;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* Header Sun/Moon Theme Icon Button */
+.theme-toggle-btn {
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.theme-toggle-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.theme-toggle-btn:hover svg {
+  transform: rotate(-12deg) scale(1.08);
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+/* Category Quick-Issue Tiles */
+.cat-tile {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.cat-tile:hover {
+  border-color: var(--xmum-blue);
+  transform: translateY(-1px);
+}
+
+.cat-tile.selected {
+  border-color: var(--xmum-blue);
+  box-shadow: 0 0 0 2px rgba(28, 68, 156, 0.25);
+  background-color: var(--bg-hover);
+}
+
+/* Student 3-Step Friendly Progress Pills */
+.student-step {
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.65rem;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.student-step.active {
+  background-color: #eff6ff;
+  border-color: #1c449c;
+  color: #1c449c;
+}
+
+html.theme-dark .student-step.active {
+  background-color: rgba(37, 99, 235, 0.22);
+  border-color: #60a5fa;
+  color: #bfdbfe;
+}
+
+.student-step.done {
+  background-color: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+html.theme-dark .student-step.done {
+  background-color: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+
+.student-step.blocked {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+html.theme-dark .student-step.blocked {
+  background-color: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+/* Judge Inspector 4-Stage Pipeline Chips */
+.stage-chip {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: 0.6rem;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.stage-chip.active {
+  border-color: var(--xmum-blue);
+  color: var(--xmum-blue);
+  background-color: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(28, 68, 156, 0.16);
+}
+
+html.theme-dark .stage-chip.active {
+  border-color: #60a5fa;
+  color: #bfdbfe;
+  background-color: rgba(37, 99, 235, 0.2);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.22);
+}
+
+.stage-chip.done {
+  border-color: #34d399;
+  color: #065f46;
+  background-color: #ecfdf5;
+}
+
+html.theme-dark .stage-chip.done {
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+  background-color: rgba(16, 185, 129, 0.15);
+}
+
+/* Interactive 19-Block XMUM Map Selection */
+.block-btn {
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.block-btn:hover {
+  transform: translateY(-1px);
+}
+
+.block-btn.selected-block {
+  outline: 2.5px solid var(--xmum-blue);
+  outline-offset: 2px;
+  box-shadow: 0 4px 12px rgba(28, 68, 156, 0.25);
+}
+
+html.theme-dark .block-btn.selected-block {
+  outline-color: #f6b618;
+}
+
+/* Markdown rendered code & formatting inside guidance cards */
+.md-content p + p,
+.md-content p + ul,
+.md-content ul + p,
+.md-content h4 + p {
+  margin-top: 0.5rem;
+}
+
+.md-code {
+  background-color: var(--code-bg);
+  color: var(--code-text);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+/* Preset chip active highlight */
+.preset-chip.preset-active {
+  border-color: var(--xmum-blue) !important;
+  box-shadow: 0 0 0 2px rgba(28, 68, 156, 0.22);
+}
+
+/* Trace Card Entrance */
+.trace-card {
+  animation: fadeSlideIn 0.22s ease-out;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subtle Cross-Theme Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+
+/* Print Room QR Sticker Cleanly */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #qr-printable-sticker,
+  #qr-printable-sticker * {
+    visibility: visible !important;
+  }
+  #qr-printable-sticker {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+    width: 340px !important;
+    height: fit-content !important;
+    border: 2px solid #122e66 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
