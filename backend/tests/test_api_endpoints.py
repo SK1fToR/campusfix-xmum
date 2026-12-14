@@ -5,12 +5,13 @@ from __future__ import annotations
 import json
 import re
 import xml.etree.ElementTree as ET
+from datetime import timedelta
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from backend.app import gemini_services
-from backend.app.db import Database
+from backend.app import gemini_services, main as main_module
+from backend.app.db import Database, iso_utc, utc_now
 from backend.app.main import create_app, rate_limiter
 from backend.app.qr import encode_qr_matrix, generate_qr_svg
 
@@ -106,6 +107,7 @@ def test_public_ticket_track_endpoint_and_enrichment(tmp_path: Path) -> None:
     assert "313 5947" in tr["department_office"]
     assert tr["assigned_tech_name"] == "Mr. Ravi (OMD Plumbing & Civil)"
     assert tr["stage_index"] == 3  # DISPATCHED -> stage 3
+    assert isinstance(tr["sla_due_at"], str) and "T" in tr["sla_due_at"]
     assert myt_pattern.match(tr["created_at_myt"])
     assert myt_pattern.match(tr["sla_due_at_myt"])
     assert myt_pattern.match(tr["updated_at_myt"])
@@ -193,6 +195,7 @@ def test_tickets_analytics_and_watchdog_flow(tmp_path: Path) -> None:
     an = client.get("/api/analytics").json()
     assert an["kpis"]["total_tickets"] == 12
     assert an["kpis"]["duplicates_prevented"] >= 1
+    assert an["kpis"]["avg_cost_rm_per_ticket"] == 0.0058
     assert len(an["block_heatmap"]) == 19
 
     # Watchdog +4h simulation escalates overdue tickets & surfaces D3 HVAC cluster
@@ -303,3 +306,162 @@ def test_sse_resilience_fallback_on_transient_api_errors(tmp_path: Path, monkeyp
     assert finals[0]["hitl_required"] is True
     assert finals[0]["ticket"]["status"] == "PENDING_SUPERVISOR_APPROVAL"
     assert finals[0]["ticket"]["assigned_tech_name"] is not None
+
+
+def test_eval_summary_endpoint_and_missing_file_fallback(tmp_path: Path, monkeypatch) -> None:
+    """GET /api/eval/summary returns real eval JSON dicts and gracefully returns null if missing."""
+    client = _client(tmp_path)
+
+    r = client.get("/api/eval/summary")
+    assert r.status_code == 200
+    data = r.json()
+    assert set(data.keys()) == {"ablation", "multimodal"}
+    assert isinstance(data["ablation"], dict)
+    assert data["ablation"]["total_cases"] == 30
+    assert isinstance(data["multimodal"], dict)
+    assert data["multimodal"]["total_cases"] == 5
+
+    # Missing directory -> graceful null fallback
+    empty_eval_dir = tmp_path / "missing_eval"
+    monkeypatch.setattr(main_module, "EVAL_DIR", empty_eval_dir)
+    r_missing = client.get("/api/eval/summary")
+    assert r_missing.status_code == 200
+    assert r_missing.json() == {"ablation": None, "multimodal": None}
+
+
+def test_ticket_upvote_success_404_and_409_closed_states(tmp_path: Path) -> None:
+    """POST /api/tickets/{id}/upvote atomically increments active tickets and rejects missing/closed ones."""
+    test_db = Database(tmp_path / "upvote_test.db")
+    test_db.init_and_seed(force_reset=True)
+    rate_limiter.reset()
+    client = TestClient(create_app(database=test_db))
+
+    # 1. Active ticket upvote (case-insensitive ID)
+    before = client.get("/api/tickets/CF-2026-0001").json()
+    assert before["reporter_count"] == 2
+
+    up = client.post("/api/tickets/cf-2026-0001/upvote")
+    assert up.status_code == 200
+    assert up.json() == {
+        "ticket_id": "CF-2026-0001",
+        "reporter_count": 3,
+        "status": "DISPATCHED",
+    }
+
+    after = client.get("/api/tickets/CF-2026-0001").json()
+    assert after["reporter_count"] == 3
+    upvote_events = [e for e in after["events"] if e["event_type"] == "UPVOTED_ME_TOO"]
+    assert len(upvote_events) == 1
+    assert upvote_events[0]["actor"] == "STUDENT"
+    assert upvote_events[0]["payload"] == {"reporter_count": 3}
+    assert any("Me Too" in item["label"] and "3 reporters" in item["summary"] for item in after["timeline"])
+
+    # 2. Missing ticket -> 404
+    missing = client.post("/api/tickets/CF-9999-9999/upvote")
+    assert missing.status_code == 404
+
+    # 3. RESOLVED ticket -> 409
+    resolved_up = client.post("/api/tickets/CF-2026-0002/upvote")
+    assert resolved_up.status_code == 409
+
+    # 4. REJECTED ticket -> 409
+    rej = client.post(
+        "/api/tickets/CF-2026-0009/decision",
+        json={"action": "REJECT", "note": "Closed as duplicate test."},
+    )
+    assert rej.status_code == 200
+    rejected_up = client.post("/api/tickets/CF-2026-0009/upvote")
+    assert rejected_up.status_code == 409
+
+    # 5. MERGED ticket -> 409
+    with test_db.connect() as conn:
+        conn.execute("UPDATE tickets SET status = 'MERGED' WHERE id = 'CF-2026-0011';")
+    merged_up = client.post("/api/tickets/CF-2026-0011/upvote")
+    assert merged_up.status_code == 409
+
+
+def test_watchdog_summary_is_strictly_read_only(tmp_path: Path) -> None:
+    """GET /api/watchdog/summary detects overdue & preventive clusters with ZERO DB mutations."""
+    test_db = Database(tmp_path / "watchdog_ro_test.db")
+    test_db.init_and_seed(force_reset=True)
+    rate_limiter.reset()
+    client = TestClient(create_app(database=test_db))
+
+    # Backdate CF-2026-0005 SLA due time by 2 hours so it is genuinely overdue
+    past_due = iso_utc(utc_now() - timedelta(hours=2))
+    with test_db.connect() as conn:
+        conn.execute(
+            "UPDATE tickets SET sla_due_at = ? WHERE id = 'CF-2026-0005';",
+            (past_due,),
+        )
+        events_before = conn.execute("SELECT COUNT(*) AS c FROM ticket_events;").fetchone()["c"]
+        status_before = conn.execute(
+            "SELECT status, updated_at FROM tickets WHERE id = 'CF-2026-0005';"
+        ).fetchone()
+
+    res = client.get("/api/watchdog/summary")
+    assert res.status_code == 200
+    body = res.json()
+    assert set(body.keys()) == {"overdue_tickets", "preventive_alerts", "scanned_count"}
+    assert body["scanned_count"] == 7  # 7 active seeded tickets
+    overdue_ids = [t["ticket_id"] for t in body["overdue_tickets"]]
+    assert "CF-2026-0005" in overdue_ids
+    ov_item = next(t for t in body["overdue_tickets"] if t["ticket_id"] == "CF-2026-0005")
+    assert ov_item["overdue_minutes"] >= 115
+    assert any(a["block"] == "D3" and a["category"] == "HVAC" for a in body["preventive_alerts"])
+
+    # Prove ZERO DB writes occurred
+    with test_db.connect() as conn:
+        events_after = conn.execute("SELECT COUNT(*) AS c FROM ticket_events;").fetchone()["c"]
+        status_after = conn.execute(
+            "SELECT status, updated_at FROM tickets WHERE id = 'CF-2026-0005';"
+        ).fetchone()
+    assert events_after == events_before
+    assert status_after["status"] == status_before["status"] == "DISPATCHED"
+    assert status_after["updated_at"] == status_before["updated_at"]
+
+
+def test_rejected_ticket_track_stage_index_and_analytics_preventive_flag(tmp_path: Path) -> None:
+    """REJECTED tickets report stage_index=-1 / 'Closed / Rejected', and resolved preventive tickets clear heatmap."""
+    client = _client(tmp_path)
+
+    # 1. Reject an open ticket and inspect /track
+    rej = client.post(
+        "/api/tickets/CF-2026-0009/decision",
+        json={"action": "REJECT", "note": "Invalid non-campus item."},
+    )
+    assert rej.status_code == 200
+    assert rej.json()["status"] == "REJECTED"
+    assert rej.json()["stage_index"] == -1
+    assert rej.json()["stage_label"] == "Closed / Rejected"
+
+    tr_rej = client.get("/api/tickets/cf-2026-0009/track")
+    assert tr_rej.status_code == 200
+    tr_body = tr_rej.json()
+    assert tr_body["status"] == "REJECTED"
+    assert tr_body["stage_index"] == -1
+    assert tr_body["stage_label"] == "Closed / Rejected"
+
+    # Non-rejected ticket retains normal positive stage_index and label
+    tr_ok = client.get("/api/tickets/CF-2026-0001/track").json()
+    assert tr_ok["stage_index"] == 3
+    assert tr_ok["stage_label"] == "Technician Dispatched"
+
+    # 2. Block D3 heatmap preventive_flag clears once active preventive ticket CF-2026-0004 is resolved
+    an_before = client.get("/api/analytics").json()
+    d3_before = next(b for b in an_before["block_heatmap"] if b["code"] == "D3")
+    assert d3_before["active_tickets"] == 1
+    assert d3_before["preventive_flag"] is True
+    assert an_before["kpis"]["preventive_alerts"] == 1
+
+    res = client.post(
+        "/api/tickets/CF-2026-0004/decision",
+        json={"action": "RESOLVE", "note": "HVAC drainage line cleared and tested."},
+    )
+    assert res.status_code == 200
+
+    an_after = client.get("/api/analytics").json()
+    d3_after = next(b for b in an_after["block_heatmap"] if b["code"] == "D3")
+    assert d3_after["active_tickets"] == 0
+    assert d3_after["preventive_flag"] is False
+    assert an_after["kpis"]["preventive_alerts"] == 0

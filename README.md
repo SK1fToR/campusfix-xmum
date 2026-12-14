@@ -22,6 +22,11 @@ pinned: false
 
 Reporters snap a photo (or scan an offline Room QR sticker) and write one sentence in **English, Simplified Mandarin (中文), or Bahasa Melayu (BM)**. Within ~3–4 seconds, CampusFix strips photo metadata, blocks prompt injections, detects safety hazards visually and textually, merges cross-language duplicates without false merges, checks 30-day recurring fault patterns, assigns the least-busy matching technician, and escalates hazards or low-confidence cases to a **Human-in-the-Loop (HITL) Supervisor Queue**.
 
+### Production-Grade Operations UI (`backend/static/`)
+- **Student & Lecturer Intake (`Report Issue` & `Track Ticket`):** Toggleable issue category cards, drag-and-drop photo intake with verifiable **Stage 0 EXIF/Zero-PNC privacy receipts**, live **"Already Reported in Block X — +1 Me Too"** pre-submit duplicate radar, offline **Room QR** quick presets, and a 4-stage live SLA ticket tracker (including explicit `Closed / Rejected` handling).
+- **OMD & Campus Operations Portal (`OMD Portal`):** 100% offline **Spatial 19-Block XMUM Inline-SVG Campus Map** with pulsing HITL beacons, live **8-Technician Workload & Dispatch Board**, ticking SLA countdown timers, multi-facet instant queue search/filters, `+4h SLA Watchdog` simulation, and interactive **Category × Severity Field SOP Safety Checklists**.
+- **Judge Inspection & Evidence (`Judge Split` & `Benchmarks`):** Live 4-unit calibrated `department_probs` distribution, `gemini-embedding-2` Cosine Similarity meter (`58%` recall threshold), inline HITL approval, and an interactive **Benchmarks & Evidence** dashboard powered directly by `GET /api/eval/summary` (`eval/results_summary.json` & `eval/multimodal_results.json`) with an interactive XMUM Monthly RM Cost Calculator.
+
 ---
 
 ## 5-Stage Calibrated Multi-Model Architecture
@@ -130,8 +135,8 @@ copy .env.example .env
 
 ### 2. Run Automated Tests & Reproducible Benchmarks
 ```powershell
-# Deterministic unit, API & 429/503 retry resilience tests (16 tests, zero API cost)
-.\.venv\Scripts\python -m pytest backend\tests\ -v
+# Deterministic unit, API & 429/503 retry resilience tests (20 tests, zero API cost)
+.\.venv\Scripts\pytest backend\tests\ -v
 
 # Re-run live 5-case multimodal real-photo benchmark
 .\.venv\Scripts\python -u eval\run_multimodal_eval.py

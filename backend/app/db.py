@@ -41,15 +41,35 @@ def format_myt(ts: str | None) -> str | None:
 
 
 def compute_stage_index(status: str | None) -> int:
-    """Map ticket status to student-facing 4-stage tracker index (1..4)."""
+    """Map ticket status to student-facing 4-stage tracker index (1..4), or -1 for REJECTED."""
     st = (status or "").upper()
-    if st in ("RESOLVED", "REJECTED", "MERGED"):
+    if st == "REJECTED":
+        return -1
+    if st in ("RESOLVED", "MERGED"):
         return 4
     if st in ("DISPATCHED", "ESCALATED"):
         return 3
     if st == "PENDING_SUPERVISOR_APPROVAL":
         return 2
     return 1
+
+
+def compute_stage_label(status: str | None) -> str:
+    """Map ticket status to a clear human-readable tracker stage label."""
+    st = (status or "").upper()
+    if st == "REJECTED":
+        return "Closed / Rejected"
+    if st == "RESOLVED":
+        return "Resolved"
+    if st == "MERGED":
+        return "Merged into Parent Ticket"
+    if st == "ESCALATED":
+        return "Escalated (SLA)"
+    if st == "DISPATCHED":
+        return "Technician Dispatched"
+    if st == "PENDING_SUPERVISOR_APPROVAL":
+        return "Pending Supervisor Review"
+    return "Reported & Logged"
 
 
 def translate_event_to_timeline(
@@ -135,6 +155,10 @@ def translate_event_to_timeline(
         note = str(payload.get("note") or "").strip()
         label = "Ticket Closed / Rejected"
         summary = note or "Supervisor closed this ticket as invalid or superseded."
+    elif etype == "UPVOTED_ME_TOO":
+        cnt = payload.get("reporter_count", 2)
+        label = "Additional Reporter Confirmed (+1 Me Too)"
+        summary = f"Another campus reporter confirmed this ongoing issue anonymously (now {cnt} reporters)."
     elif etype == "SLA_BREACH_ESCALATED":
         overdue = payload.get("overdue_minutes")
         label = "Proactive SLA Watchdog Escalation"
@@ -378,7 +402,7 @@ class Database:
                 tid, title, desc, lang, block, floor, room, cat, dept, sev, sev_score,
                 status, tech_id, None, reporters, prev_flag, safety_prob, conf,
                 None, None, json.dumps(emb) if emb else None,
-                iso_utc(due), iso_utc(created), iso_utc(created), 0.05, 1450,
+                iso_utc(due), iso_utc(created), iso_utc(created), 0.0058, 1450,
             )
 
         seed_tickets = [
@@ -542,6 +566,7 @@ class Database:
             ticket["sla_due_at_myt"] = format_myt(ticket.get("sla_due_at"))
             ticket["updated_at_myt"] = format_myt(ticket.get("updated_at"))
             ticket["stage_index"] = compute_stage_index(ticket.get("status"))
+            ticket["stage_label"] = compute_stage_label(ticket.get("status"))
 
             tech_lookup = self._load_tech_lookup(conn)
             events = conn.execute(
@@ -629,6 +654,7 @@ class Database:
                 d["sla_due_at_myt"] = format_myt(d.get("sla_due_at"))
                 d["updated_at_myt"] = format_myt(d.get("updated_at"))
                 d["stage_index"] = compute_stage_index(d.get("status"))
+                d["stage_label"] = compute_stage_label(d.get("status"))
                 d["timeline"] = [
                     translate_event_to_timeline(e, tech_lookup)
                     for e in events_by_tid.get(str(d["id"]), [])

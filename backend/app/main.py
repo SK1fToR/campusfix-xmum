@@ -6,6 +6,7 @@ import json
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlencode
@@ -16,12 +17,33 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend.app.config import PROJECT_ROOT, XMUM_DEPARTMENTS, settings
-from backend.app.db import Database, compute_stage_index, db
+from backend.app.db import (
+    Database,
+    compute_stage_index,
+    compute_stage_label,
+    db,
+    format_myt,
+    iso_utc,
+    parse_iso,
+    utc_now,
+)
 from backend.app.gemini_services import run_campusfix_agent_stream
 from backend.app.qr import generate_qr_svg
 from backend.app.tools import apply_supervisor_decision, run_sla_watchdog
 
 STATIC_DIR = PROJECT_ROOT / "backend" / "static"
+EVAL_DIR = PROJECT_ROOT / "eval"
+
+
+def _load_optional_json(path: Path) -> dict[str, Any] | None:
+    """Safely load a JSON file from disk, returning None if missing or unreadable."""
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
 
 
 # ---------------------------------------------------------------------------
@@ -358,10 +380,12 @@ def create_app(database: Database | None = None) -> FastAPI:
             "preventive_flag": bool(ticket["preventive_flag"]),
             "assigned_tech_name": ticket["assigned_tech_name"],
             "created_at_myt": ticket["created_at_myt"],
+            "sla_due_at": ticket["sla_due_at"],
             "sla_due_at_myt": ticket["sla_due_at_myt"],
             "updated_at_myt": ticket["updated_at_myt"],
             "safety_instructions": ticket["safety_instructions"],
             "stage_index": compute_stage_index(ticket["status"]),
+            "stage_label": compute_stage_label(ticket["status"]),
             "timeline": ticket["timeline"],
         }
 
@@ -371,6 +395,65 @@ def create_app(database: Database | None = None) -> FastAPI:
         if not ticket:
             raise HTTPException(status_code=404, detail=f"Ticket {ticket_id} not found.")
         return ticket
+
+    @app.post("/api/tickets/{ticket_id}/upvote")
+    def upvote_ticket(ticket_id: str) -> dict[str, Any]:
+        """Anonymous Zero-PNC 'Me Too (+1)' upvote to boost reporter_count on active tickets."""
+        clean_id = (ticket_id or "").strip()
+        if not clean_id:
+            raise HTTPException(status_code=404, detail="Ticket ID is required.")
+
+        now_iso = iso_utc(utc_now())
+        with active_db.connect() as conn:
+            row = conn.execute(
+                "SELECT id, status, reporter_count FROM tickets WHERE UPPER(id) = UPPER(?);",
+                (clean_id,),
+            ).fetchone()
+            if not row:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Ticket {clean_id.upper()} not found.",
+                )
+
+            canonical_id = str(row["id"])
+            status = str(row["status"]).upper()
+            if status in ("RESOLVED", "REJECTED", "MERGED"):
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Ticket {canonical_id} is already {status} and cannot be upvoted.",
+                )
+
+            conn.execute(
+                """
+                UPDATE tickets
+                SET reporter_count = reporter_count + 1, updated_at = ?
+                WHERE id = ?;
+                """,
+                (now_iso, canonical_id),
+            )
+            updated_row = conn.execute(
+                "SELECT reporter_count, status FROM tickets WHERE id = ?;",
+                (canonical_id,),
+            ).fetchone()
+            new_count = int(updated_row["reporter_count"])
+
+            conn.execute(
+                """
+                INSERT INTO ticket_events (ticket_id, actor, event_type, payload_json, created_at)
+                VALUES (?, 'STUDENT', 'UPVOTED_ME_TOO', ?, ?);
+                """,
+                (
+                    canonical_id,
+                    json.dumps({"reporter_count": new_count}),
+                    now_iso,
+                ),
+            )
+
+        return {
+            "ticket_id": canonical_id,
+            "reporter_count": new_count,
+            "status": str(updated_row["status"]),
+        }
 
     @app.post("/api/tickets/{ticket_id}/decision")
     def supervisor_decision(
@@ -387,6 +470,80 @@ def create_app(database: Database | None = None) -> FastAPI:
             )
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/api/watchdog/summary")
+    def watchdog_summary() -> dict[str, Any]:
+        """Read-only inspection of overdue active tickets and 30-day recurring clusters (zero DB writes)."""
+        now = utc_now()
+        cutoff = iso_utc(now - timedelta(days=30))
+        overdue: list[dict[str, Any]] = []
+        preventive_alerts: list[dict[str, Any]] = []
+
+        with active_db.connect() as conn:
+            active = conn.execute(
+                """
+                SELECT id, title, block, room, category, department, severity, status, sla_due_at
+                FROM tickets
+                WHERE status IN ('OPEN', 'DISPATCHED', 'PENDING_SUPERVISOR_APPROVAL', 'ESCALATED');
+                """
+            ).fetchall()
+
+            for r in active:
+                due_dt = parse_iso(r["sla_due_at"])
+                if now > due_dt:
+                    overdue_mins = int((now - due_dt).total_seconds() // 60)
+                    overdue.append(
+                        {
+                            "ticket_id": r["id"],
+                            "title": r["title"],
+                            "block": r["block"],
+                            "room": r["room"],
+                            "department": r["department"],
+                            "severity": r["severity"],
+                            "status": r["status"],
+                            "overdue_minutes": overdue_mins,
+                            "sla_due_at_myt": format_myt(r["sla_due_at"]),
+                        }
+                    )
+
+            clusters = conn.execute(
+                """
+                SELECT block, category, COUNT(*) AS fault_count
+                FROM tickets
+                WHERE created_at >= ? AND status != 'MERGED'
+                GROUP BY block, category
+                HAVING COUNT(*) >= ?
+                ORDER BY fault_count DESC;
+                """,
+                (cutoff, settings.RECURRING_FAULT_THRESHOLD),
+            ).fetchall()
+
+            for c in clusters:
+                preventive_alerts.append(
+                    {
+                        "block": c["block"],
+                        "category": c["category"],
+                        "fault_count_30d": c["fault_count"],
+                        "recommendation": (
+                            f"Systemic {c['category']} pattern in Block {c['block']} "
+                            f"({c['fault_count']} incidents in 30 days) — schedule preventive audit."
+                        ),
+                    }
+                )
+
+        return {
+            "overdue_tickets": overdue,
+            "preventive_alerts": preventive_alerts,
+            "scanned_count": len(active),
+        }
+
+    @app.get("/api/eval/summary")
+    def eval_summary() -> dict[str, Any]:
+        """Read-only endpoint serving verified benchmark & multimodal evaluation JSON results."""
+        return {
+            "ablation": _load_optional_json(EVAL_DIR / "results_summary.json"),
+            "multimodal": _load_optional_json(EVAL_DIR / "multimodal_results.json"),
+        }
 
     @app.post("/api/watchdog/run")
     def watchdog_run(body: WatchdogRunRequest) -> dict[str, Any]:
@@ -410,7 +567,12 @@ def create_app(database: Database | None = None) -> FastAPI:
         active = sum(1 for t in tickets if t["status"] in ("OPEN", "DISPATCHED", "PENDING_SUPERVISOR_APPROVAL", "ESCALATED"))
         duplicates_prevented = sum(max(0, int(t["reporter_count"]) - 1) for t in tickets)
         hazards_caught = sum(1 for t in tickets if float(t["safety_probability"]) >= settings.SAFETY_HITL_THRESHOLD or t["severity"] == "EMERGENCY")
-        preventive_flagged = sum(1 for t in tickets if int(t["preventive_flag"]) == 1)
+        preventive_flagged = sum(
+            1
+            for t in tickets
+            if int(t["preventive_flag"]) == 1
+            and t["status"] not in ("RESOLVED", "REJECTED", "MERGED")
+        )
 
         # Build block-by-block campus heatmap
         block_stats: dict[str, dict[str, Any]] = {}
@@ -437,7 +599,7 @@ def create_app(database: Database | None = None) -> FastAPI:
                 st["pending_hitl"] += 1
             if t["status"] == "ESCALATED":
                 st["escalated"] += 1
-            if int(t["preventive_flag"]) == 1:
+            if int(t["preventive_flag"]) == 1 and t["status"] not in ("RESOLVED", "REJECTED", "MERGED"):
                 st["preventive_flag"] = True
 
         avg_cost_rm = (

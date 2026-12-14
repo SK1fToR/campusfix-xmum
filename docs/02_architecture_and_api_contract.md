@@ -99,19 +99,27 @@ Returns `{status: "ok", db_tickets: int, models: {...}, mode: "live" | "demo_fal
   - `{"type": "final_result", "ticket": dict, "student_message": str, "merged": bool, "hitl_required": bool}`
   - `{"type": "error", "message": str}`
 
-### `GET /api/tickets` & `GET /api/tickets/{ticket_id}`
-Returns filtered ticket list (`status`, `block`, `department`) or single ticket with `events` and `agent_traces`.
+### `GET /api/tickets` & `GET /api/tickets/{ticket_id}` & `GET /api/tickets/{ticket_id}/track`
+Returns filtered ticket list (`status`, `block`, `department`), single ticket with `events` and `agent_traces`, or public anonymous tracking payload (including `stage_index`, `stage_label`, `sla_due_at`, and `sla_due_at_myt`; for `REJECTED` tickets, `stage_index == -1` and `stage_label == "Closed / Rejected"`).
+
+### `POST /api/tickets/{ticket_id}/upvote`
+- Anonymous Zero-PNC **"Me Too (+1)"** pre-submit duplicate boost on active tickets.
+- Atomically increments `reporter_count`, logs `STUDENT` / `UPVOTED_ME_TOO` event, and returns `{ticket_id, reporter_count, status}` (`404` if missing, `409` if `RESOLVED`/`REJECTED`/`MERGED`).
 
 ### `POST /api/tickets/{ticket_id}/decision`
 - **Body:** `{"action": "APPROVE_DISPATCH" | "REASSIGN" | "MARK_CONTAINED" | "REJECT", "department": str | None, "assigned_tech_id": str | None, "note": str}`
 - Updates ticket status, increments/adjusts technician load, appends `SUPERVISOR` audit event, returns updated ticket.
 
-### `POST /api/watchdog/run`
-- **Body:** `{"simulate_hours_forward": int = 0}` (e.g., `4` for live demo!)
-- Scans all non-resolved tickets for SLA breaches relative to `now + simulate_hours_forward` and checks building recurring fault clusters (`>= 3` in 30d). Auto-escalates breached tickets and returns `{escalated_tickets: [...], preventive_alerts: [...], scanned_count: int}`.
+### `GET /api/watchdog/summary` & `POST /api/watchdog/run`
+- `GET /api/watchdog/summary`: Strictly read-only (`SELECT`-only, zero DB writes) scan returning `{overdue_tickets: [...], preventive_alerts: [...], scanned_count: int}` for passive Staff Portal refreshes.
+- `POST /api/watchdog/run`: Body `{"simulate_hours_forward": int = 0}` (e.g., `4` for live demo!). Scans all non-resolved tickets for SLA breaches relative to `now + simulate_hours_forward`, auto-escalates breached tickets, and returns `{escalated_tickets: [...], preventive_alerts: [...], scanned_count: int}`.
 
-### `GET /api/analytics`
-Returns live dashboard KPIs: total tickets, active count, pending HITL count, duplicates prevented, safety hazards caught, preventive alerts, block heatmap (`A1–A5`, `B1`, `D1–D6`, `LY2–LY9`), and measured average cost (RM).
+### `GET /api/analytics` & `GET /api/technicians`
+- `GET /api/analytics`: Returns live dashboard KPIs (active count, pending HITL count, duplicates merged, safety hazards caught, active preventive alerts, measured `avg_cost_rm_per_ticket`, `live_session_spend_rm`, and 19-block campus status heatmap).
+- `GET /api/technicians`: Returns the 8 synthetic XMUM operational crew members with shift windows, specialties, primary zones, status, and live `active_tickets` load counters.
+
+### `GET /api/eval/summary`
+Read-only endpoint serving reproducible benchmark JSON outputs from `eval/results_summary.json` (`ablation`) and `eval/multimodal_results.json` (`multimodal`) to power the live `Benchmarks` UI tab.
 
 ### `GET /api/demo/presets` & `POST /api/demo/reset`
-Returns the 4 pre-staged demo scenarios and cleanly resets SQLite to the initial seeded XMUM state for repeatable demos.
+Returns the 6 pre-staged demo scenarios (with open-licensed Wikimedia defect photos) and cleanly resets SQLite to the initial seeded XMUM state for repeatable demos.
