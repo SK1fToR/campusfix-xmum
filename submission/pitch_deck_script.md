@@ -1,5 +1,6 @@
 # CampusFix — 10-Minute Pitch Deck Blueprint & Live Demo Choreography
-*Competition: XMUM AI Agent Innovation Competition 2026 (IEC) — Onsite Final (20 December 2026)*
+*Competition: XMUM AI Agent Innovation Competition 2026 (IEC) — Onsite Final (20 December 2026)*  
+*Live Demo URL: **https://campusfix-xmum.onrender.com/** | GitHub: **https://github.com/SK1fToR/campusfix-xmum***  
 *Total Presentation Time: **9 min 30 sec** (built-in **30-second buffer** before the 10:00 buzzer) + **5-Minute Judge Q&A***
 *Visual Theme: **XMUM Navy (`#122E66`) · Royal Blue (`#1C449C`) · Heritage Gold (`#F6B618`) · Dark Mission-Control Demo***
 

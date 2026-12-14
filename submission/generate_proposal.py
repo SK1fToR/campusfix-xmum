@@ -587,6 +587,8 @@ def build_proposal() -> Path:
         headers=["Submission Field", "Details"],
         rows=[
             ["Project Title", "CampusFix — Autonomous Multimodal & Multilingual Campus Maintenance & Safety Triage AI Agent"],
+            ["Live Prototype URL", "https://campusfix-xmum.onrender.com/ (Public Docker Deployment — Region: Singapore)"],
+            ["Source Repository", "https://github.com/SK1fToR/campusfix-xmum"],
             ["Competition Track", "XMUM AI Agent Innovation Competition 2026 (Organized by Innovation & Entrepreneurship Centre, IEC)"],
             ["Target Campus Scope", "All 19 XMUM Operational Blocks (A1–A5, B1, D1–D6, LY2, LY4–LY9) · Students, Lecturers & Staff"],
             ["Core AI Pipeline", "Stage 0 EXIF/Zero-PNC Guard → Stage 1 gemini-decision-1 → Stage 2 gemini-embedding-2 → Stage 3 gemini-3.5-flash-lite (6 Tools + HITL) → Stage 4 SLA Watchdog"],
