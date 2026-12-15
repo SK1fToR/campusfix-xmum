@@ -540,10 +540,12 @@ function setActiveView(viewName, options = {}) {
     const formCard = $("intake-form-card");
     const guideCard = $("student-guidance-card");
 
+    const presetGrid = $("preset-grid");
     if (isJudge) {
       leftGroup.className = "lg:col-span-5 space-y-4";
       formCard.className = "surface-card rounded-2xl p-5 space-y-4";
       guideCard.className = "surface-card rounded-2xl p-5 flex flex-col justify-between space-y-4";
+      if (presetGrid) presetGrid.className = "grid grid-cols-1 gap-2.5";
       if (!judgeAutoOpenedPresets) {
         judgeAutoOpenedPresets = true;
         setPresetsDrawerOpen(true);
@@ -552,6 +554,7 @@ function setActiveView(viewName, options = {}) {
       leftGroup.className = "lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start";
       formCard.className = "lg:col-span-7 surface-card rounded-2xl p-5 sm:p-6 space-y-4";
       guideCard.className = "lg:col-span-5 surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4";
+      if (presetGrid) presetGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
     }
     renderNearbyBlockRadar();
   } else if (viewName === "track") {
@@ -975,20 +978,20 @@ async function loadPresets() {
         : "bg-blue-50 text-[#1c449c] dark:bg-blue-950/60 dark:text-blue-200";
       return `
         <button type="button" data-preset="${escapeHtml(p.id)}"
-          class="preset-chip surface-card text-left p-2.5 rounded-xl hover:border-[#1c449c] transition flex items-start gap-2.5">
+          class="preset-chip surface-card text-left p-2.5 rounded-xl hover:border-[#1c449c] transition flex items-start gap-2.5 w-full min-w-0 overflow-hidden">
           ${
             hasPhoto
               ? `<img src="${escapeHtml(p.sample_photo_url)}" alt="${escapeHtml(p.sample_photo_label || cleanLabel)}" loading="lazy" class="w-14 h-14 rounded-lg object-cover border divider-soft shrink-0 bg-slate-200 dark:bg-slate-800" />`
               : `<div class="w-14 h-14 rounded-lg subtle-box flex flex-col items-center justify-center shrink-0 muted-text gap-0.5">${ICON.fileText}<span class="text-[10px] font-semibold">Text</span></div>`
           }
-          <div class="min-w-0 flex-1 space-y-1">
-            <div class="flex items-start justify-between gap-1.5">
-              <span class="text-xs font-bold leading-snug">${escapeHtml(cleanLabel)}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${badgeStyles}">${escapeHtml(p.badge || "DEMO")}</span>
+          <div class="min-w-0 flex-1 space-y-1 overflow-hidden">
+            <div class="flex flex-wrap items-start justify-between gap-1">
+              <span class="text-xs font-bold leading-snug break-words">${escapeHtml(cleanLabel)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 whitespace-nowrap ${badgeStyles}">${escapeHtml(p.badge || "DEMO")}</span>
             </div>
-            <div class="text-[11px] muted-text line-clamp-2 leading-snug">${escapeHtml(p.summary)}</div>
-            <div class="text-[11px] font-semibold inline-flex items-center gap-1 ${hasPhoto ? "text-emerald-700 dark:text-emerald-300" : "muted-text"}">
-              ${hasPhoto ? `${ICON.camera}<span class="truncate">${escapeHtml(p.sample_photo_label || "Sample JPEG")}</span>` : `<span>Block ${escapeHtml(p.block)} · No photo</span>`}
+            <div class="text-[11px] muted-text line-clamp-2 leading-snug break-words">${escapeHtml(p.summary)}</div>
+            <div class="text-[11px] font-semibold flex items-center gap-1 min-w-0 max-w-full ${hasPhoto ? "text-emerald-700 dark:text-emerald-300" : "muted-text"}">
+              ${hasPhoto ? `<span class="shrink-0">${ICON.camera}</span><span class="truncate min-w-0">${escapeHtml(p.sample_photo_label || "Sample JPEG")}</span>` : `<span class="truncate">Block ${escapeHtml(p.block)} · No photo</span>`}
             </div>
           </div>
         </button>`;
