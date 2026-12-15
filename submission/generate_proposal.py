@@ -664,13 +664,22 @@ def build_proposal() -> Path:
 
     bp3 = bcell.add_paragraph()
     bp3.paragraph_format.space_before = Pt(0)
-    bp3.paragraph_format.space_after = Pt(0)
+    bp3.paragraph_format.space_after = Pt(6)
     r_sub = bp3.add_run(
         "Autonomous Multimodal & Multilingual Campus Facilities, Maintenance, and Safety Triage AI Agent for Xiamen University Malaysia"
     )
     r_sub.font.name = "Calibri"
-    r_sub.font.size = Pt(12)
+    r_sub.font.size = Pt(11.5)
     r_sub.font.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
+
+    bp4 = bcell.add_paragraph()
+    bp4.paragraph_format.space_before = Pt(0)
+    bp4.paragraph_format.space_after = Pt(0)
+    r_auth = bp4.add_run("Author / Solo Entry: Dinmukhammed Pernekhan  ·  Student ID: AIT2409117")
+    r_auth.bold = True
+    r_auth.font.name = "Calibri"
+    r_auth.font.size = Pt(10.5)
+    r_auth.font.color.rgb = RGBColor(0xF6, 0xB6, 0x18)
 
     sp = doc.add_paragraph()
     sp.paragraph_format.space_after = Pt(6)
@@ -691,14 +700,14 @@ def build_proposal() -> Path:
         doc,
         headers=["Submission Field", "Details"],
         rows=[
+            ["Team / Author", "Dinmukhammed Pernekhan (Student ID: AIT2409117) · Solo Entry, Xiamen University Malaysia"],
             ["Project Title", "CampusFix — Autonomous Multimodal & Multilingual Campus Maintenance & Safety Triage AI Agent"],
             ["Live Prototype URL", "https://campusfix-xmum.onrender.com/  (Public Docker Deployment · Singapore)"],
             ["Source Repository", "https://github.com/SK1fToR/campusfix-xmum"],
             ["Competition Track", "XMUM AI Agent Innovation Competition 2026 (Innovation & Entrepreneurship Centre, IEC)"],
             ["Target Campus Scope", "19 XMUM Operational Blocks (A1–A5, B1, D1–D6, LY2, LY4–LY9) · Students, Lecturers & Staff"],
-            ["Core AI Pipeline", "Stage 0 EXIF/Zero-PNC Guard → Stage 1 gemini-decision-1 → Stage 2 gemini-embedding-2 → Stage 3 gemini-3.5-flash-lite (6 Tools + HITL) → Stage 4 SLA Watchdog"],
-            ["Languages & Privacy", "EN / 中文 / BM · 100% Zero-PNC · Auto EXIF/GPS Strip · Server-Side Staff RBAC (CAS-Ready) · Full AI Disclosure"],
-            ["Key Milestones", "Submission Freeze: 16 Dec 2026 · Remote Review: 17–18 Dec · Onsite Final: 20 Dec 2026"],
+            ["Core AI Pipeline", "Stage 0 EXIF/Zero-PNC → Stage 1 gemini-decision-1 → Stage 2 gemini-embedding-2 → Stage 3 gemini-3.5-flash-lite (6 Tools + HITL) → Stage 4 SLA Watchdog"],
+            ["Languages & Privacy", "EN / 中文 / BM · 100% Zero-PNC · Auto EXIF/GPS Strip · Staff RBAC (CAS-Ready) · Full AI Disclosure"],
         ],
         col_widths=[1.85, 4.95],
     )

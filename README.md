@@ -11,6 +11,7 @@ pinned: false
 # CampusFix — Autonomous Multimodal & Multilingual Campus Facilities, Maintenance & Safety Triage AI Agent
 
 > **Live Prototype:** [https://campusfix-xmum.onrender.com/](https://campusfix-xmum.onrender.com/) · **Source Code:** [https://github.com/SK1fToR/campusfix-xmum](https://github.com/SK1fToR/campusfix-xmum)  
+> **Author / Solo Entry:** Dinmukhammed Pernekhan (`AIT2409117`), Xiamen University Malaysia  
 > Built for the **Xiamen University Malaysia (XMUM) AI Agent Innovation Competition 2026 (IEC)**.  
 > **100% Zero-PNC Compliant** · **Full Transparent AI Model & Open-License Photo Disclosure** · **Single-Container FastAPI + SQLite + Modular Zero-Build UI**
 
