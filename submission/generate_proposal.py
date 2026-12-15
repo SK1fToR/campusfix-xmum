@@ -641,25 +641,25 @@ def build_proposal() -> Path:
     bcell = banner.cell(0, 0)
     bcell.width = Inches(6.8)
     set_cell_shading(bcell, NAVY_HEX)
-    set_cell_margins(bcell, top=260, bottom=240, left=240, right=240)
+    set_cell_margins(bcell, top=200, bottom=190, left=220, right=220)
     set_cell_borders(bcell, bottom=(GOLD_HEX, "36"))
 
     bp1 = bcell.paragraphs[0]
     bp1.paragraph_format.space_before = Pt(0)
-    bp1.paragraph_format.space_after = Pt(6)
+    bp1.paragraph_format.space_after = Pt(4)
     r_kicker = bp1.add_run("XIAMEN UNIVERSITY MALAYSIA · AI AGENT INNOVATION COMPETITION 2026 (IEC)")
     r_kicker.bold = True
     r_kicker.font.name = "Calibri"
-    r_kicker.font.size = Pt(10)
+    r_kicker.font.size = Pt(9.5)
     r_kicker.font.color.rgb = RGBColor(0xF6, 0xB6, 0x18)
 
     bp2 = bcell.add_paragraph()
-    bp2.paragraph_format.space_before = Pt(4)
-    bp2.paragraph_format.space_after = Pt(6)
+    bp2.paragraph_format.space_before = Pt(2)
+    bp2.paragraph_format.space_after = Pt(4)
     r_main = bp2.add_run("CampusFix")
     r_main.bold = True
     r_main.font.name = "Calibri"
-    r_main.font.size = Pt(34)
+    r_main.font.size = Pt(32)
     r_main.font.color.rgb = WHITE_RGB
 
     bp3 = bcell.add_paragraph()
@@ -669,11 +669,11 @@ def build_proposal() -> Path:
         "Autonomous Multimodal & Multilingual Campus Facilities, Maintenance, and Safety Triage AI Agent for Xiamen University Malaysia"
     )
     r_sub.font.name = "Calibri"
-    r_sub.font.size = Pt(13)
+    r_sub.font.size = Pt(12)
     r_sub.font.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
 
     sp = doc.add_paragraph()
-    sp.paragraph_format.space_after = Pt(10)
+    sp.paragraph_format.space_after = Pt(6)
 
     # Cover Executive Highlights
     add_kpi_strip(
@@ -686,41 +686,44 @@ def build_proposal() -> Path:
         ],
     )
 
-    # Project Metadata Box
+    # Project Metadata Box (compact 8-row layout so Page 1 fits cleanly on 1 single page)
     add_styled_table(
         doc,
         headers=["Submission Field", "Details"],
         rows=[
             ["Project Title", "CampusFix — Autonomous Multimodal & Multilingual Campus Maintenance & Safety Triage AI Agent"],
-            ["Live Prototype URL", "https://campusfix-xmum.onrender.com/ (Public Docker Deployment — Region: Singapore)"],
+            ["Live Prototype URL", "https://campusfix-xmum.onrender.com/  (Public Docker Deployment · Singapore)"],
             ["Source Repository", "https://github.com/SK1fToR/campusfix-xmum"],
-            ["Competition Track", "XMUM AI Agent Innovation Competition 2026 (Organized by Innovation & Entrepreneurship Centre, IEC)"],
-            ["Target Campus Scope", "All 19 XMUM Operational Blocks (A1–A5, B1, D1–D6, LY2, LY4–LY9) · Students, Lecturers & Staff"],
+            ["Competition Track", "XMUM AI Agent Innovation Competition 2026 (Innovation & Entrepreneurship Centre, IEC)"],
+            ["Target Campus Scope", "19 XMUM Operational Blocks (A1–A5, B1, D1–D6, LY2, LY4–LY9) · Students, Lecturers & Staff"],
             ["Core AI Pipeline", "Stage 0 EXIF/Zero-PNC Guard → Stage 1 gemini-decision-1 → Stage 2 gemini-embedding-2 → Stage 3 gemini-3.5-flash-lite (6 Tools + HITL) → Stage 4 SLA Watchdog"],
-            ["Primary Languages", "English (EN), Simplified Mandarin (中文), Bahasa Melayu (BM) — Cross-Language Matching & Native Guidance"],
-            ["Privacy & Compliance", "100% Zero-PNC Compliant · Automatic Photo EXIF/GPS Stripping · Server-Side Staff RBAC (X-OMD-Staff-Token, CAS-Ready) · Full AI Disclosure"],
-            ["Submission / Final Dates", "Proposal & Working Prototype Freeze: Dec 2026 · Qualification Review: Dec 17–18 · Onsite Final: Dec 20, 2026"],
+            ["Languages & Privacy", "EN / 中文 / BM · 100% Zero-PNC · Auto EXIF/GPS Strip · Server-Side Staff RBAC (CAS-Ready) · Full AI Disclosure"],
+            ["Key Milestones", "Submission Freeze: 16 Dec 2026 · Remote Review: 17–18 Dec · Onsite Final: 20 Dec 2026"],
         ],
-        col_widths=[2.0, 4.8],
+        col_widths=[1.85, 4.95],
     )
 
+    # Clean page break right after Cover Page (no orphan spillover onto Page 2!)
+    doc.add_page_break()
+
+    # =======================================================================
+    # PAGE 2: JUDGE QUICK-NAVIGATION + SECTION 1 EXECUTIVE SUMMARY
+    # =======================================================================
     add_callout_box(
         doc,
-        "JUDGE QUICK-NAVIGATION — EXPLICIT RUBRIC ALIGNMENT",
+        "CONTENTS & JUDGE QUICK-NAVIGATION — OFFICIAL RUBRIC MAP",
         [
-            ("Section 1 (Executive Summary): ", "Solution overview, verified headline benchmarks, and official rubric map."),
-            ("Section 2 (Problem Identification & Relevance — 20%): ", "XMUM 19-block operational context, public offices/hotlines, multilingual pain points, and N = 18 anonymous student survey driving LIFT_ELEVATOR & GYM_SPORTS expansion."),
-            ("Section 3 (Innovation & Agentic Architecture — 20%): ", "Why static rules/chatbots fail, 5-stage multi-model pipeline, 8 operational domains (incl. Lift/Elevator & Gym/Sports), calibrated probabilities, hybrid vector+LLM dedup, and 6 deterministic tools."),
-            ("Section 4 (Security, Zero-PNC & Staff RBAC): ", "EXIF/GPS strip, regex redaction, server-side X-OMD-Staff-Token Staff RBAC guard (HTTP 401 when locked), and production XMUM CAS SSO Hashed Pseudonym + Block-Level Wi-Fi + 5 Physical Room QR stickers."),
-            ("Section 5 (Testing, 30-Case + 5-Case Vision + 4-Case Full-Loop Evals — 25%): ", "28/28 deterministic pytest suite + verified live Stage 1–2–Verify 3-way ablation + 5/5 Stage 0–1–2–Verify Multimodal Vision + 4/4 full 6-tool multi-turn Lift/Gym live agent results."),
-            ("Section 6 (Practical Impact, Economics & Scalability — 20%): ", "RM 0.00 Google AI Studio Free-Tier demo operation, measured ~RM 10–30/month XMUM production cost, non-invasive OMD sidecar pilot, and B2B SaaS expansion to Malaysian JMB/MC condos & campuses."),
-            ("Section 7 (Full AI Model, SDK & Tool Disclosure): ", "Complete transparent inventory of every model, SDK, library, and synthetic data guarantee."),
+            ("Section 01 — Executive Summary & Rubric Map: ", "Solution overview, verified headline benchmarks, and official rubric alignment."),
+            ("Section 02 — Problem Identification & Relevance (20%): ", "XMUM 19-block footprint, public offices/hotlines, EN/中文/BM pain points, and N = 18 anonymous student survey."),
+            ("Section 03 — Innovation & 5-Stage Agent Architecture (20%): ", "Why static rules/chatbots fail, calibrated 3-model pipeline, 8 domains (incl. Lift & Gym), and 6 deterministic tools."),
+            ("Section 04 — Security, Zero-PNC & Staff RBAC: ", "EXIF/GPS strip, regex redaction, X-OMD-Staff-Token RBAC guard, and production CAS SSO + Block Wi-Fi + Room QR."),
+            ("Section 05 — Testing & Quantitative Evals (25%): ", "28/28 pytest suite + 30-case 3-way ablation + 5/5 real-photo multimodal eval + 4/4 full 6-tool Lift/Gym eval."),
+            ("Section 06 — Practical Impact, Economics & Scalability (20%): ", "RM 0.00 Free-Tier demo, ~RM 10–30/mo XMUM production cost, OMD sidecar pilot, and B2B condo/campus SaaS."),
+            ("Section 07 — Full AI Model, SDK & Tool Disclosure: ", "Complete transparent inventory of every model, SDK, library, open-licensed photo, and Zero-PNC guarantee."),
         ],
         fill_hex=ICE_HEX,
         accent_hex=NAVY_HEX,
     )
-
-    doc.add_page_break()
 
     # =======================================================================
     # SECTION 1: EXECUTIVE SUMMARY & COMPETITION ALIGNMENT
@@ -737,7 +740,13 @@ def build_proposal() -> Path:
     )
     add_body(
         doc,
-        f"Across our verified {total_cases}-case multilingual (EN/中文/BM) and adversarial Stage 1–2–Verify benchmark comparing CampusFix v2 against both a Naive Single-Prompt LLM Baseline and a Vector-Only Ablation (Stage 1+2), CampusFix achieved 100.0% prompt-injection/spam blocking (4/4 vs. 75.0% baseline), 100.0% safety hazard recall (8/8), 92.3% multilingual department routing accuracy (24/26, +{route_delta:.1f} percentage points over the {nb['department_routing_accuracy'] * 100:.1f}% naive baseline, with calibrated HITL escalating {cf_hitl_count}/{valid_total} = {cf_hitl_pct:.1f}% of valid tickets—automatically catching both borderline routing cases with 0 false routine escalations), and 100.0% cross-language duplicate detection F1 (6/6 true merges, 0 false merges—eliminating all 6 dangerous false merges made by vector-only matching) at an average Stage 1–2–Verify latency of {cf_lat} ({lat_delta_pct:.1f}% faster than the {nb_lat} naive baseline, vs. {vo_lat} for Stage 1+2 vector-only) and measured cost of {cf_cost} for Stage 1–2–Verify (~RM 0.01 per full 6-tool agent loop). In addition, our live {mm_total}-case Multimodal Vision & Stage 3 Verification suite (Stage 0–1–2–Verify)—evaluated strictly on real, open-licensed Wikimedia Commons photographs (not AI-generated)—achieved {mm_passed}/{mm_total} ({mm_pass_pct}) pass rate, {mm_s3_passed}/{mm_total} ({mm_pass_pct}) Stage 3 semantic verification accuracy, and {mm_exif_pct} EXIF/GPS stripping at {mm_avg_s12_lat:.2f} s Stage 0–1–2 / {mm_avg_lat:.2f} s Stage 0–1–2–Verify average latency and RM {mm_avg_cost:.5f}/photo, including MM-01, where a real burned wall-socket photograph overrode reassuring casual text with {mm01['safety_prob'] * 100:.1f}% safety probability to force HITL escalation while Stage 3 rejected the false same-block candidate ({mm01['top_candidate']}).",
+        f"Across our verified {total_cases}-case multilingual (EN/中文/BM) and adversarial Stage 1–2–Verify benchmark comparing CampusFix v2 against both a Naive Single-Prompt LLM Baseline and a Vector-Only Ablation (Stage 1+2), CampusFix achieved 100.0% prompt-injection/spam blocking (4/4 vs. 75.0% baseline), 100.0% safety hazard recall (8/8), 92.3% multilingual department routing accuracy (24/26, +{route_delta:.1f} percentage points over the {nb['department_routing_accuracy'] * 100:.1f}% naive baseline, with calibrated HITL escalating {cf_hitl_count}/{valid_total} = {cf_hitl_pct:.1f}% of valid tickets—automatically catching both borderline routing cases with 0 false routine escalations), and 100.0% cross-language duplicate detection F1 (6/6 true merges, 0 false merges—eliminating all 6 dangerous false merges made by vector-only matching) at an average latency of {cf_lat} ({lat_delta_pct:.1f}% faster than the {nb_lat} naive baseline) and measured cost of {cf_cost} for Stage 1–2–Verify (~RM 0.01 per full 6-tool agent loop).",
+        bold_prefix="Verified Quantitative Benchmarks: ",
+    )
+    add_body(
+        doc,
+        f"In addition, our live {mm_total}-case Multimodal Vision & Stage 3 Verification suite—evaluated strictly on real, open-licensed Wikimedia Commons photographs—achieved {mm_passed}/{mm_total} ({mm_pass_pct}) pass rate, {mm_s3_passed}/{mm_total} ({mm_pass_pct}) Stage 3 semantic verification accuracy, and {mm_exif_pct} EXIF/GPS stripping at {mm_avg_s12_lat:.2f} s (Stage 0–1–2) / {mm_avg_lat:.2f} s (Stage 0–1–2–Verify) and RM {mm_avg_cost:.5f}/photo (including MM-01, where a real burned wall-socket photo overrode casual text at {mm01['safety_prob'] * 100:.1f}% safety probability). Finally, our live 4-case full 6-tool multi-turn Lift/Elevator & Gym/Sports evaluation passed 4/4 (100.0%) at RM 0.00961 (~0.96 sen) per ticket.",
+        bold_prefix="Real-Photo & Full-Loop Validation: ",
     )
 
     add_styled_table(
@@ -1313,18 +1322,12 @@ def build_proposal() -> Path:
         [
             (
                 "Zero-PNC & Full Disclosure Verification: ",
-                "CampusFix contains zero Personal, Non-Public, or Confidential (PNC) XMUM records. All API keys are isolated via gitignored environment variables (.env), all uploaded photos undergo mandatory EXIF/GPS stripping before inference, and all quantitative performance figures reported in Section 5 come directly from reproducible live evaluation outputs saved in eval/results_summary.json and eval/multimodal_results.json.",
+                "CampusFix contains zero Personal, Non-Public, or Confidential (PNC) XMUM records. All API keys are isolated via gitignored environment variables (.env), all uploaded photos undergo mandatory EXIF/GPS stripping before inference, and all quantitative performance figures reported in Section 5 come directly from reproducible live evaluation outputs saved in eval/results_summary.json, eval/multimodal_results.json, and eval/lift_gym_results.json.",
             )
         ],
         fill_hex=GREEN_TINT_HEX,
         accent_hex="059669",
         title_rgb=GREEN_RGB,
-    )
-
-    add_h2(doc, "5.5 Live 4-Case Full 6-Tool Multi-Turn Agent Loop Evaluation — Lift/Elevator & Gym/Sports (4/4 = 100.0%)")
-    add_body(
-        doc,
-        "To benchmark the complete end-to-end multi-turn SSE agent loop (run_campusfix_agent_stream: Stage 0 → Stage 1 → Stage 2 → Stage 3 multi-turn 6-tool Interactions API v1 → SQLite persistence) and validate our survey-driven LIFT_ELEVATOR and GYM_SPORTS domains live, we executed eval/run_lift_gym_eval.py (saved to eval/lift_gym_results.json) across 4 multilingual scenarios: Mandarin LY6 lift entrapment emergency (LG-01), Bahasa Melayu LY6 lift out-of-service breakdown (LG-02), English Block B1 Gym sparking treadmill tag-out (LG-03), and English Block B1 Gym routine locker latch (LG-04). All 4/4 (100.0%) passed with exact category/department/HITL accuracy, averaging 5.5 deterministic tool calls per report (6 tools on HITL emergencies, 5 on routine/high auto-dispatch) and a real measured full-loop cost of RM 0.00961 (~0.96 sen) per ticket with implicit context caching active (Stage 1 safety alerts stream in ~2–3s while full 5–6 turn tool execution completes asynchronously in ~54.7s avg).",
     )
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
