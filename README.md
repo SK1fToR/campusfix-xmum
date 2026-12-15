@@ -111,7 +111,7 @@ CampusFix is engineered to run **100% free (`RM 0.00`) during development, testi
 |---|---|---|---|
 | **Dev & Live Competition Demo** | `gemini-decision-1`: `200 RPM / 10K RPD`<br>`gemini-embedding-2`: `100 RPM / 1K RPD`<br>`gemini-3.5-flash-lite`: `15 RPM / 500 RPD` | **RM 0.00** (Free Tier + automatic `429/503` backoff retry: `1.5s`, `3.0s`) | **RM 0.00** during demo & evaluation |
 | **Stage 1–2–Verify** (Paid Tier) | High-throughput production quota | **RM 0.00061 / report** (live-metered) | RM 0.92 – RM 1.84 / month |
-| **Full 6-Tool Agent Loop** (`gemini-3.5-flash-lite`) | Implicit context caching via `previous_interaction_id` | **~RM 0.010 / ticket** | **~RM 10.00 – RM 30.00 / month** |
+| **Full 6-Tool Agent Loop** (`gemini-3.5-flash-lite`) | Implicit context caching via `previous_interaction_id` | **RM 0.00961 / ticket** (`~RM 0.01`, `4/4` Lift/Gym eval) | **~RM 10.00 – RM 30.00 / month** |
 | **Blocked Spam / Prompt Injections** | Stopped at Stage 1 (`0` agent tokens) | **RM 0.00053 / attempt** | Negligible (`~RM 0.50` / 1,000 attacks) |
 
 ---
@@ -136,8 +136,11 @@ copy .env.example .env
 
 ### 2. Run Automated Tests & Reproducible Benchmarks
 ```powershell
-# Deterministic unit, API, Lift/Gym domain, RBAC & 429/503 retry resilience tests (26 tests, zero API cost)
+# Deterministic unit, API, Lift/Gym domain, MYT shift, RBAC & 429/503 retry resilience tests (28 tests, zero API cost)
 .\.venv\Scripts\pytest backend\tests\ -v
+
+# Re-run live 4-case full 6-tool multi-turn Lift/Gym agent benchmark
+.\.venv\Scripts\python -u eval\run_lift_gym_eval.py
 
 # Re-run live 5-case multimodal real-photo benchmark
 .\.venv\Scripts\python -u eval\run_multimodal_eval.py
@@ -180,7 +183,7 @@ docker run --rm -p 7860:7860 --env-file .env campusfix-xmum
 - **Stage 1 Gate:** `gemini-decision-1` (`google-genai >= 3.5.0`, `v1beta` Decisions API — 0 output tokens)
 - **Stage 2 Multimodal Embeddings:** `gemini-embedding-2` (`768`-dim auto-normalized photo + multilingual text embeddings)
 - **Stage 3 Autonomous Agent:** `gemini-3.5-flash-lite` (Interactions API `v1`, `MAX_AGENT_TURNS=6`; optional `gemini-4-hydrogen` via `CAMPUSFIX_AGENT_MODEL`)
-- **Stack:** Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLite, Pillow, NumPy, Pytest, HTTPX, HTML5 + Tailwind CSS + Modular ES6 JS, Docker.
+- **Stack & Dev Tools:** Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLite (WAL), Pillow, NumPy, Pytest (`28/28` passing), HTTPX, HTML5 + Offline-Vendored Tailwind CSS + Modular ES6 JS, Docker, Google Antigravity IDE.
 
 ### Real Open-Licensed Reference Photographs (`backend/static/demo_photos/SOURCES.md`)
 All 4 demo and evaluation photographs are **real-world, open-licensed photographs** from **Wikimedia Commons** (NOT AI-generated), verified free of human faces, watermarks, and PNC data, with EXIF/GPS metadata stripped:

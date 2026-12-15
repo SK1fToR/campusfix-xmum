@@ -36,4 +36,14 @@ Thumbs.db
 .vscode/
 .idea/
 ~$*.docx
+
+# Local-only personal prep, internal agent notes & backup video (DO NOT push to public GitHub)
 PERSONAL_GUIDE_DO_NOT_SUBMIT.md
+AGENTS.md
+docs/00_master_implementation_plan.md
+docs/01_xmum_research.md
+docs/03_student_survey_plan.md
+docs/04_plain_english_architecture_guide.md
+submission/qa_battlecard.md
+submission/pitch_deck_script.md
+submission/*.mp4
