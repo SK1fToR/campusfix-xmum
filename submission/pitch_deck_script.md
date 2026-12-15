@@ -54,13 +54,14 @@
     - 2. Multilingual friction (EN / 中文 / BM across students & lecturers)
     - 3. Cross-language duplicate ticket storms (corridor leaks, A4 projectors)
     - 4. Reactive firefighting instead of 30-day preventive maintenance
-    - **Survey Badge:** `[INSERT N=__ ANONYMOUS XMUM SURVEY STATS FROM docs/03_student_survey_plan.md]`
+    - **Survey Badge (Verified Real Data, N = 16 Anonymous XMUM Students):**
+      - **`93.8%` (15/16)** experienced ≥1 campus/hostel defect in the past 12 months (**`56.3%`** faced 3+ issues!)
+      - **`75.0%`** cited slow response / no clear ETA · **`43.8%`** inconvenient form · **`37.5%`** unclear office · **`31.3%`** language barrier
+      - **`68.8%` (11/16)** rated CampusFix **4–5 / 5** (Mean **`3.81 / 5.0`**) · Real quotes: *"AC in A3 surau. Taps in some kitchens"*, *"Unreliable Wi-Fi or power cuts during deadlines and online exams"*
 - **Speaking Script:**
   > "Why does XMUM need this? Our campus spans 19 major buildings—from lecture halls and labs in A1 to A5, to the B1 service hub, D6 canteen, and 12 hostel blocks across the D and LY series—serving over 9,000 students plus lecturers and staff.
   >
-  > Maintenance is split across four real public offices: OMD in B1-G13, Accommodation in B1-107, IT in B1-G09 and A3, and Campus Security. Every day, four real operational bottlenecks slow campus life down: students and lecturers guess the wrong office; non-native speakers struggle to describe technical defects; one corridor water leak in Block D2 generates multiple duplicate tickets in English, Mandarin, and Malay; and recurring block-wide AC failures are treated one ticket at a time instead of triggering preventive servicing.
-  >
-  > *(Cite your live survey stat here once filled in: e.g., 'In our anonymous Zero-PNC survey of N XMUM students, X% faced facility issues this year and rated instant multilingual photo triage Y out of 5.')*"
+  > Maintenance is split across four real public offices: OMD in B1-G13, Accommodation in B1-107, IT in B1-G09 and A3, and Campus Security. In our anonymous Zero-PNC pilot survey of **16 XMUM students** (62.5% hostel residents, 31.3% commuters), **93.8% encountered at least one facility defect this year**—over half faced three or more! **75%** cited slow responses and zero ETA visibility, **44%** found the form inconvenient, **38%** weren't sure which office to contact, and **31%** faced a language barrier. Nearly **70%** rated instant multilingual photo triage 4 or 5 out of 5—even calling out specific campus pain points like *'AC in the A3 surau'* and *'Wi-Fi or power cuts during online exams.'*"
 
 ---
 

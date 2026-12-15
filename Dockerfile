@@ -11,9 +11,10 @@ WORKDIR /app
 COPY backend/requirements.txt /app/backend/requirements.txt
 RUN pip install --no-cache-dir -r /app/backend/requirements.txt
 
-# Copy application source & precomputed seed embeddings (never copy .env or local DBs!)
+# Copy application source, docs & reproducible eval JSONs (never copy .env or local DBs!)
 COPY backend /app/backend
 COPY docs /app/docs
+COPY eval /app/eval
 
 # Strip any accidental local SQLite/bytecode artifacts and ensure writable data dir (HF Spaces UID 1000)
 RUN rm -rf /app/backend/data/*.db /app/backend/data/*.db-* \

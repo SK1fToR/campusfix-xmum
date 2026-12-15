@@ -24,6 +24,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Inches, Pt, RGBColor
+from PIL import Image, ImageDraw, ImageFont
 
 # ---------------------------------------------------------------------------
 # Paths & Brand Palette
@@ -33,6 +34,91 @@ ROOT = Path(__file__).resolve().parents[1]
 EVAL_PATH = ROOT / "eval" / "results_summary.json"
 MM_EVAL_PATH = ROOT / "eval" / "multimodal_results.json"
 OUT_PATH = ROOT / "submission" / "CampusFix_Project_Proposal.docx"
+SURVEY_CHART_PATH = ROOT / "submission" / "survey_pain_points_chart.png"
+
+
+def generate_survey_chart(out_path: Path) -> Path:
+    """Render a crisp, publication-grade horizontal bar chart of Q3 XMUM frustrations (N=16)."""
+    w, h = 1500, 760
+    img = Image.new("RGB", (w, h), (255, 255, 255))
+    draw = ImageDraw.Draw(img)
+
+    def load_font(size: int, bold: bool = False):
+        candidates = (
+            ["C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/calibrib.ttf", "C:/Windows/Fonts/arialbd.ttf"]
+            if bold
+            else ["C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/calibri.ttf", "C:/Windows/Fonts/arial.ttf"]
+        )
+        for p in candidates:
+            if Path(p).exists():
+                return ImageFont.truetype(p, size)
+        return ImageFont.load_default()
+
+    f_title = load_font(30, bold=True)
+    f_sub = load_font(19, bold=False)
+    f_label = load_font(21, bold=False)
+    f_val = load_font(21, bold=True)
+    f_foot = load_font(17, bold=False)
+
+    # Subtle outer frame + XMUM Navy top bar
+    draw.rectangle([0, 0, w - 1, h - 1], outline=(203, 213, 225), width=2)
+    draw.rectangle([0, 0, w, 12], fill=(18, 46, 102))
+    draw.rectangle([0, 12, w, 18], fill=(246, 182, 24))
+
+    draw.text((44, 38), "XMUM Student Maintenance Frustrations (Anonymous Zero-PNC Survey, N = 16)", fill=(18, 46, 102), font=f_title)
+    draw.text(
+        (44, 78),
+        "Q3 (Select all that apply)  |  93.8% (15/16) faced >=1 defect in 12 months  |  68.8% (11/16) rated CampusFix 4-5 / 5 (Mean 3.81)",
+        fill=(100, 116, 139),
+        font=f_sub,
+    )
+
+    items = [
+        ("Slow response or no clear ETA / status updates", 12, 75.0, (28, 68, 156)),
+        ("Inconvenient form / hard to describe technical faults", 7, 43.8, (28, 68, 156)),
+        ("Unsure which XMUM office to contact (OMD/AO/IT/Sec)", 6, 37.5, (28, 68, 156)),
+        ("Language barrier writing technical descriptions (EN/CN/BM)", 5, 31.3, (28, 68, 156)),
+        ("Duplicate reports in same block causing confusion", 3, 18.8, (71, 85, 105)),
+        ("Hard to flag urgent safety hazards fast enough", 2, 12.5, (185, 28, 28)),
+        ("No major frustrations", 2, 12.5, (148, 163, 184)),
+    ]
+
+    left_x = 640
+    right_x = 1325
+    bar_max_w = right_x - left_x
+    top_y = 140
+    row_h = 74
+    bar_h = 38
+
+    # Vertical gridlines (0%, 25%, 50%, 75%, 100%)
+    for pct in (0, 25, 50, 75, 100):
+        gx = int(left_x + (pct / 100.0) * bar_max_w)
+        draw.line([(gx, top_y - 10), (gx, top_y + len(items) * row_h - 14)], fill=(226, 232, 240), width=2)
+        draw.text((gx - 16, top_y + len(items) * row_h - 6), f"{pct}%", fill=(100, 116, 139), font=f_foot)
+
+    for idx, (label, count, pct, color) in enumerate(items):
+        cy = top_y + idx * row_h
+        # Right-align label cleanly before bar
+        bbox = draw.textbbox((0, 0), label, font=f_label)
+        tw = bbox[2] - bbox[0]
+        draw.text((left_x - tw - 20, cy + 6), label, fill=(30, 41, 59), font=f_label)
+
+        # Track background
+        draw.rounded_rectangle([left_x, cy, right_x, cy + bar_h], radius=7, fill=(241, 245, 249))
+        # Filled bar
+        bw = max(14, int((pct / 100.0) * bar_max_w))
+        draw.rounded_rectangle([left_x, cy, left_x + bw, cy + bar_h], radius=7, fill=color)
+        # Value label
+        draw.text((left_x + bw + 14, cy + 6), f"{count} ({pct:.1f}%)", fill=(18, 46, 102), font=f_val)
+
+    draw.text(
+        (44, h - 42),
+        "Source: Anonymous XMUM Google Form Survey (Dec 2026; Zero-PNC — email collection & sign-in disabled; 62.5% Hostel, 31.3% Commuter, 6.3% Both).",
+        fill=(100, 116, 139),
+        font=f_foot,
+    )
+    img.save(out_path, format="PNG")
+    return out_path
 
 # XMUM Brand Colors
 NAVY_HEX = "122E66"
@@ -735,25 +821,55 @@ def build_proposal() -> Path:
         "Repeated localized defects (such as 3+ air-conditioning condensation failures in Block D3 within 30 days) go unnoticed as isolated individual tickets rather than triggering block-level preventive HVAC servicing.",
     )
 
-    # Clearly marked Student Survey Placeholder Box (Zero Fabricated Numbers!)
+    # Verified Anonymous XMUM Student Validation Survey Results (N = 16, Zero-PNC)
     add_callout_box(
         doc,
-        "[INSERT ANONYMOUS XMUM STUDENT SURVEY RESULTS HERE — ZERO-PNC VALIDATION]",
+        "ANONYMOUS XMUM STUDENT VALIDATION SURVEY RESULTS (N = 16 · ZERO-PNC VERIFIED)",
         [
             (
-                "Action Required Before Dec 16 Submission: ",
-                "Run the ready-to-paste 5-question anonymous Google Form in docs/03_student_survey_plan.md (target: 25–40 XMUM student responses; zero names, student IDs, or emails collected) and replace the bracketed placeholders below before final PDF/DOCX export:",
+                "Methodology & Zero-PNC Compliance: ",
+                "Conducted via an anonymous 5-question Google Form shared across XMUM student groups (December 2026). Email collection and sign-in restrictions were explicitly disabled; zero names, student IDs, room numbers, or contact details were collected.",
             ),
-            ("• Sample Size & Cohort: ", "N = [__] anonymous XMUM respondents ([__]% On-Campus Hostel D/LY Series; [__]% Commuter Academic Blocks A1–A5/B1)."),
-            ("• Defect Prevalence (Past 12 Months): ", "[__]% experienced >= 1 campus or hostel facility issue ([__]% experienced 3+ issues)."),
-            ("• Top Student Frustrations (Q3): ", "[__]% unclear which office to contact; [__]% slow response / no clear ETA; [__]% language or technical description barrier; [__]% duplicate reporting confusion."),
-            ("• Solution Demand Rating (Q4, 1–5 Scale): ", "Average helpfulness score = [__._] / 5.0 ([__]% rated CampusFix 4/5 or 5/5)."),
-            ("• Compliance Note: ", "Google Form email collection and sign-in restrictions were explicitly disabled to maintain 100% Zero-PNC compliance."),
+            (
+                "• Sample Size & Cohort (Q1): ",
+                "N = 16 anonymous XMUM respondents — 62.5% (10/16) On-Campus Hostel (Blocks D1–D5 / LY Series) + Academic Blocks, 31.3% (5/16) Off-Campus Commuters (A1–A5, B1, Library, Labs), and 6.3% (1/16) Both equally.",
+            ),
+            (
+                "• High Defect Prevalence (Q2 — Past 12 Months): ",
+                "93.8% (15/16) encountered >= 1 campus or hostel facility issue; 56.3% (9/16) experienced 3 or more issues (43.8% faced 3–5 issues; 12.5% faced >5 issues; 37.5% faced 1–2 issues; only 6.3% reported never).",
+            ),
+            (
+                "• Top Student Frustrations (Q3 — Multi-Select): ",
+                "75.0% (12/16) slow response or no clear ETA/status updates; 43.8% (7/16) inconvenient form / hard to describe technical faults; 37.5% (6/16) unsure which XMUM office to contact (OMD vs. AO vs. IT vs. Security); 31.3% (5/16) language barrier writing technical descriptions (EN/中文/BM); 18.8% (3/16) duplicate-report confusion; 12.5% (2/16) difficulty flagging urgent safety hazards fast enough.",
+            ),
+            (
+                "• Solution Demand Rating (Q4, 1–5 Scale): ",
+                "68.8% (11/16) rated CampusFix 4/5 or 5/5 (37.5% rated 4/5; 31.3% rated 5/5; 87.5% rated >= 3/5), achieving a mean helpfulness score of 3.81 / 5.0.",
+            ),
+            (
+                "• Unprompted Student Priorities (Q5 — Verbatim Anonymous Feedback): ",
+                "\"AC in A3 surau. Taps in some kitchens\" · \"Unreliable Wi-Fi or power cuts during deadlines and online exams\" · \"The AC systems\" · \"Mostly AC, but sometimes could be some furniture from our room\" · \"Plugged toilet etc\". Every single theme maps directly to CampusFix's OMD/IT/Accommodation triage categories.",
+            ),
         ],
-        fill_hex=GOLD_TINT_HEX,
-        accent_hex=GOLD_HEX,
-        title_rgb=RGBColor(0x92, 0x40, 0x0E),
+        fill_hex=GREEN_TINT_HEX,
+        accent_hex=NAVY_HEX,
+        title_rgb=NAVY_RGB,
     )
+
+    chart_path = generate_survey_chart(SURVEY_CHART_PATH)
+    p_chart = doc.add_paragraph()
+    p_chart.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_chart.paragraph_format.space_before = Pt(4)
+    p_chart.paragraph_format.space_after = Pt(2)
+    p_chart.add_run().add_picture(str(chart_path), width=Inches(6.4))
+
+    p_cap = doc.add_paragraph()
+    p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_cap.paragraph_format.space_after = Pt(10)
+    r_cap = p_cap.add_run("Figure 1: Anonymous XMUM Student Pilot Survey (N = 16) — Top Reported Maintenance & Triage Frustrations.")
+    r_cap.italic = True
+    r_cap.font.size = Pt(8.5)
+    r_cap.font.color.rgb = MUTED_RGB
 
     # =======================================================================
     # SECTION 3: INNOVATION & AGENTIC ARCHITECTURE (20%)
