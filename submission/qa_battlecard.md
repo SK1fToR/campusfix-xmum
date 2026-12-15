@@ -172,6 +172,41 @@
 
 ---
 
+### Q22. "In `eval/run_eval.py`, you hardcoded `duplicate_of = None` for the Naive Baseline. Isn't `0% vs 100% F1` a rigged strawman?"
+- **20-Second Answer:**
+  > "Fair critique—and that is exactly why we ran a **3-way** ablation, not a 2-way one. A stateless single-prompt LLM *cannot* deduplicate against live database history (hence `0%`), which proves why database + vector memory is required at all. The **real** apples-to-apples engineering proof is **Column 2 vs. Column 3**: Vector-Only (`66.7%` F1 with **6 dangerous false merges**) vs. CampusFix v2 Hybrid (`100.0%` F1 with **0 false merges**)."
+- **Proof Point:** `eval/results_summary.json` (`vector_only_ablation` vs `campusfix_v2`).
+
+---
+
+### Q23. "Your Stage 3 system prompt lists a fixed tool order. Why use a multi-turn LLM tool loop instead of 40 lines of deterministic Python?"
+- **20-Second Answer:**
+  > "Because the *branching decisions inside that workflow* are inherently semantic and multimodal—not fixed `if/else` rules. Stage 3 must inspect both the photo and multilingual text against up to 3 open candidates to decide `merge` vs. `create` (stopping the `82.4%` D3-405 vs D3-505 false merge), synthesize native-language safety instructions tailored to the exact hazard (electrical vs. lift entrapment vs. gym treadmill), and conditionally invoke `request_supervisor_escalation` when visual evidence contradicts casual text—while deterministic Python enforces all schemas, shift windows, and SQLite state."
+- **Proof Point:** `backend/app/gemini_services.py`, `backend/app/tools.py`, `eval/lift_gym_results.json`.
+
+---
+
+### Q24. "How do you defend `SEVERITY_CONFIDENCE_HITL_THRESHOLD = 0.55` against overfitting on your 30-case benchmark?"
+- **20-Second Answer:**
+  > "We treat `0.55` as a **configurable operational policy dial** in `backend/app/config.py`—not a frozen academic claim. On our 30-case synthetic test set, `0.55` cleanly separated borderline Malay ambiguity from routine Wi-Fi tickets with zero false routine escalations. In our 30-day XMUM shadow sidecar pilot (Blocks D2, D3, A4), OMD supervisors tune that single environment variable against real campus traffic based on their preferred alert-fatigue vs. recall trade-off."
+- **Proof Point:** `backend/app/config.py`, Proposal Section 6.2.
+
+---
+
+### Q25. "Why would Malaysian condos (JMB/MC) pay RM 499–1,999/mo when JagaApp and iNeighbour already own condo management?"
+- **20-Second Answer:**
+  > "We don't compete with JagaApp or iNeighbour as a full condo accounting/visitor app—we integrate as a **drop-in AI Triage & Multimodal Intake layer** via our outbound webhook (`CAMPUSFIX_WEBHOOK_URL`) and REST API! Existing condo apps are still static English forms where residents spam WhatsApp groups in Chinese and Malay; CampusFix plugs into their existing workflow as a B2B2C AI add-on or sidecar for management offices drowning in multilingual complaints."
+- **Proof Point:** `backend/app/main.py` (`_emit_webhook_async` / `CAMPUSFIX_WEBHOOK_URL`), Proposal Section 6.3.
+
+---
+
+### Q26. "Did you actually implement shift-aware dispatch, continuous SLA scanning, and outbound notifications—or are they just slideware?"
+- **20-Second Answer:**
+  > "All three are live in code today and verified by our `28/28` pytest suite: (1) `find_available_technician()` checks the technician's MYT `[shift_start, shift_end)` window so a 2 AM fault dispatches a 24-hour on-shift technician over a daytime-only tech; (2) FastAPI `lifespan` runs a continuous async background SLA Watchdog task (`CAMPUSFIX_WATCHDOG_INTERVAL_SECONDS=300`) alongside the manual `+4h Sim` demo trigger; and (3) `CAMPUSFIX_WEBHOOK_URL` fires real async JSON webhooks to OMD Slack/Discord/Teams/n8n on every triage, HITL pause, and SLA escalation."
+- **Proof Point:** `backend/app/tools.py`, `backend/app/main.py`, `backend/tests/test_api_endpoints.py` (`28/28 PASS`).
+
+---
+
 ## 5-Minute Pre-Stage Rapid-Fire Cheat Sheet (Glance Before Walking On Stage!)
 
 | Fact / Metric | Verified Number to Memorize |
@@ -180,8 +215,11 @@
 | **Real 24h Hotlines** | OMD 24h: **`+60 17-313 5947`** · Asst. Warden: **`+60 13-517 6801 / +60 13-917 6801`** |
 | **Anonymous XMUM Survey (`N = 18`)** | **`94.4%`** (17/18) ≥1 defect (`61.1%` ≥3) · **`77.8%`** slow response/no ETA · **`44.4%`** inconvenient form · **`33.3%`** unsure office · **`27.8%`** language barrier · **`16.7%`** duplicates · **`11.1%`** safety · **`72.2%`** rated 4–5/5 (**Mean `3.83/5.0`**) · Real LY-block lift quotes drove Lift/Gym expansion |
 | **3 Models + SDK** | `gemini-decision-1` (Gate, 0 out tokens) + `gemini-embedding-2` (768-dim) + `gemini-3.5-flash-lite` (6 Tools, opt. `gemini-4-hydrogen`) via `google-genai >= 3.5.0` |
-| **HITL & RBAC Guardrails** | Validity `< 0.50` → Block · Safety `>= 0.65` → HITL · Dept Conf `< 0.75` → HITL · Sev Conf `< 0.55` → HITL · `MAX_AGENT_TURNS = 6` · Staff RBAC `X-OMD-Staff-Token` (`HTTP 401`) · **`26/26` pytest PASS** |
+| **HITL & RBAC Guardrails** | Validity `< 0.50` → Block · Safety `>= 0.65` → HITL · Dept Conf `< 0.75` → HITL · Sev Conf `< 0.55` → HITL · `MAX_AGENT_TURNS = 6` · Staff RBAC `X-OMD-Staff-Token` (`HTTP 401`) · **`28/28` pytest PASS** · **`4/4` Live Lift/Gym Eval** |
 | **30-Case Ablation (Stage 1–2–Verify)** | Guardrail: **`75.0% → 100.0%`** · Safety Recall: **`100.0% (8/8)`** · Routing: **`84.6% → 92.3% (+7.7 pts)`** · Dedup F1: **`0% → 66.7% (6 FP) → 100.0% (0 FP)`** · Valid HITL: **`12/26 (46.2%)`**, **0 false routine**, **0 silent misdispatches** |
 | **5-Case Real-Photo Suite (Stage 0–1–2–Verify)** | **`5/5 (100%)` PASS & `5/5` Stage 3 Verified · `100%` EXIF stripped** · `MM-01` burned socket → **`93.2%` safety HITL + Stage 3 `REJECTED_FALSE_CANDIDATE`** · `MM-03` Malay leak → `60.6%` **`CONFIRMED_DUPLICATE`** · `MM-05` coffee spam → **`6.5%` blocked in `2.06 s`** · Avg `3.37 s` S0–2 / **`5.71 s`** total · **`RM 0.00150/photo`** |
-| **Speed, Free Tier & Cost** | Split Latency: Vector-Only **`2.07 s`** · CampusFix v2 **`3.46 s` (`-18.7%` vs `4.26 s` naive)** · Demo: **`RM 0.00`** (Free Tier + `429/503` retry) · Paid S1–2–Verify: **`RM 0.00061`** · Full 6-Tool Loop: **`< RM 0.01`** · XMUM/Month: **`~RM 10–30`** |
+| **Speed, Free Tier & Cost** | Split Latency: Vector-Only **`2.07 s`** · CampusFix v2 **`3.46 s` (`-18.7%` vs `4.26 s` naive)** · Stage 1 Safety Stream: **`~2–3 s`** (full 5–6 tool loop `~54.7 s` async) · Demo: **`RM 0.00`** (Free Tier + `429/503` retry) · Paid S1–2–Verify: **`RM 0.00061`** · Full 6-Tool Loop: **`RM 0.00961`** (`~RM 0.01`) · XMUM/Month: **`~RM 10–30`** |
 | **Anti-Spoofing Stack** | Active: Stage 0/1 + Rate Limit + `X-OMD-Staff-Token` RBAC + Offline Room QR · Production: **XMUM CAS SSO Salted SHA-256 Hash (`OMD_SUPERVISOR` RBAC)** + **`Student-5G` Wi-Fi Block Presence** + **Room QR** |
+
+### Q27 — "Your `lift_gym_results.json` shows the full 6-tool agent loop averages `54.7s` (with `fallback_triggered` on Free Tier bursts). Won't a student waiting ~55 seconds abandon the app?"
+> "Two separate clocks: **Stage 1 calibrated triage + immediate safety instructions + OMD's 24h hotline stream to the student's screen in ~2–3 seconds** via SSE—so a panicked student in an emergency is **never** blocked waiting for 43 seconds. The 5–6 turn SQLite tool loop (`search_similar_tickets`, SLA policy, recurring fault check, MYT shift-aware technician match, ticket creation, HITL escalation) completes asynchronously in the background without delaying student safety."

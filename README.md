@@ -86,7 +86,7 @@ Source: [`eval/results_summary.json`](eval/results_summary.json) (30 live EN / �
 | Cross-Language Duplicate Detection F1 (6 pairs) | 0.0% (`0/6`) | 66.7% (`6 TP, 6 FP`) | **100.0%** (`6 TP, 0 FP, 0 FN`) |
 | Valid-Case HITL Escalation Rate (26 valid) | — | 46.2% (`12/26`) | **46.2%** (`12/26`, **0 false routine**)* |
 | Measured Avg Latency (Stage 1–2–Verify vs Baseline) | 4.26 s (`4,261 ms`) | 2.07 s (`2,074 ms`, S1+2) | **3.46 s** (`3,464 ms`, **`-18.7%`** vs naive) |
-| Measured Avg Cost (Stage 1–2–Verify) | Unmetered | RM 0.00055 | **RM 0.00061** (`< RM 0.01` full 6-tool loop) |
+| Measured Avg Cost (Stage 1–2–Verify) | Unmetered | RM 0.00055 | **RM 0.00061** (`~RM 0.01` full 6-tool loop) |
 
 *\*With `SEVERITY_CONFIDENCE_HITL_THRESHOLD = 0.55`, calibrated uncertainty caught **both** borderline Malay routing cases (`EVAL-12` LY4 RFID reader `dept_conf=0.55` & `EVAL-24` LY8 check-out chair `sev_conf=0.54`) for Supervisor HITL review — **0 silent misdispatches** and **0 false routine escalations** (`12/26` total HITL = 8 emergencies + 2 wet-floor slip hazards + 2 borderline Malay catches).*
 
@@ -111,7 +111,7 @@ CampusFix is engineered to run **100% free (`RM 0.00`) during development, testi
 |---|---|---|---|
 | **Dev & Live Competition Demo** | `gemini-decision-1`: `200 RPM / 10K RPD`<br>`gemini-embedding-2`: `100 RPM / 1K RPD`<br>`gemini-3.5-flash-lite`: `15 RPM / 500 RPD` | **RM 0.00** (Free Tier + automatic `429/503` backoff retry: `1.5s`, `3.0s`) | **RM 0.00** during demo & evaluation |
 | **Stage 1–2–Verify** (Paid Tier) | High-throughput production quota | **RM 0.00061 / report** (live-metered) | RM 0.92 – RM 1.84 / month |
-| **Full 6-Tool Agent Loop** (`gemini-3.5-flash-lite`) | Implicit context caching via `previous_interaction_id` | **< RM 0.010 / ticket** | **~RM 10.00 – RM 30.00 / month** |
+| **Full 6-Tool Agent Loop** (`gemini-3.5-flash-lite`) | Implicit context caching via `previous_interaction_id` | **~RM 0.010 / ticket** | **~RM 10.00 – RM 30.00 / month** |
 | **Blocked Spam / Prompt Injections** | Stopped at Stage 1 (`0` agent tokens) | **RM 0.00053 / attempt** | Negligible (`~RM 0.50` / 1,000 attacks) |
 
 ---

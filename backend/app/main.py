@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import time
 from collections import defaultdict, deque
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlencode
 
+import httpx
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -240,13 +242,52 @@ def require_omd_staff(
 # ---------------------------------------------------------------------------
 
 
+async def _emit_webhook_async(event_type: str, payload: dict[str, Any]) -> None:
+    """Fire-and-forget Zero-PNC outbound webhook (OMD Slack/Discord/n8n/REST) when CAMPUSFIX_WEBHOOK_URL is set."""
+    url = settings.WEBHOOK_URL
+    if not url:
+        return
+    body = {
+        "source": "CampusFix-XMUM",
+        "event_type": event_type,
+        "timestamp_utc": iso_utc(utc_now()),
+        "payload": payload,
+    }
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            await client.post(url, json=body)
+    except Exception:
+        # Never block or fail student triage if an external webhook endpoint is unreachable
+        return
+
+
 def create_app(database: Database | None = None) -> FastAPI:
     active_db = database or db
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         active_db.init_and_seed(force_reset=False)
-        yield
+        watchdog_task: asyncio.Task[None] | None = None
+        interval = settings.WATCHDOG_INTERVAL_SECONDS
+        if interval > 0:
+            async def _continuous_sla_watchdog() -> None:
+                while True:
+                    await asyncio.sleep(interval)
+                    try:
+                        res = await asyncio.to_thread(run_sla_watchdog, active_db, 0)
+                        if res.get("escalated_count", 0) > 0:
+                            await _emit_webhook_async("SLA_WATCHDOG_ESCALATION", res)
+                    except Exception:
+                        pass
+
+            watchdog_task = asyncio.create_task(_continuous_sla_watchdog())
+        try:
+            yield
+        finally:
+            if watchdog_task is not None:
+                watchdog_task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await watchdog_task
 
     app = FastAPI(
         title="CampusFix — XMUM Multimodal AI Maintenance & Safety Triage Agent",
@@ -272,6 +313,8 @@ def create_app(database: Database | None = None) -> FastAPI:
             },
             "today_spend_rm": round(active_db.get_today_spend_rm(), 4),
             "daily_budget_rm": settings.DAILY_BUDGET_RM,
+            "background_watchdog_interval_sec": settings.WATCHDOG_INTERVAL_SECONDS,
+            "outbound_webhook_configured": bool(settings.WEBHOOK_URL),
         }
 
     @app.get("/api/buildings")
@@ -373,6 +416,23 @@ def create_app(database: Database | None = None) -> FastAPI:
                     image_bytes=raw_img,
                 ):
                     yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+                    if event.get("type") == "final_result" and event.get("ticket"):
+                        t = event["ticket"]
+                        asyncio.create_task(
+                            _emit_webhook_async(
+                                "TICKET_HITL_ESCALATED" if event.get("hitl_required") else "TICKET_TRIAGED",
+                                {
+                                    "ticket_id": t.get("id"),
+                                    "block": t.get("block"),
+                                    "room": t.get("room"),
+                                    "category": t.get("category"),
+                                    "department": t.get("department"),
+                                    "severity": t.get("severity"),
+                                    "status": t.get("status"),
+                                    "merged": bool(event.get("merged")),
+                                },
+                            )
+                        )
             except Exception as exc:
                 fallback_err = {
                     "type": "error",
@@ -447,8 +507,14 @@ def create_app(database: Database | None = None) -> FastAPI:
         return ticket
 
     @app.post("/api/tickets/{ticket_id}/upvote")
-    def upvote_ticket(ticket_id: str) -> dict[str, Any]:
+    def upvote_ticket(ticket_id: str, request: Request) -> dict[str, Any]:
         """Anonymous Zero-PNC 'Me Too (+1)' upvote to boost reporter_count on active tickets."""
+        client_ip = request.client.host if request.client else "local"
+        if not rate_limiter.allow(f"upvote:{client_ip}"):
+            raise HTTPException(
+                status_code=429,
+                detail=f"Upvote rate limit exceeded ({settings.RATE_LIMIT_PER_MIN} requests/min). Please wait a moment.",
+            )
         clean_id = (ticket_id or "").strip()
         if not clean_id:
             raise HTTPException(status_code=404, detail="Ticket ID is required.")
@@ -596,10 +662,11 @@ def create_app(database: Database | None = None) -> FastAPI:
 
     @app.get("/api/eval/summary")
     def eval_summary() -> dict[str, Any]:
-        """Read-only endpoint serving verified benchmark & multimodal evaluation JSON results."""
+        """Read-only endpoint serving verified benchmark, multimodal, and full-loop Lift/Gym evaluation JSONs."""
         return {
             "ablation": _load_optional_json(EVAL_DIR / "results_summary.json"),
             "multimodal": _load_optional_json(EVAL_DIR / "multimodal_results.json"),
+            "lift_gym_full_loop": _load_optional_json(EVAL_DIR / "lift_gym_results.json"),
         }
 
     @app.post("/api/watchdog/run", dependencies=[Depends(require_omd_staff)])

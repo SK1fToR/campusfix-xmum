@@ -329,7 +329,7 @@ def test_eval_summary_endpoint_and_missing_file_fallback(tmp_path: Path, monkeyp
     r = client.get("/api/eval/summary")
     assert r.status_code == 200
     data = r.json()
-    assert set(data.keys()) == {"ablation", "multimodal"}
+    assert set(data.keys()) == {"ablation", "multimodal", "lift_gym_full_loop"}
     assert isinstance(data["ablation"], dict)
     assert data["ablation"]["total_cases"] == 30
     assert isinstance(data["multimodal"], dict)
@@ -340,7 +340,7 @@ def test_eval_summary_endpoint_and_missing_file_fallback(tmp_path: Path, monkeyp
     monkeypatch.setattr(main_module, "EVAL_DIR", empty_eval_dir)
     r_missing = client.get("/api/eval/summary")
     assert r_missing.status_code == 200
-    assert r_missing.json() == {"ablation": None, "multimodal": None}
+    assert r_missing.json() == {"ablation": None, "multimodal": None, "lift_gym_full_loop": None}
 
 
 def test_ticket_upvote_success_404_and_409_closed_states(tmp_path: Path) -> None:
@@ -538,3 +538,50 @@ def test_staff_rbac_guard_enforces_401_without_valid_token(tmp_path: Path) -> No
         == 200
     )
     assert client.post("/api/demo/reset", headers=STAFF_HEADERS).status_code == 200
+
+
+def test_shift_aware_technician_dispatch_prefers_on_shift_at_2am_myt(tmp_path: Path) -> None:
+    """At 02:00 MYT, 24h on-shift electrical tech (TECH-OMD-E1) beats daytime-only TECH-OMD-E2 even in A4."""
+    from backend.app.tools import ToolContext, execute_tool
+
+    test_db = Database(tmp_path / "shift_test.db")
+    test_db.init_and_seed(force_reset=True)
+    ctx = ToolContext(database=test_db)
+
+    # At 02:00 MYT in Block A4: TECH-OMD-E2 covers A4 (08:00-20:00) but is OFF-SHIFT;
+    # TECH-OMD-E1 is 00:00-24:00 ON-SHIFT and MUST be preferred!
+    night_res = execute_tool(
+        ctx,
+        "find_available_technician",
+        {"department": "OMD", "specialty": "ELECTRICAL", "block": "A4", "current_hour_myt": 2},
+    )
+    assert night_res["evaluated_hour_myt"] == 2
+    assert night_res["recommended"]["tech_id"] == "TECH-OMD-E1"
+    assert night_res["recommended"]["on_shift"] is True
+
+    # At 10:00 MYT in Block A4: both are ON-SHIFT, so A4 zone specialist TECH-OMD-E2 wins!
+    day_res = execute_tool(
+        ctx,
+        "find_available_technician",
+        {"department": "OMD", "specialty": "ELECTRICAL", "block": "A4", "current_hour_myt": 10},
+    )
+    assert day_res["evaluated_hour_myt"] == 10
+    assert day_res["recommended"]["tech_id"] == "TECH-OMD-E2"
+    assert day_res["recommended"]["on_shift"] is True
+
+
+def test_upvote_endpoint_enforces_rate_limit_and_health_exposes_watchdog_status(tmp_path: Path) -> None:
+    """POST /upvote enforces sliding-window 429 rate limiting, and /health reports continuous watchdog config."""
+    client = _client(tmp_path)
+    health = client.get("/health").json()
+    assert "background_watchdog_interval_sec" in health
+    assert health["background_watchdog_interval_sec"] >= 0
+    assert "outbound_webhook_configured" in health
+
+    # Exhaust sliding window (settings.RATE_LIMIT_PER_MIN = 12)
+    for _ in range(settings.RATE_LIMIT_PER_MIN):
+        ok = client.post("/api/tickets/CF-2026-0001/upvote")
+        assert ok.status_code == 200
+    blocked = client.post("/api/tickets/CF-2026-0001/upvote")
+    assert blocked.status_code == 429
+    rate_limiter.reset()

@@ -24,7 +24,7 @@ from backend.app.config import (
     XMUM_DEPARTMENTS,
     settings,
 )
-from backend.app.db import Database, iso_utc, parse_iso, utc_now
+from backend.app.db import MYT, Database, iso_utc, parse_iso, utc_now
 
 VALID_DEPARTMENTS = ("OMD", "ACCOMMODATION", "IT_OFFICE", "SECURITY")
 VALID_SEVERITIES = ("LOW", "MEDIUM", "HIGH", "EMERGENCY")
@@ -149,6 +149,12 @@ class FindTechnicianArgs(BaseModel):
         description="Defect specialty, e.g. ELECTRICAL, PLUMBING, HVAC, IT_NETWORK, HOSTEL_ACCESS, LIFT_ELEVATOR, GYM_SPORTS, SAFETY, GENERAL.",
     )
     block: str = Field(..., description="XMUM building block code.")
+    current_hour_myt: int | None = Field(
+        default=None,
+        ge=0,
+        le=23,
+        description="Optional MYT hour (0-23) override for deterministic shift-window evaluation.",
+    )
 
 
 class DetectRecurringFaultArgs(BaseModel):
@@ -341,11 +347,25 @@ def get_xmum_building_and_sla_policy(ctx: ToolContext, **kwargs: Any) -> dict[st
     return response
 
 
+def _is_on_shift(shift_start: int, shift_end: int, hour_myt: int) -> bool:
+    """Return True if hour_myt (0..23) falls inside technician's [shift_start, shift_end) MYT window."""
+    if shift_start == 0 and shift_end >= 24:
+        return True
+    if shift_start <= shift_end:
+        return shift_start <= hour_myt < shift_end
+    return hour_myt >= shift_start or hour_myt < shift_end
+
+
 def find_available_technician(ctx: ToolContext, **kwargs: Any) -> dict[str, Any]:
-    """Find best available shift technician ranked by specialty, campus zone match, and lowest load."""
+    """Find best available shift technician ranked by specialty, active MYT shift window, campus zone, and lowest load."""
     args = FindTechnicianArgs(**kwargs)
     block = _normalize_block(args.block, ctx.database)
     specialty = _normalize_category(args.specialty)
+    hour_myt = (
+        int(args.current_hour_myt)
+        if args.current_hour_myt is not None
+        else utc_now().astimezone(MYT).hour
+    )
 
     with ctx.database.connect() as conn:
         rows = conn.execute(
@@ -357,7 +377,7 @@ def find_available_technician(ctx: ToolContext, **kwargs: Any) -> dict[str, Any]
                 "SELECT * FROM technicians WHERE status = 'AVAILABLE';"
             ).fetchall()
 
-    ranked: list[tuple[tuple[int, int, int], dict[str, Any]]] = []
+    ranked: list[tuple[tuple[int, int, int, int], dict[str, Any]]] = []
     for r in rows:
         zones = json.loads(r["primary_zones"]) if r["primary_zones"] else []
         tech_spec = str(r["specialty"]).upper()
@@ -378,9 +398,12 @@ def find_available_technician(ctx: ToolContext, **kwargs: Any) -> dict[str, Any]
                 spec_match = 0
         else:
             spec_match = 1 if tech_spec == specialty else 0
+        shift_start = int(r["shift_start"])
+        shift_end = int(r["shift_end"])
+        on_shift = 1 if _is_on_shift(shift_start, shift_end, hour_myt) else 0
         zone_match = 1 if block in zones else 0
         load = int(r["active_tickets"])
-        score_key = (-spec_match, -zone_match, load)
+        score_key = (-spec_match, -on_shift, -zone_match, load)
         ranked.append(
             (
                 score_key,
@@ -390,6 +413,8 @@ def find_available_technician(ctx: ToolContext, **kwargs: Any) -> dict[str, Any]
                     "department": r["department"],
                     "specialty": r["specialty"],
                     "active_tickets": load,
+                    "on_shift": bool(on_shift),
+                    "shift_window": f"{shift_start:02d}:00-{shift_end:02d}:00 MYT",
                     "covers_block": bool(zone_match),
                     "exact_specialty_match": bool(spec_match),
                 },
@@ -403,6 +428,7 @@ def find_available_technician(ctx: ToolContext, **kwargs: Any) -> dict[str, Any]
         "department": args.department,
         "requested_specialty": specialty,
         "block": block,
+        "evaluated_hour_myt": hour_myt,
         "recommended": ordered[0] if ordered else None,
         "alternatives": ordered[1:3],
     }

@@ -1744,7 +1744,7 @@ In Judge Split view, the left pane is the mobile-ready Campus Reporter view—wi
 
 The right pane is the OMD Supervisor Control Center streaming our Live 3-Model AI Triage Inspector over Server-Sent Events—followed by the OMD Portal with Pending Supervisor Approvals, the Spatial 19-Block XMUM Campus Schematic, an 8-technician workload board, Run SLA Watchdog (+4h Sim), and a live Benchmarks tab.
 
-TRANSITION: Let's switch to the live portal right now and run five real scenarios—zero canned clicks.""",
+TRANSITION: Let's switch to the live portal right now and run our live scenarios—zero canned clicks.""",
     )
 
 
@@ -2264,7 +2264,7 @@ def build_slide_09_ablation_benchmark(prs: Presentation) -> None:
         6.18,
         USABLE_W - 0.36,
         0.66,
-        "Zero Silent Misdispatches & 0 False Routine HITL: 12/26 (46.2%) HITL at 0.55 sev threshold — both Malay misses paused safely.\nSplit timers (run_eval.py): Vector 2.07s (S1+2) vs CampusFix v2 3.46s (-18.7% vs 4.26s Naive) Stage 1–2–Verify; full loop < RM 0.01.",
+        "Zero Silent Misdispatches & 0 False Routine HITL: 12/26 (46.2%) HITL at 0.55 sev threshold — both Malay misses paused safely.\nSplit timers (run_eval.py): Vector 2.07s (S1+2) vs CampusFix v2 3.46s (-18.7% vs 4.26s Naive) Stage 1–2–Verify; full loop ~RM 0.01.",
         font_name=FONT_BODY,
         size_pt=12,
         bold=False,
@@ -2326,7 +2326,7 @@ def build_slide_10_economics_scale(prs: Presentation) -> None:
             ("Dev & Live Demo: ", "RM 0.00 on Google AI Studio Free Tier + 429/503 backoff retry."),
             ("Stage 1–2–Verify: ", "RM 0.00061 / report (RM 0.92–1.84/mo at XMUM scale)."),
             ("Multimodal Photo: ", "RM 0.00150 / photo (Stage 0–1–2–Verify avg)."),
-            ("Full 6-Tool Loop: ", "< RM 0.01 / ticket (~RM 0.0058 blended; optional 4-hydrogen RM 0.04–0.08)."),
+            ("Full 6-Tool Loop: ", "~RM 0.01 / ticket (RM 0.00961 measured avg; optional 4-hydrogen RM 0.04–0.08)."),
         ],
         bullet_color=C_GREEN,
         size_pt=14,
@@ -2453,7 +2453,7 @@ def build_slide_11_disclosure_closing(prs: Presentation, live_qr_path: Path) -> 
         ),
         (
             "APPLICATION, TESTING & INFRASTRUCTURE STACK",
-            "Python 3.12 · FastAPI · Uvicorn · SQLite (WAL) · Pillow · NumPy · Pytest (26/26 PASSED)\nZero-Build HTML5/Tailwind · 8 Domains (Lifts/Gym) · 5 Offline QRs · X-OMD-Staff-Token RBAC",
+            "Python 3.12 · FastAPI · Uvicorn · SQLite (WAL) · Pillow · NumPy · Pytest (28/28 PASSED)\nZero-Build HTML5/Tailwind · 8 Domains (4/4 Live Lift/Gym) · Webhook & Shift Dispatch · Antigravity IDE / Render",
             C_GOLD,
             3.08,
             1.54,
@@ -2570,7 +2570,7 @@ def build_appendix_a1_rubric_matrix(prs: Presentation) -> None:
         (
             "1. Functionality & Testing\n(25% incl. 3% Testing)",
             "3-model GenAI >=3.5.0, 6 tools, 8 domains (Lift/Gym), 26 Pytest tests, 30+5 evals",
-            "26/26 tests PASS · 5/5 S3 vision · 100% safety & 0 false HITL",
+            "28/28 tests PASS · 5/5 S3 vision · 4/4 full-loop Lift/Gym · 100% safety",
             "backend/tests/ · eval/results_summary.json",
         ),
         (
@@ -2623,8 +2623,8 @@ def build_appendix_a1_rubric_matrix(prs: Presentation) -> None:
         """[APPENDIX A1 — JUDGE Q&A: RUBRIC PROOF MATRIX]
 Use if a judge asks: "How does your project cover all competition judging criteria?" or "What is your testing coverage?"
 KEY PROOF POINTS:
-- 26/26 deterministic Pytest unit, API, RBAC 401, Lift/Gym domain (test_lift_gym_domain.py), and 429/503 retry tests pass with zero API spend.
-- Reproducible 30-case multilingual/adversarial ablation (split latencies 2.07s / 3.46s / 4.26s) + 5-case Wikimedia real-photo vision benchmark (5/5 Stage 3 verified).
+- 28/28 deterministic Pytest unit, API, RBAC 401, MYT shift dispatch, /upvote rate-limit, Lift/Gym domain, and 429/503 retry tests pass with zero API spend.
+- Reproducible 30-case multilingual/adversarial ablation + 5-case Wikimedia real-photo vision benchmark (5/5 Stage 3 verified) + 4-case full 6-tool multi-turn Lift/Gym live agent eval (4/4 PASS, 5.5 tools avg, RM 0.00961/ticket).
 - Project Proposal (.docx) with embedded N=18 anonymous XMUM survey chart & feedback-driven Lift/Gym domain expansion.
 - Zero-PNC & Secrets verified: 0 API keys in git, 0 PII stored, 0 EXIF tags across all 4 Wikimedia photos.""",
     )
@@ -2898,7 +2898,7 @@ def run_qa_audit(pptx_path: Path) -> None:
         "66.7%",
         "RM 0.00061",
         "RM 0.00150",
-        "< RM 0.01",
+        "~RM 0.01",
         "RM 10–30 / mo",
         "RM 499–1,999",
         "+60 17-313 5947",
@@ -2908,7 +2908,7 @@ def run_qa_audit(pptx_path: Path) -> None:
         "gemini-3.5-flash-lite",
         "gemini-4-hydrogen",
         "campusfix-xmum.onrender.com",
-        "26/26",
+        "28/28",
         "X-OMD-Staff-Token",
         "401",
     ]

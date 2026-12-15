@@ -32,9 +32,13 @@ class Settings:
     VALIDITY_MIN_PROB: float = 0.50
     SAFETY_HITL_THRESHOLD: float = 0.65
     DEPT_CONFIDENCE_HITL_THRESHOLD: float = 0.75
-    # Calibrated at 0.55 (between borderline EVAL-24 at 0.5357 and routine EVAL-17 Wi-Fi at 0.5810):
-    # eliminates false HITL on routine tickets while preserving 100% safety & uncertainty catches.
     SEVERITY_CONFIDENCE_HITL_THRESHOLD: float = 0.55
+
+    # Continuous Stage 4 SLA Watchdog background interval (seconds; 0 disables background loop)
+    WATCHDOG_INTERVAL_SECONDS: int = int(os.getenv("CAMPUSFIX_WATCHDOG_INTERVAL_SECONDS", "300"))
+
+    # Optional outbound webhook URL (OMD Slack/Discord/Teams/n8n/REST receiver) for live alerts
+    WEBHOOK_URL: str = os.getenv("CAMPUSFIX_WEBHOOK_URL", "").strip()
 
     # Demo-friendly Staff RBAC token (production enforces XMUM CAS SSO OMD_SUPERVISOR role)
     OMD_STAFF_DEMO_TOKEN: str = (

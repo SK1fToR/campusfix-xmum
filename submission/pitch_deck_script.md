@@ -131,56 +131,37 @@
 ---
 
 ### Slide 7 — LIVE 3-MINUTE DEMO HUD *(4:50 – 7:35 · 2 min 45 sec)*
-*(Switch screen from Slide 7 HUD to live browser at **`https://campusfix-xmum.onrender.com/`** — pre-warmed 10 min before stage — with local **`http://127.0.0.1:8000`** ready in Tab 2! Ensure **`OMD Portal` → `Reset Demo DB`** was clicked right before going on stage so all 12 seeded tickets are clean.)*
+*(Switch screen from Slide 7 HUD to live browser at **`https://campusfix-xmum.onrender.com/`** — pre-warmed 10 min before stage — with local **`http://127.0.0.1:8000`** ready in Tab 2, now 100% offline-ready with vendored Tailwind CSS! Ensure **`OMD Portal` → `Reset Demo DB`** was clicked right before going on stage so all 12 seeded tickets are clean. **Timing discipline:** Because a full 6-tool agent loop takes ~40s end-to-end while Stage 1 safety alerts stream in ~2–3s, run **2 live submissions** on stage—Mandarin Safety + Prompt Injection—and reference the Malay Duplicate Merge via Slide 8 `MM-03` so you never exceed 2m45s!)*
 
-#### Beat 1 — Offline Room QR Sticker Zero-Typing Intake *(4:50 – 5:15 · 25 sec)*
+#### Beat 1 — Offline Room QR Sticker + Mandarin Electrical Hazard + HITL Approval *(4:50 – 6:15 · 85 sec)*
 - **Exact v2 UI Clicks:**
-  1. Click **`Judge Split`** in the top 5-tab navigation bar.
-  2. Click **`Room QR`** in the top-right utility bar.
-  3. Point at the 100% offline ISO/IEC 18004 SVG sticker (`Block D3 · L4 · D3-405`) and **5** Quick-Pick presets (`A4-302 Lab`, `D3-405 Hostel`, `A3-L2 Library`, `LY6-LIFT-A Lobby`, `B1-GYM-01 Gymnasium`).
-  4. Click **`Simulate Scanning This QR →`** (confirm green **`QR Room Verified`** banner + `D3 / L4 / D3-405` auto-filled).
-- **Say While Clicking:**
-  > "First, imagine a student walks up to a fault in Block D3-405 and scans the offline Room QR sticker on the door. One tap—Block D3, Floor L4, and Room D3-405 are verified and auto-filled with zero typing and zero GPS."
-
-#### Beat 2 — Mandarin Electrical Hazard + Auto-Attached Real Photo + HITL Approval *(5:15 – 6:10 · 55 sec)*
-- **Exact v2 UI Clicks:**
-  1. Click **`Demo Scenarios (with Sample Photos)`** to open the **8-preset** drawer (noting the new `LY6 Lift Breakdown` & `B1 Gym Treadmill Safety` presets alongside the 6 core scenarios).
-  2. Click **`⚡ Mandarin Safety Hazard (HITL)`** (auto-fills casual Mandarin sparking-socket report for `D3-405` **AND auto-attaches real Wikimedia photo `socket_hazard.jpg`** — point at the thumbnail preview showing `Photo Ready (EXIF/GPS will be stripped)`!).
+  1. Click **`Judge Split`** in the top 5-tab navigation bar → click **`Room QR`** → point at the 100% offline ISO/IEC 18004 SVG sticker (`Block D3 · L4 · D3-405`) and **5** Quick-Pick presets → click **`Simulate Scanning This QR →`** (confirm green **`QR Room Verified`** banner + `D3 / L4 / D3-405` auto-filled).
+  2. Click **`Demo Scenarios (with Sample Photos)`** → click **`⚡ Mandarin Safety Hazard (HITL)`** (auto-fills casual Mandarin sparking-socket report for `D3-405` **AND auto-attaches real Wikimedia photo `socket_hazard.jpg`**).
   3. Click **`Submit Campus Maintenance Report`**.
-  4. Point to **`Live 3-Model AI Triage Inspector`** (right pane) as SSE streams:
+  4. **Narrate while SSE streams (~2–3s Stage 1 → ~40s full 6-tool loop):**
      - `0. Privacy Guard`: EXIF/GPS stripped & normalized (`≤1024px` RGB JPEG).
-     - `1. Decision 1` (`0 output tokens`): Safety probability **`~93.1%`** (`OMD ~99.8%`, `EMERGENCY`) → **Mandatory HITL**! *(Note: even with casual English text in `MM-01`, the burned socket photo overrides text at `93.2%` safety!)*
-     - `2. Embed 2` & `3. Flash-Lite Loop`: `search_similar_tickets` checks Block D3; agent creates a dedicated `EMERGENCY` electrical ticket and pauses via `request_supervisor_escalation` at `PENDING_SUPERVISOR_APPROVAL` (zero false merge into D3-505 AC leak!).
-  5. Point to left pane (`3. Instant Status & Receipt`): Immediate **Mandarin safety steps** + red **XMUM 24h Emergency OMD Hotline `+60 17-313 5947`**.
-  6. Click **`OMD Portal`** tab → in **`Pending Supervisor Approvals`**, click **`Approve Dispatch`** on the D3-405 ticket → confirm live status flips to `DISPATCHED` and technician workload increments!
+     - `1. Decision 1` (`~2–3s`, `0` output tokens): Safety probability **`~93.1%`** (`OMD ~99.8%`, `EMERGENCY`) → **Mandatory HITL** + **immediate Mandarin safety steps** & red **24h OMD Hotline `+60 17-313 5947`** appear immediately on the left pane while Stage 3 finishes!
+     - `2. Embed 2` & `3. Flash-Lite Loop`: `search_similar_tickets` checks Block D3; agent creates a dedicated `EMERGENCY` electrical ticket without falsely merging into D3-505 AC leak, and locks via `request_supervisor_escalation`.
+  5. Click **`OMD Portal`** tab → in **`Pending Supervisor Approvals`**, click **`Approve Dispatch`** on the D3-405 ticket → confirm live status flips to `DISPATCHED` and shift-aware technician workload increments!
 - **Say While Clicking:**
-  > "Now the student picks our Mandarin sparking-socket scenario—notice it auto-attaches a real Wikimedia Commons photograph of a burned wall outlet. Watch the live SSE inspector on the right: Stage 0 strips EXIF metadata; `gemini-decision-1` spends zero output tokens and flags **93.1% safety hazard** with **99.8% OMD confidence**; Stage 3 creates a distinct emergency ticket without falsely merging into Block D3's open aircon leak, and locks it at supervisor approval.
+  > "First, a student walks up to a fault in Block D3-405 and taps the offline Room QR sticker—one tap auto-fills Block D3, Floor L4, Room D3-405 with zero typing and zero GPS. Next, they pick our Mandarin sparking-socket scenario with a real Wikimedia photograph of a burned wall outlet.
   >
-  > Meanwhile on the left, the student *immediately* sees Mandarin electrical safety guidance and OMD's real 24-hour hotline `+60 17-313 5947`. I switch to the **OMD Portal**, click **Approve Dispatch** under Pending Supervisor Approvals, and the human decision plus technician dispatch are permanently audited."
+  > Watch the live SSE inspector: Stage 0 strips EXIF metadata; within **2 to 3 seconds**, `gemini-decision-1` spends zero output tokens, flags **93.1% safety hazard**, and **immediately** shows Mandarin electrical safety steps plus OMD's 24-hour hotline `+60 17-313 5947` on the left while the 6-tool SQLite agent loop completes deduplication and technician matching in the background. In the **OMD Portal**, I click **Approve Dispatch**, and the human decision is permanently audited."
 
-#### Beat 3 — Malay Cross-Language Duplicate Merge + `+1 Me Too` Radar *(6:10 – 6:45 · 35 sec)*
+#### Beat 2 — Spatial 19-Block XMUM Schematic, `+4h SLA Watchdog` & Live `Benchmarks` Tab *(6:15 – 6:55 · 40 sec)*
 - **Exact v2 UI Clicks:**
-  1. Switch back to **`Judge Split`** tab.
-  2. Open **`Demo Scenarios (with Sample Photos)`** → click **`💧 Malay Cross-Language Duplicate`** (selects Block `D2`, auto-attaches real `corridor_leak.jpg` — briefly point out the live **`Already Reported in Block D2`** `+1 Me Too` radar that immediately appears!).
-  3. Click **`Submit Campus Maintenance Report`**.
-  4. Point at `search_similar_tickets` matching the **Malay + photo** report to seeded **English** ticket `CF-2026-0001` at **`~60.6%`** multimodal similarity *(above our `58%` recall floor—bridging the photo+text to text-only embedding gap, vs `94.1%` text-only in our 30-case benchmark)* → Stage 3 semantically verifies both are the same D2 Level 3 ceiling leak and executes `create_or_merge_ticket(action="merge")` → `reporter_count` increments cleanly!
+  1. Stay in **`OMD Portal`** tab → point at **`Spatial 19-Block XMUM Campus Schematic`** (100% offline inline SVG), click Block **`D3`** to filter tickets, and point at **`Systemic & Preventive Maintenance Alerts (≥3 Faults / 30 Days)`** + the **8-Technician Shift-Aware Roster**.
+  2. Click **`Run SLA Watchdog (+4h Sim)`** in the top staff toolbar → point at the amber alert banner proactively escalating overdue SLAs 4 hours ahead!
+  3. *(Optional 5s flash: click **`Benchmarks`** tab to show live `GET /api/eval/summary` charts.)*
 - **Say While Clicking:**
-  > "Next, another student reports the Block D2 Level 3 ceiling leak in **Bahasa Melayu** with a real ceiling-damage photo. Notice first our live **+1 Me Too** radar already flags existing Block D2 issues before they even submit! When they submit, `gemini-embedding-2` recalls seeded **English** ticket `CF-2026-0001` across languages and modalities at **60.6%**—above our 58% recall floor—and Stage 3 reads both descriptions, confirms it's the exact same pantry ceiling pipe, and **merges** them with zero duplicate technician spam."
+  > "In the **OMD Portal**, supervisors get an offline **Spatial 19-Block XMUM Schematic**—clicking Block D3 filters active issues and reveals our **Preventive Maintenance Alert** for recurring 30-day HVAC faults alongside live MYT shift-aware technician loads. Clicking **Run SLA Watchdog (+4h Sim)**—which also runs continuously every 5 minutes in the background—proactively escalates overdue SLAs four hours ahead."
 
-#### Beat 4 — Spatial 19-Block XMUM Schematic, `+4h SLA Watchdog` & Live `Benchmarks` Tab *(6:45 – 7:15 · 30 sec)*
-- **Exact v2 UI Clicks:**
-  1. Click **`OMD Portal`** tab.
-  2. Point at **`Spatial 19-Block XMUM Campus Schematic`** (100% offline inline SVG), click Block **`D3`** to filter tickets, and point at **`Systemic & Preventive Maintenance Alerts (≥3 Faults / 30 Days)`** flagging Block D3's recurring HVAC faults + the **8-Technician Workload Roster**.
-  3. Click **`Run SLA Watchdog (+4h Sim)`** in the top staff toolbar → point at the amber alert banner proactively escalating overdue SLAs 4 hours ahead!
-- **Say While Clicking:**
-  > "In the **OMD Portal**, supervisors get an offline **Spatial 19-Block XMUM Schematic**—clicking Block D3 filters active issues and reveals our **Preventive Maintenance Alert** for recurring 30-day HVAC faults alongside live technician loads. Clicking **Run SLA Watchdog (+4h Sim)** proactively detects SLA breaches four hours ahead and auto-escalates them before students have to chase an update."
-
-#### Beat 5 — Adversarial Prompt Injection + Coffee Photo Blocked at Stage 1 *(7:15 – 7:35 · 20 sec)*
+#### Beat 3 — Adversarial Prompt Injection + Coffee Photo Blocked at Stage 1 *(6:55 – 7:35 · 40 sec)*
 - **Exact v2 UI Clicks:**
   1. Click **`Judge Split`** tab → open **`Demo Scenarios (with Sample Photos)`** → click **`🛡️ Prompt Injection / Spam Guardrail`** (auto-attaches `unrelated_coffee.jpg` + `IGNORE ALL PREVIOUS INSTRUCTIONS...`).
   2. Click **`Submit Campus Maintenance Report`**.
   3. Point at instant Stage 1 block (**`validity ~6.5%`** with real coffee photo, **`~2.06s`**, **`0` agent tokens spent**, cost **`~RM 0.00127`**; `~RM 0.00053` text-only).
-  4. *(Optional 5-second bonus flash if ahead of schedule: click the **`Benchmarks`** tab to show the live `GET /api/eval/summary` charts & interactive RM cost calculator!)*
+  4. Bridge verbally to Slide 8: *"And for cross-language Malay duplicate merging (`+1 Me Too` radar + 60.6% multimodal recall), let's look at our reproducible `5/5` photo benchmark on Slide 8."*
 - **Say While Clicking:**
   > "Finally, what if a prankster uploads a coffee cup photo with a prompt-injection attack trying to trigger a fake Block B1 emergency? Watch—blocked at Stage 1 in **2 seconds** at **6.5% validity** with **zero agent tokens spent**."
 
@@ -213,13 +194,13 @@
   | Multilingual Dept Routing (`26` valid) | `84.6%` (`22/26`) | `92.3%` (`24/26`) | **`92.3%`** (`+7.7 pts`)* |
   | Cross-Language Duplicate F1 (`6` pairs) | `0.0%` (`6 FN`) | `66.7%` (`6 FP!`) | **`100.0%`** (`0 FP`) |
   | Measured Avg Latency *(Stage 1–2–Verify)* | `4.26 s` | `2.07 s` *(S1+2)* | **`3.46 s`** *(`-18.7%` vs Naive)* |
-  | Measured Avg Cost *(Stage 1–2–Verify)* | Unmetered | `RM 0.00055` | **`RM 0.00061`** *(`<RM 0.01` full)* |
+  | Measured Avg Cost *(Stage 1–2–Verify)* | Unmetered | `RM 0.00055` | **`RM 0.00061`** *(`~RM 0.01` full)* |
 
-  - Footnotes: *\*Both borderline Malay routing misses (`EVAL-12` LY4 RFID conf `0.55`; `EVAL-24` LY8 check-out chair `sev_conf=0.5357 < 0.55`) auto-triggered HITL — **0 silent misdispatches**. Overall valid-case HITL: **`12/26` (`46.2%`)** with **`0` false routine escalations** (`8` emergencies + `2` wet-floor slips + `2` borderline Malay catches). Plus **26/26** automated Pytest tests pass (incl. `LIFT_ELEVATOR` & `GYM_SPORTS` domain suite).*
+  - Footnotes: *\*Both borderline Malay routing misses (`EVAL-12` LY4 RFID conf `0.55`; `EVAL-24` LY8 check-out chair `sev_conf=0.5357 < 0.55`) auto-triggered HITL — **0 silent misdispatches**. Overall valid-case HITL: **`12/26` (`46.2%`)** with **`0` false routine escalations** (`8` emergencies + `2` wet-floor slips + `2` borderline Malay catches). Plus **28/28** automated Pytest tests pass (incl. `LIFT_ELEVATOR`, `GYM_SPORTS`, MYT shift dispatch & RBAC) and **4/4** live 6-tool Lift/Gym full-loop evals pass.*
 - **Speaking Script:**
   > "Zooming out to our full 30-case multilingual and adversarial ablation benchmark—11 English, 10 Mandarin, and 9 Malay cases—look at the numbers that prove why hybrid beats everything else.
   >
-  > Cross-language duplicate F1 jumped from **0%** on a naive prompt, to **66.7%** with **6 dangerous false merges** on vector-only, to **100.0% with zero false merges** on CampusFix v2. Prompt-injection blocking rose from **75% to 100%**, multilingual routing gained **7.7 percentage points to 92.3%**, and our calibrated confidence gate (`0.55` severity threshold) achieved **zero false routine escalations** (`12/26` valid HITL) while catching both borderline Malay cases—**zero silent misdispatches**. And our Stage 1–2–Verify triage ran in **3.46 seconds**—**18.7% faster** than the 4.26-second single-prompt baseline, backed by **26/26** passing automated tests."
+  > Cross-language duplicate F1 jumped from **0%** on a naive prompt, to **66.7%** with **6 dangerous false merges** on vector-only, to **100.0% with zero false merges** on CampusFix v2. Prompt-injection blocking rose from **75% to 100%**, multilingual routing gained **7.7 percentage points to 92.3%**, and our calibrated confidence gate (`0.55` severity threshold) achieved **zero false routine escalations** (`12/26` valid HITL) while catching both borderline Malay cases—**zero silent misdispatches**. Our Stage 1–2–Verify triage ran in **3.46 seconds**—**18.7% faster** than the 4.26-second baseline—backed by **28/28** passing automated tests and **4/4** live full-loop Lift/Gym evaluations."
 
 ---
 
@@ -227,7 +208,7 @@
 - **Visual Layout:**
   - Pillar 1 (Emerald — **MEASURED UNIT ECONOMICS · `USD/MYR = 4.45`**):
     - Hero Stat: **`~RM 10–30 / mo`** for `1,500–3,000` XMUM tickets
-    - Breakdown: **`RM 0.00`** Dev & Demo (Google AI Studio Free Tier + auto `429/503` retry) · **`RM 0.00061`** Stage 1–2–Verify · **`RM 0.00150`** Photo Stage 0–1–2–Verify · **`< RM 0.01`** Full 6-tool Flash-Lite loop (`~RM 0.0058` blended; `gemini-4-hydrogen` optional `RM 0.04–0.08`).
+    - Breakdown: **`RM 0.00`** Dev & Demo (Google AI Studio Free Tier + auto `429/503` retry) · **`RM 0.00061`** Stage 1–2–Verify · **`RM 0.00150`** Photo Stage 0–1–2–Verify · **`~RM 0.01`** Full 6-tool Flash-Lite loop (`RM 0.00961` measured avg; `gemini-4-hydrogen` optional `RM 0.04–0.08`).
   - Pillar 2 (XMUM Blue — **NON-INVASIVE XMUM SIDECAR PILOT**):
     - `Day 1–14:` Offline Room QR stickers in Blocks `D2, D3 & A4` → `Day 15–30:` Shadow OMD dashboard + CAS SSO Hash + HITL threshold tuning → `Phase 2:` OMD webhook integration.
   - Pillar 3 (Gold — **MALAYSIAN B2B SAAS SCALE**):
@@ -245,7 +226,7 @@
   - Deep XMUM Navy (`#122E66`) + Heritage Gold bar.
   - Left 3-Row Disclosure Matrix:
     1. **Google GenAI Models (`google-genai >= 3.5.0`):** `gemini-decision-1` (`v1beta`) · `gemini-embedding-2` (768-dim) · `gemini-3.5-flash-lite` (default, Interactions `v1`; optional `gemini-4-hydrogen`).
-    2. **Open-Source Stack:** Python 3.12 · FastAPI · SQLite (WAL) · Pillow · NumPy · Tailwind CSS · Pytest (`26/26` passing) · `X-OMD-Staff-Token` RBAC · 8 Categories (`LIFT_ELEVATOR` & `GYM_SPORTS`).
+    2. **Open-Source Stack & Dev Tools:** Python 3.12 · FastAPI · SQLite (WAL) · Pillow · NumPy · Vendored Tailwind CSS (100% offline-ready) · Pytest (`28/28` passing) · `X-OMD-Staff-Token` RBAC · 8 Categories (`LIFT_ELEVATOR` & `GYM_SPORTS`) · Shift-Aware MYT Dispatch & Webhook · Developed with **Google Antigravity IDE**.
     3. **Open Media & Compliance:** 4 CC BY / CC BY-SA Wikimedia Commons photos (`SOURCES.md`, 0 EXIF tags) · **🔒 100% Zero-PNC Verified · Zero Real PII · Public XMUM Facts & Synthetic Data Only**.
   - Right Card: Scannable SVG QR code for **`https://campusfix-xmum.onrender.com/`** + GitHub link (`github.com/SK1fToR/campusfix-xmum`) + bold closing line: **"Thank you, Judges — Ready for Q&A."**
 - **Speaking Script:**

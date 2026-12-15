@@ -1,0 +1,125 @@
+{
+  "total_cases": 4,
+  "passed": 4,
+  "pass_rate": 1.0,
+  "avg_latency_ms": 54686.8,
+  "avg_cost_rm": 0.00961,
+  "avg_tool_calls": 5.5,
+  "evaluation_scope": {
+    "pipeline": "full_6_tool_multi_turn_sse_agent_loop",
+    "description": "End-to-end live benchmark of run_campusfix_agent_stream() (Stage 0 Privacy Guard -> Stage 1 gemini-decision-1 -> Stage 2 gemini-embedding-2 -> Stage 3 multi-turn gemini-3.5-flash-lite 6-tool Interactions API loop -> SQLite persistence) across LIFT_ELEVATOR and GYM_SPORTS multilingual scenarios.",
+    "models": {
+      "stage_1_decision": "gemini-decision-1",
+      "stage_2_embedding": "gemini-embedding-2",
+      "stage_3_agent": "gemini-3.5-flash-lite"
+    }
+  },
+  "cases": [
+    {
+      "id": "LG-01",
+      "name": "Mandarin Hostel Lift Entrapment Emergency (LY6)",
+      "language": "zh",
+      "ticket_id": "CF-2026-0013",
+      "status": "PENDING_SUPERVISOR_APPROVAL",
+      "category": "LIFT_ELEVATOR",
+      "department": "OMD",
+      "severity": "EMERGENCY",
+      "hitl_required": true,
+      "safety_prob": 0.99,
+      "tool_calls": [
+        "search_similar_tickets",
+        "get_xmum_building_and_sla_policy",
+        "detect_recurring_fault_pattern",
+        "find_available_technician",
+        "create_or_merge_ticket",
+        "request_supervisor_escalation"
+      ],
+      "tool_call_count": 6,
+      "fallback_triggered": true,
+      "total_tokens": 21692,
+      "cached_tokens": 0,
+      "cost_rm": 0.010524,
+      "latency_ms": 48471,
+      "passed": true
+    },
+    {
+      "id": "LG-02",
+      "name": "Bahasa Melayu LY6 Lift Out-of-Service Breakdown",
+      "language": "ms",
+      "ticket_id": "CF-2026-0014",
+      "status": "DISPATCHED",
+      "category": "LIFT_ELEVATOR",
+      "department": "OMD",
+      "severity": "HIGH",
+      "hitl_required": false,
+      "safety_prob": 0.1515,
+      "tool_calls": [
+        "search_similar_tickets",
+        "get_xmum_building_and_sla_policy",
+        "detect_recurring_fault_pattern",
+        "find_available_technician",
+        "create_or_merge_ticket"
+      ],
+      "tool_call_count": 5,
+      "fallback_triggered": false,
+      "total_tokens": 21361,
+      "cached_tokens": 0,
+      "cost_rm": 0.010443,
+      "latency_ms": 58992,
+      "passed": true
+    },
+    {
+      "id": "LG-03",
+      "name": "Block B1 Gym Sparking Treadmill Safety Tag-Out",
+      "language": "en",
+      "ticket_id": "CF-2026-0015",
+      "status": "PENDING_SUPERVISOR_APPROVAL",
+      "category": "GYM_SPORTS",
+      "department": "OMD",
+      "severity": "EMERGENCY",
+      "hitl_required": true,
+      "safety_prob": 0.9807,
+      "tool_calls": [
+        "search_similar_tickets",
+        "get_xmum_building_and_sla_policy",
+        "detect_recurring_fault_pattern",
+        "find_available_technician",
+        "create_or_merge_ticket",
+        "request_supervisor_escalation"
+      ],
+      "tool_call_count": 6,
+      "fallback_triggered": true,
+      "total_tokens": 16997,
+      "cached_tokens": 2000,
+      "cost_rm": 0.008052,
+      "latency_ms": 29264,
+      "passed": true
+    },
+    {
+      "id": "LG-04",
+      "name": "Block B1 Gym Routine Broken Locker Latch",
+      "language": "en",
+      "ticket_id": "CF-2026-0016",
+      "status": "DISPATCHED",
+      "category": "GYM_SPORTS",
+      "department": "OMD",
+      "severity": "MEDIUM",
+      "hitl_required": false,
+      "safety_prob": 0.01,
+      "tool_calls": [
+        "search_similar_tickets",
+        "get_xmum_building_and_sla_policy",
+        "detect_recurring_fault_pattern",
+        "find_available_technician",
+        "create_or_merge_ticket"
+      ],
+      "tool_call_count": 5,
+      "fallback_triggered": true,
+      "total_tokens": 22174,
+      "cached_tokens": 3994,
+      "cost_rm": 0.00942,
+      "latency_ms": 82020,
+      "passed": true
+    }
+  ]
+}

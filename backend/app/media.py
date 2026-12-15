@@ -1,7 +1,7 @@
 """Stage 0 Media & Zero-PNC Privacy Guard.
 
 Handles:
-1. Image validation, EXIF/GPS metadata stripping, RGB conversion (HEIC/WebP/PNG/RGBA -> JPEG),
+1. Image validation, EXIF/GPS metadata stripping, RGB conversion (JPEG/PNG/WebP/BMP/RGBA -> JPEG),
    and safe downscaling to <= 1024px (required for gemini-embedding-2 & fast vision latency).
 2. Lightweight Zero-PNC text sanitization redacting accidental personal identifiers
    (Malaysian IC/MyKad, emails, phone numbers, XMUM student IDs) before LLM calls.

@@ -682,7 +682,7 @@ def build_proposal() -> Path:
             ("100.0%", "Safety Hazard Recall", "8/8 Emergencies Caught"),
             ("100.0%", "Cross-Lang Dedup F1", "EN / 中文 / BM · 0 False Merges"),
             ("100.0%", "Prompt-Injection Block", "Blocked at Stage 1 (0 Agent Tokens)"),
-            ("< RM 0.01", "Full Agent Loop Cost", "RM 0.00061 Stage 1–2–Verify"),
+            ("~RM 0.01", "Full Agent Loop Cost", "RM 0.00061 Stage 1–2–Verify"),
         ],
     )
 
@@ -737,7 +737,7 @@ def build_proposal() -> Path:
     )
     add_body(
         doc,
-        f"Across our verified {total_cases}-case multilingual (EN/中文/BM) and adversarial Stage 1–2–Verify benchmark comparing CampusFix v2 against both a Naive Single-Prompt LLM Baseline and a Vector-Only Ablation (Stage 1+2), CampusFix achieved 100.0% prompt-injection/spam blocking (4/4 vs. 75.0% baseline), 100.0% safety hazard recall (8/8), 92.3% multilingual department routing accuracy (24/26, +{route_delta:.1f} percentage points over the {nb['department_routing_accuracy'] * 100:.1f}% naive baseline, with calibrated HITL escalating {cf_hitl_count}/{valid_total} = {cf_hitl_pct:.1f}% of valid tickets—automatically catching both borderline routing cases with 0 false routine escalations), and 100.0% cross-language duplicate detection F1 (6/6 true merges, 0 false merges—eliminating all 6 dangerous false merges made by vector-only matching) at an average Stage 1–2–Verify latency of {cf_lat} ({lat_delta_pct:.1f}% faster than the {nb_lat} naive baseline, vs. {vo_lat} for Stage 1+2 vector-only) and measured cost of {cf_cost} for Stage 1–2–Verify (< RM 0.01 per full 6-tool agent loop). In addition, our live {mm_total}-case Multimodal Vision & Stage 3 Verification suite (Stage 0–1–2–Verify)—evaluated strictly on real, open-licensed Wikimedia Commons photographs (not AI-generated)—achieved {mm_passed}/{mm_total} ({mm_pass_pct}) pass rate, {mm_s3_passed}/{mm_total} ({mm_pass_pct}) Stage 3 semantic verification accuracy, and {mm_exif_pct} EXIF/GPS stripping at {mm_avg_s12_lat:.2f} s Stage 0–1–2 / {mm_avg_lat:.2f} s Stage 0–1–2–Verify average latency and RM {mm_avg_cost:.5f}/photo, including MM-01, where a real burned wall-socket photograph overrode reassuring casual text with {mm01['safety_prob'] * 100:.1f}% safety probability to force HITL escalation while Stage 3 rejected the false same-block candidate ({mm01['top_candidate']}).",
+        f"Across our verified {total_cases}-case multilingual (EN/中文/BM) and adversarial Stage 1–2–Verify benchmark comparing CampusFix v2 against both a Naive Single-Prompt LLM Baseline and a Vector-Only Ablation (Stage 1+2), CampusFix achieved 100.0% prompt-injection/spam blocking (4/4 vs. 75.0% baseline), 100.0% safety hazard recall (8/8), 92.3% multilingual department routing accuracy (24/26, +{route_delta:.1f} percentage points over the {nb['department_routing_accuracy'] * 100:.1f}% naive baseline, with calibrated HITL escalating {cf_hitl_count}/{valid_total} = {cf_hitl_pct:.1f}% of valid tickets—automatically catching both borderline routing cases with 0 false routine escalations), and 100.0% cross-language duplicate detection F1 (6/6 true merges, 0 false merges—eliminating all 6 dangerous false merges made by vector-only matching) at an average Stage 1–2–Verify latency of {cf_lat} ({lat_delta_pct:.1f}% faster than the {nb_lat} naive baseline, vs. {vo_lat} for Stage 1+2 vector-only) and measured cost of {cf_cost} for Stage 1–2–Verify (~RM 0.01 per full 6-tool agent loop). In addition, our live {mm_total}-case Multimodal Vision & Stage 3 Verification suite (Stage 0–1–2–Verify)—evaluated strictly on real, open-licensed Wikimedia Commons photographs (not AI-generated)—achieved {mm_passed}/{mm_total} ({mm_pass_pct}) pass rate, {mm_s3_passed}/{mm_total} ({mm_pass_pct}) Stage 3 semantic verification accuracy, and {mm_exif_pct} EXIF/GPS stripping at {mm_avg_s12_lat:.2f} s Stage 0–1–2 / {mm_avg_lat:.2f} s Stage 0–1–2–Verify average latency and RM {mm_avg_cost:.5f}/photo, including MM-01, where a real burned wall-socket photograph overrode reassuring casual text with {mm01['safety_prob'] * 100:.1f}% safety probability to force HITL escalation while Stage 3 rejected the false same-block candidate ({mm01['top_candidate']}).",
     )
 
     add_styled_table(
@@ -747,7 +747,7 @@ def build_proposal() -> Path:
             [
                 "Functionality & Technical Implementation",
                 "25%",
-                "End-to-end working FastAPI + SQLite + SSE Dual-View web app; 3 specialized Gemini models; 8 issue categories (incl. Lift/Elevator & Gym/Sports), 8 live presets & 5 Room QR quick-picks; 6 deterministic Pydantic tools; server-side X-OMD-Staff-Token RBAC guard; 26/26 pytest suite; 30-case Stage 1–2–Verify 3-way ablation + 5/5 Stage 0–1–2–Verify multimodal eval.",
+                "End-to-end working FastAPI + SQLite + SSE Dual-View web app; 3 specialized Gemini models; 8 issue categories (incl. Lift/Elevator & Gym/Sports), 8 live presets & 5 Room QR quick-picks; 6 deterministic Pydantic tools (with MYT shift-aware dispatch, continuous background SLA watchdog & optional outbound webhook); server-side X-OMD-Staff-Token RBAC guard; 28/28 pytest suite; 30-case Stage 1–2–Verify 3-way ablation + 5/5 Stage 0–1–2–Verify multimodal eval + 4/4 full 6-tool multi-turn Lift/Gym live agent eval.",
             ],
             [
                 "Problem Identification & Relevance",
@@ -933,7 +933,7 @@ def build_proposal() -> Path:
             [
                 "Stage 0",
                 "Media & Zero-PNC Guard\n(Pillow + Regex, media.py)",
-                "Validates image magic bytes, converts HEIC/WebP/RGBA → RGB JPEG (<=1024px, q=85), strips all EXIF/GPS camera metadata, and redacts accidental MyKad/Student ID/phone/email text.",
+                "Validates image magic bytes, converts JPEG/PNG/WebP/BMP/RGBA → RGB JPEG (<=1024px, q=85), strips all EXIF/GPS camera metadata, and redacts accidental MyKad/Student ID/phone/email text.",
                 "Clean JPEG + redacted text before any external AI API call.",
             ],
             [
@@ -957,7 +957,7 @@ def build_proposal() -> Path:
             [
                 "Stage 4",
                 "Proactive SLA & Preventive Watchdog\n(tools.py + SQLite)",
-                "Continuously scans open tickets against severity SLAs (15m / 4h / 24h / 48h) and detects block-level recurring fault clusters (>= 3 faults in 30 days, incl. certified lift vendor overhaul escalation for chronic LY/D hostel lifts).",
+                "Continuously scans open tickets via an async FastAPI lifespan background task (default every 5 min, plus manual +4h demo simulation) against severity SLAs (15m / 4h / 24h / 48h), fires optional outbound webhooks (CAMPUSFIX_WEBHOOK_URL), and detects block-level recurring fault clusters (>= 3 faults in 30 days, incl. certified lift vendor overhaul escalation for chronic LY/D hostel lifts).",
                 "Auto-escalates breached SLAs & raises Preventive Maintenance Alerts.",
             ],
         ],
@@ -977,7 +977,7 @@ def build_proposal() -> Path:
             ["1", "search_similar_tickets", "Injects the server-side 768-dim embedding via ToolContext; returns top-3 same-block open candidates (>= 0.58 cosine) with full text so the agent semantically verifies room & fault type before merging."],
             ["2", "get_xmum_building_and_sla_policy", "Looks up official XMUM block metadata (19 blocks, incl. B1 Activity Centre/Gymnasium & D/LY Hostel Lifts), SLA deadline (15m / 4h / 24h / 48h), responsible office, 24h emergency hotlines, and category-specific Field SOP checklists across all 8 domains (incl. LIFT_ELEVATOR DOSH entrapment/4h breakdown & GYM_SPORTS safety tagout)."],
             ["3", "detect_recurring_fault_pattern", "Queries 30-day rolling fault history for the same block and category; sets preventive_alert = true when >= 3 incidents occur (e.g., Block D3 systemic AC failures or chronic LY-block hostel lift breakdowns triggering certified lift vendor overhaul)."],
-            ["4", "find_available_technician", "Load-balanced, shift-aware assignment ranking technicians by (specialty_match DESC, zone_match DESC, active_tickets ASC)—including TECH-OMD-E2 (Lift Specialist covering LY2/LY4–LY9) and TECH-OMD-G1 (B1 Gymnasium & Facilities)."],
+            ["4", "find_available_technician", "Load-balanced, MYT shift-aware assignment ranking technicians by (specialty_match DESC, on_shift_MYT DESC, zone_match DESC, active_tickets ASC)—ensuring 2 AM faults prioritize 24-hour on-shift techs while preserving specialist routing for TECH-OMD-E2 (Lifts) and TECH-OMD-G1 (B1 Gymnasium & Facilities)."],
             ["5", "create_or_merge_ticket", "Transactional SQLite write: creates a new CF-2026-XXXX ticket OR merges into an existing parent ticket (incrementing reporter_count) while persisting the 768-dim vector and audit trail."],
             ["6", "request_supervisor_escalation", "Locks hazardous or low-confidence tickets at PENDING_SUPERVISOR_APPROVAL, attaches immediate native-language safety instructions + OMD 24h hotline (+60 17-313 5947), and awaits human approval."],
         ],
@@ -1058,10 +1058,10 @@ def build_proposal() -> Path:
     # =======================================================================
     add_section_h1(doc, "05", "Testing, Quantitative Evaluation & 3-Way Ablation", "Rubric: 25%")
 
-    add_h2(doc, "5.1 Deterministic Automated Verification (Pytest Suite — 26/26 PASS)")
+    add_h2(doc, "5.1 Deterministic Automated Verification (Pytest Suite — 28/28 PASS)")
     add_body(
         doc,
-        "Before running live AI benchmarks, CampusFix's deterministic operational core is verified via 26 automated unit and integration tests (26/26 PASS across backend/tests/test_day1_core.py, backend/tests/test_api_endpoints.py, backend/tests/test_retry_resilience.py, and backend/tests/test_lift_gym_domain.py) covering: (1) Pillow EXIF/GPS stripping and image normalization, (2) Zero-PNC regex redaction, (3) idempotent 19-block XMUM SQLite auto-seeding and 12 seeded ticket preservation, (4) server-side 768-dim cosine similarity ranking, (5) shift- and load-aware technician selection, (6) Supervisor HITL state transitions and audit logging, (7) +4h simulated SLA breach watchdog escalation and read-only watchdog summaries, (8) anonymous +1 Me Too upvoting, REJECTED ticket tracking, 8 live demo presets, and eval summary endpoints, (9) per-IP sliding-window rate limiting, (10) transient 429/503 exponential backoff retry (1.5s, 3.0s) with deterministic fallback, (11) server-side Staff RBAC enforcement (test_staff_rbac_guard_enforces_401_without_valid_token confirming HTTP 401 + zero DB mutation on missing/invalid X-OMD-Staff-Token and HTTP 200 with a valid token), and (12) LIFT_ELEVATOR (DOSH entrapment HITL + 4h breakdown + LY-block 30-day vendor overhaul alert) and GYM_SPORTS (B1 Gymnasium safety lock-out/tag-out SOPs & OMD routing) domain policies.",
+        "Before running live AI benchmarks, CampusFix's deterministic operational core is verified via 28 automated unit and integration tests (28/28 PASS across backend/tests/test_day1_core.py, backend/tests/test_api_endpoints.py, backend/tests/test_retry_resilience.py, and backend/tests/test_lift_gym_domain.py) covering: (1) Pillow EXIF/GPS stripping and image normalization, (2) Zero-PNC regex redaction, (3) idempotent 19-block XMUM SQLite auto-seeding and 12 seeded ticket preservation, (4) server-side 768-dim cosine similarity ranking, (5) MYT shift-window and load-aware technician selection (verified at 02:00 MYT vs 10:00 MYT), (6) Supervisor HITL state transitions and audit logging, (7) continuous background SLA watchdog configuration, +4h simulated SLA breach escalation, and read-only watchdog summaries, (8) rate-limited anonymous +1 Me Too upvoting, REJECTED ticket tracking, 8 live demo presets, and eval summary endpoints, (9) per-IP sliding-window rate limiting on both /reports/stream and /upvote, (10) transient 429/503 exponential backoff retry (1.5s, 3.0s) with deterministic fallback, (11) server-side Staff RBAC enforcement (HTTP 401 + zero DB mutation on missing/invalid X-OMD-Staff-Token), and (12) LIFT_ELEVATOR (DOSH entrapment HITL + 4h breakdown + LY-block 30-day vendor overhaul alert) and GYM_SPORTS (B1 Gymnasium safety lock-out/tag-out SOPs & OMD routing) domain policies.",
     )
 
     add_h2(doc, f"5.2 Verified {total_cases}-Case Multilingual & Adversarial Benchmark (Stage 1–2–Verify 3-Way Ablation)")
@@ -1095,7 +1095,7 @@ def build_proposal() -> Path:
                 f"{vo_lat} (Stage 1+2)",
                 f"{cf_lat} ({lat_delta_pct:.1f}% vs naive)",
             ],
-            ["Measured Avg Cost (Stage 1–2–Verify)", "Unmetered (full prompt)", vo_cost, f"{cf_cost}  (< RM 0.01 full loop)"],
+            ["Measured Avg Cost (Stage 1–2–Verify)", "Unmetered (full prompt)", vo_cost, f"{cf_cost}  (~RM 0.01 full loop)"],
         ],
         col_widths=[2.25, 1.45, 1.5, 1.6],
         highlight_col=3,
@@ -1197,6 +1197,12 @@ def build_proposal() -> Path:
         title_rgb=GREEN_RGB,
     )
 
+    add_h2(doc, "5.5 Live 4-Case Full 6-Tool Multi-Turn Agent Loop Evaluation — Lift/Elevator & Gym/Sports (4/4 = 100.0%)")
+    add_body(
+        doc,
+        "To benchmark the complete end-to-end multi-turn SSE agent loop (run_campusfix_agent_stream: Stage 0 → Stage 1 → Stage 2 → Stage 3 multi-turn 6-tool Interactions API v1 → SQLite persistence) and validate our survey-driven LIFT_ELEVATOR and GYM_SPORTS domains live, we executed eval/run_lift_gym_eval.py (saved to eval/lift_gym_results.json) across 4 multilingual scenarios: Mandarin LY6 lift entrapment emergency (LG-01), Bahasa Melayu LY6 lift out-of-service breakdown (LG-02), English Block B1 Gym sparking treadmill tag-out (LG-03), and English Block B1 Gym routine locker latch (LG-04). All 4/4 (100.0%) passed with exact category/department/HITL accuracy, averaging 5.5 deterministic tool calls per report (6 tools on HITL emergencies, 5 on routine/high auto-dispatch) and a real measured full-loop cost of RM 0.00961 (~0.96 sen) per ticket with implicit context caching active (Stage 1 safety alerts stream in ~2–3s while full 5–6 turn tool execution completes asynchronously in ~54.7s avg).",
+    )
+
     # =======================================================================
     # SECTION 6: PRACTICAL IMPACT, COST ECONOMICS & SCALABILITY (20%)
     # =======================================================================
@@ -1215,7 +1221,7 @@ def build_proposal() -> Path:
             ["Development, Evaluation & Live Competition Demo (Free Tier)", "RM 0.00 (Free Tier: 15–200 RPM, 500–10K RPD + 429/503 auto-retry)", "RM 0.00 (zero cost during dev & judging)"],
             ["Stage 1–2–Verify (Text: Decision 1 + Embedding 2 + Verify)", f"{cf_cost} / text report (verified live)", "RM 0.92 – RM 1.84 / month (paid tier)"],
             ["Stage 0–1–2–Verify (Real-Photo Multimodal + Verify)", f"RM {mm_avg_cost:.5f} / photo (verified live)", "RM 2.26 – RM 4.51 / month (paid tier)"],
-            ["Full Autonomous Agent Loop (gemini-3.5-flash-lite, 6 tools + SSE)", "< RM 0.010 / ticket (with caching)", "~RM 10.00 – RM 30.00 / month (paid tier)"],
+            ["Full Autonomous Agent Loop (gemini-3.5-flash-lite, 6 tools + SSE)", "~RM 0.010 / ticket (with caching)", "~RM 10.00 – RM 30.00 / month (paid tier)"],
             ["Optional High-Reasoning Tier (gemini-4-hydrogen on emergencies)", "~RM 0.04 – RM 0.08 / complex ticket", "~RM 25.00 – RM 60.00 / month (hybrid tiering)"],
             ["Blocked Spam / Prompt Injections (Stopped at Stage 1)", "RM 0.00053 / blocked attempt", "Negligible (~RM 0.50 per 1,000 spam hits)"],
         ],
@@ -1291,9 +1297,10 @@ def build_proposal() -> Path:
             ["AI Model — Stage 3 Agent", "gemini-3.5-flash-lite (Interactions API v1)\nOptional: gemini-4-hydrogen", "Default fast multi-turn autonomous tool-calling agent (~2–3s/turn) with implicit context caching; optional deep-reasoning upgrade via CAMPUSFIX_AGENT_MODEL."],
             ["Official AI SDK", "google-genai (>= 3.5.0)", "Unified Python client for Decisions API (v1beta), Embeddings API, and stateful Interactions API (v1). Zero deprecated SDKs used."],
             ["Backend & Validation", "Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLite", "Async REST & SSE streaming API, server-side X-OMD-Staff-Token RBAC guard (CAS SSO-ready), per-IP sliding-window rate limiter, schema-validated deterministic tools, and transactional local DB."],
-            ["Media & Math", "Pillow (PIL), NumPy", "EXIF/GPS metadata stripping, HEIC/WebP→RGB JPEG normalization (<=1024px), and fast 768-dim cosine similarity ranking."],
+            ["Media & Math", "Pillow (PIL), NumPy", "EXIF/GPS metadata stripping, JPEG/PNG/WebP/RGBA→RGB JPEG normalization (<=1024px), and fast 768-dim cosine similarity ranking."],
             ["Frontend & Deployment", "HTML5, Tailwind CSS, Modular ES6 JS, Docker", "Zero-build Mission Control UI (8 Quick-Select Issue Category Tiles in 4×2 grid incl. Lift/Elevator & Gym/Sports + 8 One-Click Live Demo Presets + '+1 Me Too' Pre-Submit Radar + Live Tracker + OMD Spatial 19-Block SVG Map + toggleable Staff RBAC Demo Session pill + 8-Technician Load Board + 5 Offline Room QR Quick-Picks incl. LY6-LIFT-A & B1-GYM-01 + Interactive Benchmarks Tab) in a single container."],
-            ["Testing & Documentation", "Pytest, HTTPX, python-docx", "26 deterministic unit/API/RBAC/retry/domain tests (26/26 PASS, incl. test_lift_gym_domain.py), 30-case Stage 1–2–Verify + 5-case Stage 0–1–2–Verify live real-photo evaluation harnesses, and programmatic Word proposal generator."],
+            ["Testing & Documentation", "Pytest, HTTPX, python-docx, python-pptx", "28 deterministic unit/API/RBAC/shift/retry/domain tests (28/28 PASS), 30-case Stage 1–2–Verify + 5-case Stage 0–1–2–Verify live real-photo + 4-case full 6-tool multi-turn Lift/Gym evaluation harnesses, and programmatic Word/PowerPoint generators."],
+            ["Development Environment", "Google Antigravity IDE / Coding Assistant, Git, GitHub, Render", "AI-assisted engineering IDE used for code authoring, test automation, and debugging under full human architectural direction and verification, hosted via GitHub & Render Docker."],
             ["Open-Licensed Demo Photos", "4 Real Wikimedia Commons Photos\n(backend/static/demo_photos/SOURCES.md)", "Real-world, zero-face, EXIF-stripped Creative Commons photographs (NOT AI-generated): socket_hazard.jpg (Karl Palutke, CC BY-SA 2.0), corridor_leak.jpg (Atomicdragon136, CC BY 3.0), projector_fault.jpg (Liz Sullivan, CC BY-SA 4.0), unrelated_coffee.jpg (Artem Beliaikin, CC BY 2.0)."],
             ["Data & Privacy Guarantee", "100% Zero-PNC Synthetic & Public XMUM Data", "All operational tickets, technicians, and evaluation cases are synthetic; campus block names and hotlines come strictly from public XMUM sources. No student PII/PNC is collected, stored, logged, or committed."],
         ],
@@ -1312,6 +1319,12 @@ def build_proposal() -> Path:
         fill_hex=GREEN_TINT_HEX,
         accent_hex="059669",
         title_rgb=GREEN_RGB,
+    )
+
+    add_h2(doc, "5.5 Live 4-Case Full 6-Tool Multi-Turn Agent Loop Evaluation — Lift/Elevator & Gym/Sports (4/4 = 100.0%)")
+    add_body(
+        doc,
+        "To benchmark the complete end-to-end multi-turn SSE agent loop (run_campusfix_agent_stream: Stage 0 → Stage 1 → Stage 2 → Stage 3 multi-turn 6-tool Interactions API v1 → SQLite persistence) and validate our survey-driven LIFT_ELEVATOR and GYM_SPORTS domains live, we executed eval/run_lift_gym_eval.py (saved to eval/lift_gym_results.json) across 4 multilingual scenarios: Mandarin LY6 lift entrapment emergency (LG-01), Bahasa Melayu LY6 lift out-of-service breakdown (LG-02), English Block B1 Gym sparking treadmill tag-out (LG-03), and English Block B1 Gym routine locker latch (LG-04). All 4/4 (100.0%) passed with exact category/department/HITL accuracy, averaging 5.5 deterministic tool calls per report (6 tools on HITL emergencies, 5 on routine/high auto-dispatch) and a real measured full-loop cost of RM 0.00961 (~0.96 sen) per ticket with implicit context caching active (Stage 1 safety alerts stream in ~2–3s while full 5–6 turn tool execution completes asynchronously in ~54.7s avg).",
     )
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
