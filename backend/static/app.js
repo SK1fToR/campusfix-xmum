@@ -131,6 +131,9 @@ let judgeAutoOpenedPresets = false;
 let lastBlockCode = "D3";
 let qrPreviewDebounceTimer = null;
 let lastFocusedBeforeModal = null;
+let nearbyRadarExpanded = false;
+let hasActiveStudentReceipt = false;
+let activeStaffSideTab = "units";
 
 const upvotedTicketIds = new Set();
 const inFlightActions = new Set();
@@ -155,14 +158,14 @@ function renderStaffRbacPill() {
   btn.setAttribute("aria-pressed", String(staffRbacUnlocked));
   if (staffRbacUnlocked) {
     btn.className =
-      "px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 dark:text-emerald-200 dark:border-emerald-700 text-xs font-bold transition inline-flex items-center gap-1.5";
-    dot.className = "w-2 h-2 rounded-full bg-emerald-500 shrink-0";
-    label.textContent = "Staff RBAC: Demo Session Active (CAS-Ready)";
+      "px-3.5 py-1.5 rounded-full bento-sage text-s font-bold transition-[background-color,border-color] inline-flex items-center gap-1.5";
+    dot.className = "w-2 h-2 rounded-full bg-emerald-600 shrink-0";
+    label.textContent = "RBAC On";
   } else {
     btn.className =
-      "px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 dark:text-rose-200 dark:border-rose-700 text-xs font-bold transition inline-flex items-center gap-1.5";
+      "px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 dark:text-rose-200 dark:border-rose-700 text-s font-bold transition-[background-color,border-color] inline-flex items-center gap-1.5";
     dot.className = "w-2 h-2 rounded-full bg-rose-500 shrink-0";
-    label.textContent = "Staff RBAC: Locked (HTTP 401 Test)";
+    label.textContent = "RBAC Off";
   }
 }
 
@@ -282,25 +285,25 @@ function showToast(message, variant = "info") {
   if (!container) return;
 
   const styles = {
-    success: "border-l-4 border-l-emerald-600 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100",
-    info: "border-l-4 border-l-[#1c449c] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100",
-    warning: "border-l-4 border-l-amber-500 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100",
-    error: "border-l-4 border-l-red-600 bg-white dark:bg-slate-900 border border-red-200 dark:border-red-800 text-red-900 dark:text-red-100",
+    success: "border-l-4 border-l-emerald-600 surface-card",
+    info: "border-l-4 border-l-[#f96316] surface-card",
+    warning: "border-l-4 border-l-amber-500 surface-card",
+    error: "border-l-4 border-l-red-600 bg-white dark:bg-[#18181b] border border-red-200 dark:border-red-800 text-red-900 dark:text-red-100",
   };
   const iconColors = {
     success: "text-emerald-600 dark:text-emerald-400",
-    info: "text-[#1c449c] dark:text-blue-400",
+    info: "text-[#f96316]",
     warning: "text-amber-600 dark:text-amber-400",
     error: "text-red-600 dark:text-red-400",
   };
   const iconSvg = variant === "success" ? ICON.check : variant === "error" || variant === "warning" ? ICON.alert : ICON.shield;
 
   const toast = document.createElement("div");
-  toast.className = `toast-item pointer-events-auto rounded-xl px-3.5 py-2.5 text-xs flex items-start gap-2.5 ${styles[variant] || styles.info}`;
+  toast.className = `toast-item pointer-events-auto rounded-2xl px-4 py-3 text-xs flex items-start gap-2.5 ${styles[variant] || styles.info}`;
   toast.innerHTML = `
     <span class="${iconColors[variant] || iconColors.info} mt-0.5">${iconSvg}</span>
     <span class="flex-1 font-medium leading-snug">${escapeHtml(message)}</span>
-    <button type="button" aria-label="Dismiss notification" class="muted-text hover:text-slate-900 dark:hover:text-white font-bold px-1">✕</button>
+    <button type="button" aria-label="Dismiss notification" class="muted-text hover:text-[#f96316] font-bold px-1">✕</button>
   `;
 
   const removeToast = () => {
@@ -320,7 +323,7 @@ async function copyTextToClipboard(text, successMsg) {
     await navigator.clipboard?.writeText(text);
     showToast(successMsg || `Copied ${text}`, "success");
   } catch {
-    showToast("Clipboard permission unavailable — please copy manually.", "warning");
+    showToast("Clipboard unavailable. Copy manually.", "warning");
   }
 }
 
@@ -333,10 +336,10 @@ function severityBadge(sev) {
   const map = {
     EMERGENCY: "bg-red-100 text-red-800 border-red-300 dark:bg-red-900/50 dark:text-red-200 dark:border-red-700",
     HIGH: "bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-900/45 dark:text-amber-200 dark:border-amber-700",
-    MEDIUM: "bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-900/45 dark:text-blue-200 dark:border-blue-700",
-    LOW: "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600",
+    MEDIUM: "bento-apricot",
+    LOW: "subtle-box secondary-text",
   };
-  return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${map[key] || map.LOW}">${escapeHtml(key)}</span>`;
+  return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${map[key] || map.LOW}">${escapeHtml(key)}</span>`;
 }
 
 function statusBadge(st) {
@@ -344,31 +347,31 @@ function statusBadge(st) {
   const map = {
     PENDING_SUPERVISOR_APPROVAL: "bg-red-100 text-red-800 border-red-400 dark:bg-red-900/55 dark:text-red-200 dark:border-red-600",
     ESCALATED: "bg-orange-100 text-orange-900 border-orange-400 dark:bg-orange-900/50 dark:text-orange-200 dark:border-orange-600",
-    DISPATCHED: "bg-blue-100 text-[#122e66] border-blue-300 dark:bg-blue-900/45 dark:text-blue-200 dark:border-blue-700",
-    OPEN: "bg-cyan-100 text-cyan-900 border-cyan-300 dark:bg-cyan-900/45 dark:text-cyan-200 dark:border-cyan-700",
-    RESOLVED: "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/45 dark:text-emerald-200 dark:border-emerald-700",
-    REJECTED: "bg-slate-200 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600",
+    DISPATCHED: "bg-[#18181b] text-white border-[#18181b] dark:bg-[#f96316] dark:text-white dark:border-[#f96316]",
+    OPEN: "bento-apricot",
+    RESOLVED: "bento-sage text-emerald-900 dark:text-emerald-200",
+    REJECTED: "subtle-box muted-text",
     MERGED: "bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-900/45 dark:text-indigo-200 dark:border-indigo-700",
   };
   const label = key === "PENDING_SUPERVISOR_APPROVAL" ? "Pending HITL" : key.replaceAll("_", " ");
-  return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${map[key] || map.OPEN}">${escapeHtml(label)}</span>`;
+  return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${map[key] || map.OPEN}">${escapeHtml(label)}</span>`;
 }
 
 function computeSlaDisplay(slaDueIso, status) {
   const st = String(status || "").toUpperCase();
   if (st === "RESOLVED") {
-    return { text: "SLA Closed", cls: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800" };
+    return { text: "SLA Closed", cls: "bento-sage text-emerald-800 dark:text-emerald-300" };
   }
   if (st === "REJECTED" || st === "MERGED") {
-    return { text: st === "REJECTED" ? "Closed / Rejected" : "Merged", cls: "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700" };
+    return { text: st === "REJECTED" ? "Closed / Rejected" : "Merged", cls: "subtle-box muted-text" };
   }
   if (!slaDueIso) {
-    return { text: "SLA Standard", cls: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" };
+    return { text: "SLA Standard", cls: "subtle-box secondary-text" };
   }
 
   const dueMs = Date.parse(slaDueIso);
   if (Number.isNaN(dueMs)) {
-    return { text: "SLA Scheduled", cls: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" };
+    return { text: "SLA Scheduled", cls: "subtle-box secondary-text" };
   }
 
   const diffSec = Math.floor((dueMs - Date.now()) / 1000);
@@ -404,7 +407,7 @@ function computeSlaDisplay(slaDueIso, status) {
   if (totalMins < 180) {
     return { text, cls: "bg-amber-50 text-amber-900 border-amber-300 dark:bg-amber-950/45 dark:text-amber-200 dark:border-amber-700" };
   }
-  return { text, cls: "bg-blue-50 text-[#122e66] border-blue-200 dark:bg-blue-950/45 dark:text-blue-200 dark:border-blue-800" };
+  return { text, cls: "surface-card secondary-text" };
 }
 
 function renderSlaPill(slaDueIso, status) {
@@ -470,43 +473,55 @@ function initTheme() {
 // Initial Empty States (Reusable on Startup & Demo DB Reset)
 // ---------------------------------------------------------------------------
 
+function setStudentReceiptVisible(visible) {
+  hasActiveStudentReceipt = Boolean(visible);
+  const isJudge = activeView === "judge";
+  $("student-idle-stage")?.classList.toggle("hidden", isJudge || hasActiveStudentReceipt);
+  $("student-guidance-card")?.classList.toggle("hidden", !hasActiveStudentReceipt);
+}
+
+function syncLocationVisuals() {
+  const block = $("input-block")?.value || "D3";
+  const monumentPri = $("monument-primary");
+  const monumentSec = $("monument-secondary");
+  if (monumentPri) monumentPri.textContent = `Block ${block}`;
+  if (monumentSec) {
+    const zoneLabel = block === "A3"
+      ? "Library"
+      : block === "A4"
+      ? "Labs"
+      : block.startsWith("A")
+      ? "Academic"
+      : block === "B1"
+      ? "Gym & OMD"
+      : block === "D6"
+      ? "Dining"
+      : "Hostel";
+    monumentSec.textContent = zoneLabel;
+  }
+}
+
 function renderInitialStudentGuidance() {
-  $("student-stage-pill").textContent = "Ready";
-  $("student-output-body").innerHTML = `
-    <div class="font-semibold text-sm secondary-text">Your maintenance receipt &amp; safety instructions appear here immediately.</div>
-    <p class="text-xs sm:text-sm muted-text leading-relaxed">
-      Submit any issue on the left — or open <strong>Demo Scenarios</strong> to test Mandarin hazard escalation, visual-vs-text contradiction override, Malay cross-language deduplication, or prompt-injection defense.
-    </p>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
-      <div class="surface-card rounded-lg p-2.5 space-y-0.5">
-        <div class="font-bold text-[#122e66] dark:text-blue-200">Multilingual</div>
-        <div class="muted-text">EN · 中文 · BM auto-reply</div>
-      </div>
-      <div class="surface-card rounded-lg p-2.5 space-y-0.5">
-        <div class="font-bold text-emerald-700 dark:text-emerald-300">Zero-PNC Guard</div>
-        <div class="muted-text">EXIF/GPS stripped live</div>
-      </div>
-      <div class="surface-card rounded-lg p-2.5 space-y-0.5">
-        <div class="font-bold text-amber-700 dark:text-amber-300">MYT SLA Track</div>
-        <div class="muted-text">15m–48h live tracking</div>
-      </div>
-    </div>`;
+  const pill = $("student-stage-pill");
+  if (pill) pill.textContent = "Ready";
+  const body = $("student-output-body");
+  if (body) body.innerHTML = "";
+  setStudentReceiptVisible(false);
 }
 
 function renderInitialTraceFeed(customMessage = null) {
+  const feed = $("trace-feed");
+  if (!feed) return;
   if (customMessage) {
-    $("trace-feed").innerHTML = `
-      <div class="subtle-box rounded-xl p-4 text-center text-xs text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-center gap-2">
+    feed.innerHTML = `
+      <div class="bento-sage rounded-2xl p-3.5 text-center text-s text-emerald-800 dark:text-emerald-300 font-semibold flex items-center justify-center gap-2">
         ${ICON.check}<span>${escapeHtml(customMessage)}</span>
       </div>`;
     return;
   }
-  $("trace-feed").innerHTML = `
-    <div class="subtle-box rounded-xl p-6 text-center text-xs sm:text-sm space-y-2">
-      <div class="font-bold text-base text-[#122e66] dark:text-blue-200">3-Stage Multimodal Pipeline Ready</div>
-      <p class="muted-text max-w-lg mx-auto leading-relaxed">
-        Submit a report on the left to watch Stage 0 EXIF/Zero-PNC verification, Stage 1 <code class="md-code">gemini-decision-1</code> 4-unit calibrated probabilities, Stage 2 <code class="md-code">gemini-embedding-2</code> cosine similarity, and Stage 3 <code class="md-code">gemini-3.5-flash-lite</code> tool calls stream live.
-      </p>
+  feed.innerHTML = `
+    <div class="subtle-box rounded-2xl p-5 text-center text-s muted-text">
+      Submit a report or pick a demo to stream the 3-stage pipeline live.
     </div>`;
 }
 
@@ -524,6 +539,8 @@ function setActiveView(viewName, options = {}) {
     else btn.removeAttribute("aria-current");
   });
 
+  $("app-header")?.classList.toggle("is-solid", viewName === "staff" || viewName === "benchmarks");
+
   const isIntake = viewName === "student" || viewName === "judge";
   $("view-intake-workspace").classList.toggle("hidden", !isIntake);
   $("view-track").classList.toggle("hidden", viewName !== "track");
@@ -532,29 +549,16 @@ function setActiveView(viewName, options = {}) {
 
   if (isIntake) {
     const isJudge = viewName === "judge";
-    $("student-hero-section").classList.toggle("hidden", isJudge);
-    $("judge-hero-banner").classList.toggle("hidden", !isJudge);
-    $("judge-inspector-column").classList.toggle("hidden", !isJudge);
-
-    const leftGroup = $("intake-left-group");
-    const formCard = $("intake-form-card");
-    const guideCard = $("student-guidance-card");
+    $("view-intake-workspace").setAttribute("data-intake-mode", isJudge ? "judge" : "student");
+    $("student-idle-stage")?.classList.toggle("hidden", isJudge || hasActiveStudentReceipt);
+    $("student-guidance-card")?.classList.toggle("hidden", !hasActiveStudentReceipt);
+    $("judge-inspector-column")?.classList.toggle("hidden", !isJudge);
 
     const presetGrid = $("preset-grid");
-    if (isJudge) {
-      leftGroup.className = "lg:col-span-5 space-y-4";
-      formCard.className = "surface-card rounded-2xl p-5 space-y-4";
-      guideCard.className = "surface-card rounded-2xl p-5 flex flex-col justify-between space-y-4";
-      if (presetGrid) presetGrid.className = "grid grid-cols-1 gap-2.5";
-      if (!judgeAutoOpenedPresets) {
-        judgeAutoOpenedPresets = true;
-        setPresetsDrawerOpen(true);
-      }
-    } else {
-      leftGroup.className = "lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start";
-      formCard.className = "lg:col-span-7 surface-card rounded-2xl p-5 sm:p-6 space-y-4";
-      guideCard.className = "lg:col-span-5 surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4";
-      if (presetGrid) presetGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
+    if (presetGrid) presetGrid.className = "grid grid-cols-1 gap-1.5";
+    if (isJudge && !judgeAutoOpenedPresets) {
+      judgeAutoOpenedPresets = true;
+      setPresetsDrawerOpen(true);
     }
     renderNearbyBlockRadar();
   } else if (viewName === "track") {
@@ -585,21 +589,28 @@ function setPresetsDrawerOpen(open) {
 }
 
 // ---------------------------------------------------------------------------
-// Live Campus Operations Pulse Bar & Global Counts
+// Live Campus Operations Health & Global Counts
 // ---------------------------------------------------------------------------
 
-function updatePulseBar(analytics) {
-  if (!analytics || !analytics.kpis) return;
-  const k = analytics.kpis;
-  $("pulse-active").textContent = String(k.active_tickets ?? 0);
-  const hitlEl = $("pulse-hitl");
-  const hitlCount = Number(k.pending_hitl || 0);
-  hitlEl.textContent = String(hitlCount);
-  hitlEl.className = hitlCount > 0
-    ? "font-mono px-1.5 py-0.5 rounded bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200 font-bold"
-    : "font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-bold";
-  $("pulse-merged").textContent = String(k.duplicates_prevented ?? 0);
-  $("pulse-cost").textContent = `RM ${Number(k.avg_cost_rm_per_ticket || 0).toFixed(4)}`;
+function updatePulseBar() {
+  // Compact intake view omits telemetry strip to keep student focus clear.
+}
+
+function applyHealthIndicator(data) {
+  const pill = $("health-pill");
+  const dot = $("health-dot");
+  const txt = $("health-text");
+  if (!dot || !txt) return;
+  if (data.mode === "live") {
+    const label = `Live · RM ${Number(data.today_spend_rm || 0).toFixed(3)} today`;
+    dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+    txt.textContent = label;
+    if (pill) pill.title = label;
+  } else {
+    dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+    txt.textContent = "API Key Needed";
+    if (pill) pill.title = "API Key Needed";
+  }
 }
 
 async function loadHealth() {
@@ -608,18 +619,14 @@ async function loadHealth() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     healthCache = data;
+    applyHealthIndicator(data);
+  } catch {
     const dot = $("health-dot");
     const txt = $("health-text");
-    if (data.mode === "live") {
-      dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-      txt.textContent = `Live · RM ${Number(data.today_spend_rm || 0).toFixed(3)}`;
-    } else {
-      dot.className = "w-2 h-2 rounded-full bg-amber-400";
-      txt.textContent = "API Key Needed";
-    }
-  } catch {
-    $("health-dot").className = "w-2 h-2 rounded-full bg-red-400";
-    $("health-text").textContent = "Offline";
+    const pill = $("health-pill");
+    if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+    if (txt) txt.textContent = "Offline";
+    if (pill) pill.title = "Offline";
   }
 }
 
@@ -650,12 +657,7 @@ async function refreshGlobalCounts() {
     if (healthRes.ok) {
       const h = await healthRes.json();
       healthCache = h;
-      const dot = $("health-dot");
-      const txt = $("health-text");
-      if (h.mode === "live") {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        txt.textContent = `Live · RM ${Number(h.today_spend_rm || 0).toFixed(3)}`;
-      }
+      applyHealthIndicator(h);
     }
   } catch {
     // non-fatal background refresh
@@ -663,7 +665,7 @@ async function refreshGlobalCounts() {
 }
 
 // ---------------------------------------------------------------------------
-// Live "Already Reported in Block X — Me Too (+1)" Pre-Submit Radar
+// Live "Already Reported in Block X — Me Too (+1)" Pre-Submit Radar (Collapsed)
 // ---------------------------------------------------------------------------
 
 function renderNearbyBlockRadar() {
@@ -691,47 +693,54 @@ function renderNearbyBlockRadar() {
 
   container.classList.remove("hidden");
   container.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 text-xs font-bold text-[#122e66] dark:text-blue-200">
-        ${ICON.users}
-        <span>Already Reported in Block ${escapeHtml(block)} (${nearby.length} active)</span>
-      </div>
-      <span class="text-[11px] muted-text">Tap +1 Me Too to boost priority — or submit in EN/中文/BM for AI auto-merge</span>
-    </div>
-    <div class="space-y-2">
-      ${nearby
-        .map((t) => {
-          const alreadyUpvoted = upvotedTicketIds.has(t.id);
-          return `
-            <div class="surface-card rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="min-w-0 flex-1 space-y-0.5">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-mono font-bold text-[#1c449c] dark:text-blue-300">${escapeHtml(t.id)}</span>
-                  ${severityBadge(t.severity)}
-                  <span class="muted-text font-medium">${escapeHtml(t.room)}</span>
-                </div>
-                <div class="font-semibold truncate">${escapeHtml(t.title)}</div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-upvote-id="${escapeHtml(t.id)}" ${alreadyUpvoted ? "disabled" : ""}
-                  class="btn-radar-upvote px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition ${
-                    alreadyUpvoted
-                      ? "bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700 cursor-default"
-                      : "bg-blue-50 hover:bg-blue-100 text-[#1c449c] border border-blue-200 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 dark:text-blue-200 dark:border-blue-700"
-                  }">
-                  ${alreadyUpvoted ? ICON.check : ICON.plusOne}
-                  <span>${alreadyUpvoted ? `Boosted (${escapeHtml(t.reporter_count)})` : `+1 Me Too (${escapeHtml(t.reporter_count)})`}</span>
-                </button>
-                <button type="button" data-radar-track="${escapeHtml(t.id)}"
-                  class="px-2 py-1 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold transition">
-                  Track
-                </button>
-              </div>
-            </div>`;
-        })
-        .join("")}
+    <div class="bento-obsidian rounded-2xl px-4 py-2.5 space-y-2.5">
+      <button type="button" id="btn-toggle-radar" aria-expanded="${nearbyRadarExpanded ? "true" : "false"}"
+        class="w-full flex items-center justify-between gap-2 text-s text-[#f4efea] font-semibold">
+        <span class="num">${nearby.length} open in Block ${escapeHtml(block)}</span>
+        <span class="text-[#fdba74] inline-flex items-center gap-1">
+          <span>Me too (+1)</span>
+          <svg class="w-3.5 h-3.5 transition-transform ${nearbyRadarExpanded ? "rotate-180" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </button>
+      ${
+        nearbyRadarExpanded
+          ? `<div class="space-y-1.5 pt-2 border-t border-white/10">
+              ${nearby
+                .map((t) => {
+                  const alreadyUpvoted = upvotedTicketIds.has(t.id);
+                  return `
+                    <div class="flex items-center justify-between gap-2 text-s py-1">
+                      <div class="min-w-0 flex-1 truncate text-[#f4efea]">
+                        <span class="num font-bold text-[#fdba74]">${escapeHtml(t.room)}</span>
+                        <span class="text-[#a19b93] mx-1">·</span>
+                        <span>${escapeHtml(t.title)}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-upvote-id="${escapeHtml(t.id)}" ${alreadyUpvoted ? "disabled" : ""}
+                          class="btn-radar-upvote px-2.5 py-1 rounded-full text-s font-bold transition-[background-color] ${
+                            alreadyUpvoted
+                              ? "bg-emerald-500/20 text-emerald-300 cursor-default"
+                              : "bg-[#f96316] hover:bg-[#d84e08] text-white"
+                          }">
+                          ${alreadyUpvoted ? `✓ ${escapeHtml(t.reporter_count)}` : `+1 (${escapeHtml(t.reporter_count)})`}
+                        </button>
+                        <button type="button" data-radar-track="${escapeHtml(t.id)}"
+                          class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white text-s font-semibold transition-[background-color]">
+                          Track
+                        </button>
+                      </div>
+                    </div>`;
+                })
+                .join("")}
+            </div>`
+          : ""
+      }
     </div>`;
 
+  $("btn-toggle-radar")?.addEventListener("click", () => {
+    nearbyRadarExpanded = !nearbyRadarExpanded;
+    renderNearbyBlockRadar();
+  });
   container.querySelectorAll(".btn-radar-upvote").forEach((btn) => {
     btn.addEventListener("click", () => handleUpvoteTicket(btn.dataset.upvoteId, btn));
   });
@@ -790,7 +799,7 @@ function clearAttachedPhoto() {
   isPresetPhotoLoading = false;
   if (!isStreaming) {
     $("btn-submit").disabled = false;
-    $("submit-label").textContent = "Submit Campus Maintenance Report";
+    $("submit-label").textContent = "Send report";
   }
 
   selectedPresetPhotoBlob = null;
@@ -801,7 +810,7 @@ function clearAttachedPhoto() {
     previewObjectUrl = null;
   }
   $("input-image").value = "";
-  $("image-label").textContent = "JPEG, PNG, or WebP up to 10 MB — or pick a Demo Scenario above";
+  $("image-label").textContent = "Add photo";
   $("image-preview").src = "";
   $("image-preview-wrap").classList.add("hidden");
   $("btn-clear-image").classList.add("hidden");
@@ -828,7 +837,7 @@ function attachManualPhotoFile(file) {
   }
   const maxBytes = 10 * 1024 * 1024;
   if (file.size > maxBytes) {
-    showToast("Photo exceeds the 10 MB limit — please choose a smaller image.", "error");
+    showToast("Photo exceeds the 10 MB limit.", "error");
     return;
   }
 
@@ -845,8 +854,8 @@ function attachManualPhotoFile(file) {
 
   const objUrl = URL.createObjectURL(file);
   const kb = Math.max(1, Math.round(file.size / 1024));
-  $("image-label").textContent = `${file.name} (${kb} KB)`;
-  showPhotoPreview(objUrl, "Photo Ready (EXIF/GPS will be stripped)", `${file.name} (${kb} KB)`);
+  $("image-label").textContent = "Change photo";
+  showPhotoPreview(objUrl, "Ready", `${file.name} (${kb} KB)`);
 }
 
 function updateDescCharCount() {
@@ -854,7 +863,8 @@ function updateDescCharCount() {
   const trimmedLen = val.trim().length;
   const el = $("desc-char-count");
   if (!el) return;
-  el.textContent = `${trimmedLen} chars`;
+  el.textContent = `${trimmedLen}`;
+  el.classList.toggle("hidden", trimmedLen === 0);
   if (trimmedLen >= 5) {
     $("desc-error").classList.add("hidden");
   }
@@ -871,6 +881,7 @@ async function applyPreset(preset) {
   lastBlockCode = preset.block;
   $("input-floor").value = preset.floor;
   $("input-room").value = preset.room;
+  syncLocationVisuals();
   $("input-language").value = preset.language || "auto";
   $("input-role").value = preset.role || "student";
   $("input-description").value = preset.description;
@@ -898,10 +909,10 @@ async function applyPreset(preset) {
     isPresetPhotoLoading = true;
     selectedManualFile = null;
     $("input-image").value = "";
-    $("image-label").textContent = "Loading sample defect photo...";
+    $("image-label").textContent = "Loading photo...";
     if (!isStreaming) {
       $("btn-submit").disabled = true;
-      $("submit-label").textContent = "Attaching Sample Photo...";
+      $("submit-label").textContent = "Loading photo...";
     }
 
     try {
@@ -917,20 +928,20 @@ async function applyPreset(preset) {
       const objUrl = URL.createObjectURL(blob);
       const kb = Math.max(1, Math.round(blob.size / 1024));
       const caption = `${preset.sample_photo_label || filename} (${kb} KB)`;
-      $("image-label").textContent = `Sample photo attached: ${preset.sample_photo_label || filename}`;
-      showPhotoPreview(objUrl, "Sample Photo Ready (EXIF/GPS will be stripped)", caption);
+      $("image-label").textContent = "Change photo";
+      showPhotoPreview(objUrl, "Ready", caption);
     } catch (err) {
       if (err?.name === "AbortError" || myToken !== presetFetchToken) return;
       clearAttachedPhoto();
-      $("image-label").textContent = "Could not load sample photo — you can still upload one manually.";
-      showToast("Could not fetch sample photo — form is still ready to submit.", "warning");
+      $("image-label").textContent = "Add photo";
+      showToast("Sample photo unavailable. Attach one manually.", "warning");
     } finally {
       if (myToken === presetFetchToken) {
         isPresetPhotoLoading = false;
         presetFetchController = null;
         if (!isStreaming) {
           $("btn-submit").disabled = false;
-          $("submit-label").textContent = "Submit Campus Maintenance Report";
+          $("submit-label").textContent = "Send report";
         }
       }
     }
@@ -943,7 +954,7 @@ async function applyPreset(preset) {
       previewObjectUrl = null;
     }
     $("input-image").value = "";
-    $("image-label").textContent = "Text-only scenario selected (no photo attached)";
+    $("image-label").textContent = "Add photo";
     $("image-preview").src = "";
     $("image-preview-wrap").classList.add("hidden");
     $("btn-clear-image").classList.add("hidden");
@@ -961,7 +972,7 @@ async function loadPresets() {
 
   const countLabel = $("presets-count-label");
   if (countLabel && currentPresets.length) {
-    countLabel.textContent = `${currentPresets.length} live presets`;
+    countLabel.textContent = `${currentPresets.length} presets`;
   }
 
   const grid = $("preset-grid");
@@ -975,25 +986,30 @@ async function loadPresets() {
         ? "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200"
         : p.badge?.includes("PREVENTIVE") || p.badge?.includes("LIFT") || p.badge?.includes("TAG-OUT")
         ? "bg-amber-100 text-amber-900 dark:bg-amber-900/45 dark:text-amber-200"
-        : "bg-blue-50 text-[#1c449c] dark:bg-blue-950/60 dark:text-blue-200";
+        : "bento-apricot";
+      const shortTag = p.badge?.includes("HITL")
+        ? "HITL"
+        : p.badge?.includes("OVERRIDE")
+        ? "Override"
+        : p.badge?.includes("BLOCKED")
+        ? "Blocked"
+        : p.badge?.includes("DEDUP") || p.badge?.includes("MERGE")
+        ? "Dedup"
+        : p.badge?.includes("LIFT")
+        ? "Lift"
+        : p.badge?.includes("GYM") || p.badge?.includes("TAG-OUT")
+        ? "Gym"
+        : "Demo";
       return `
         <button type="button" data-preset="${escapeHtml(p.id)}"
-          class="preset-chip surface-card text-left p-2.5 rounded-xl hover:border-[#1c449c] transition flex items-start gap-2.5 w-full min-w-0 overflow-hidden">
+          class="preset-chip surface-card text-left p-2 rounded-xl hover:border-[#f96316] transition-[border-color] flex items-center gap-2.5 w-full min-w-0">
           ${
             hasPhoto
-              ? `<img src="${escapeHtml(p.sample_photo_url)}" alt="${escapeHtml(p.sample_photo_label || cleanLabel)}" loading="lazy" class="w-14 h-14 rounded-lg object-cover border divider-soft shrink-0 bg-slate-200 dark:bg-slate-800" />`
-              : `<div class="w-14 h-14 rounded-lg subtle-box flex flex-col items-center justify-center shrink-0 muted-text gap-0.5">${ICON.fileText}<span class="text-[10px] font-semibold">Text</span></div>`
+              ? `<img src="${escapeHtml(p.sample_photo_url)}" alt="${escapeHtml(cleanLabel)}" loading="lazy" class="w-10 h-10 rounded-lg object-cover border divider-soft shrink-0 bg-[#eae3da]" />`
+              : `<div class="w-10 h-10 rounded-lg subtle-box flex items-center justify-center shrink-0 muted-text">${ICON.fileText}</div>`
           }
-          <div class="min-w-0 flex-1 space-y-1 overflow-hidden">
-            <div class="flex flex-wrap items-start justify-between gap-1">
-              <span class="text-xs font-bold leading-snug break-words">${escapeHtml(cleanLabel)}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 whitespace-nowrap ${badgeStyles}">${escapeHtml(p.badge || "DEMO")}</span>
-            </div>
-            <div class="text-[11px] muted-text line-clamp-2 leading-snug break-words">${escapeHtml(p.summary)}</div>
-            <div class="text-[11px] font-semibold flex items-center gap-1 min-w-0 max-w-full ${hasPhoto ? "text-emerald-700 dark:text-emerald-300" : "muted-text"}">
-              ${hasPhoto ? `<span class="shrink-0">${ICON.camera}</span><span class="truncate min-w-0">${escapeHtml(p.sample_photo_label || "Sample JPEG")}</span>` : `<span class="truncate">Block ${escapeHtml(p.block)} · No photo</span>`}
-            </div>
-          </div>
+          <span class="text-s font-semibold truncate flex-1 min-w-0">${escapeHtml(cleanLabel)}</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${badgeStyles}">${escapeHtml(shortTag)}</span>
         </button>`;
     })
     .join("");
@@ -1012,9 +1028,9 @@ async function loadPresets() {
 
 function resetStudentSteps() {
   const labels = {
-    privacy: "1. Privacy Checked",
-    safety: "2. Safety Assessed",
-    notified: "3. Unit Notified",
+    privacy: "Privacy",
+    safety: "Safety",
+    notified: "Dispatch",
   };
   Object.entries(labels).forEach(([key, label]) => {
     const el = $(`sstep-${key}`);
@@ -1033,9 +1049,9 @@ function setStudentStepState(privacyState, safetyState, notifiedState) {
     const prefix = state === "done" ? "✓ " : state === "blocked" ? "✕ " : "";
     el.textContent = `${prefix}${label}`;
   };
-  apply("sstep-privacy", privacyState, "1. Privacy Checked");
-  apply("sstep-safety", safetyState, "2. Safety Assessed");
-  apply("sstep-notified", notifiedState, "3. Unit Notified");
+  apply("sstep-privacy", privacyState, "Privacy");
+  apply("sstep-safety", safetyState, "Safety");
+  apply("sstep-notified", notifiedState, "Dispatch");
 }
 
 function resetStageChips() {
@@ -1058,13 +1074,13 @@ function setStageActive(stage) {
 
   if (stage === "media_guard") {
     setStudentStepState("active", "", "");
-    $("student-stage-pill").textContent = "Checking privacy...";
+    $("student-stage-pill").textContent = "Checking";
   } else if (stage === "calibrated_triage") {
     setStudentStepState("done", "active", "");
-    $("student-stage-pill").textContent = "Assessing safety...";
+    $("student-stage-pill").textContent = "Assessing";
   } else if (stage === "embedding" || stage === "agent_loop") {
     setStudentStepState("done", "done", "active");
-    $("student-stage-pill").textContent = "Notifying XMUM unit...";
+    $("student-stage-pill").textContent = "Dispatching";
   } else if (stage === "complete") {
     setStudentStepState("done", "done", "done");
   }
@@ -1072,6 +1088,7 @@ function setStageActive(stage) {
 
 function appendTraceCard(html) {
   const feed = $("trace-feed");
+  if (!feed) return;
   const wrapper = document.createElement("div");
   wrapper.className = "trace-card";
   wrapper.innerHTML = html;
@@ -1082,25 +1099,25 @@ function appendTraceCard(html) {
 function renderPrivacyReceiptStrip(priv) {
   if (!priv) return "";
   const exifText = priv.exif_stripped
-    ? `EXIF/GPS: SCRUBBED ✓ (${escapeHtml(priv.image_dimensions || "RGB JPEG")})`
-    : "Text-Only Report (Zero Photo Metadata)";
+    ? `EXIF stripped (${escapeHtml(priv.image_dimensions || "RGB")})`
+    : "Text only";
   const pncText = priv.pnc_redacted
-    ? `PNC Redacted: ${escapeHtml((priv.redacted_types || []).join(", "))}`
-    : "Zero-PNC Check: Clean";
+    ? `Redacted: ${escapeHtml((priv.redacted_types || []).join(", "))}`
+    : "Zero-PNC clean";
   const lang = escapeHtml((priv.detected_language || "en").toUpperCase());
 
   return `
-    <div class="rounded-xl border border-emerald-300 bg-emerald-50/90 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/35 dark:text-emerald-100 px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2">
+    <div class="rounded-xl border border-emerald-300 bg-emerald-50/90 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/35 dark:text-emerald-100 px-3 py-2 text-s flex flex-wrap items-center justify-between gap-2">
       <span class="font-bold inline-flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
         ${ICON.shield}
-        <span>Stage 0 Zero-PNC Privacy Receipt</span>
+        <span>Privacy</span>
       </span>
-      <span class="font-mono flex flex-wrap items-center gap-2">
+      <span class="num flex flex-wrap items-center gap-2">
         <span>${exifText}</span>
         <span aria-hidden="true">·</span>
         <span>${pncText}</span>
         <span aria-hidden="true">·</span>
-        <span>Lang: ${lang}</span>
+        <span>${lang}</span>
       </span>
     </div>`;
 }
@@ -1110,24 +1127,24 @@ function renderCalibratedGauges(ev) {
   $("decision-panel").classList.remove("hidden");
   const hitlTag = $("decision-hitl-tag");
   if (ev.is_valid < 0.5) {
-    hitlTag.innerHTML = `${ICON.ban} <span>BLOCKED AT STAGE 1</span>`;
-    hitlTag.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-900/50 dark:text-rose-200 dark:border-rose-700";
+    hitlTag.innerHTML = `${ICON.ban} <span>Blocked</span>`;
+    hitlTag.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-s font-bold bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-900/50 dark:text-rose-200 dark:border-rose-700";
   } else if (ev.hitl_required) {
-    hitlTag.innerHTML = `${ICON.alert} <span>MANDATORY HITL GATE</span>`;
-    hitlTag.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300 dark:bg-red-900/50 dark:text-red-200 dark:border-red-700";
+    hitlTag.innerHTML = `${ICON.alert} <span>HITL Gate</span>`;
+    hitlTag.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-s font-bold bg-red-100 text-red-800 border border-red-300 dark:bg-red-900/50 dark:text-red-200 dark:border-red-700";
   } else {
-    hitlTag.innerHTML = `${ICON.check} <span>AUTO-DISPATCH ELIGIBLE</span>`;
-    hitlTag.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-900/50 dark:text-emerald-200 dark:border-emerald-700";
+    hitlTag.innerHTML = `${ICON.check} <span>Auto-Dispatch</span>`;
+    hitlTag.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-s font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-900/50 dark:text-emerald-200 dark:border-emerald-700";
   }
 
   const gauge = (label, pct, barColor, rightText) => `
     <div class="surface-card rounded-xl p-2.5">
-      <div class="flex justify-between text-xs mb-1.5 gap-2">
+      <div class="flex justify-between text-s mb-1.5 gap-2">
         <span class="font-semibold">${escapeHtml(label)}</span>
-        <span class="font-mono font-bold shrink-0">${escapeHtml(rightText)}</span>
+        <span class="num font-bold shrink-0">${escapeHtml(rightText)}</span>
       </div>
       <div class="h-2 rounded-full overflow-hidden" style="background-color: var(--track-bg);">
-        <div class="h-full ${barColor} transition-all duration-500" style="width:${Math.max(2, Math.min(100, pct))}%"></div>
+        <div class="h-full ${barColor} bar-fill" style="width:${Math.max(2, Math.min(100, pct))}%"></div>
       </div>
     </div>`;
 
@@ -1136,36 +1153,31 @@ function renderCalibratedGauges(ev) {
     : "";
 
   $("decision-gauges").innerHTML = [
-    gauge("Valid Facility Report (≥50%)", ev.is_valid * 100, ev.is_valid >= 0.5 ? "bg-emerald-600" : "bg-rose-600", `${(ev.is_valid * 100).toFixed(1)}%`),
-    gauge("Safety Hazard Risk (≥65% HITL)", ev.is_safety_emergency * 100, ev.is_safety_emergency >= 0.65 ? "bg-red-600" : "bg-blue-600", `${(ev.is_safety_emergency * 100).toFixed(1)}%`),
-    gauge(`Routed Unit: ${ev.department}`, ev.department_confidence * 100, ev.department_confidence >= 0.75 ? "bg-[#1c449c] dark:bg-blue-500" : "bg-amber-500", `${(ev.department_confidence * 100).toFixed(1)}% conf`),
-    gauge(`Calibrated Severity: ${ev.severity}`, (ev.severity_level / 4) * 100, ev.severity === "EMERGENCY" ? "bg-red-600" : ev.severity === "HIGH" ? "bg-amber-500" : "bg-cyan-600", `L${ev.severity_level}/4${sevExpected}`),
+    gauge("Valid", ev.is_valid * 100, ev.is_valid >= 0.5 ? "bg-emerald-600" : "bg-rose-600", `${(ev.is_valid * 100).toFixed(1)}%`),
+    gauge("Safety", ev.is_safety_emergency * 100, ev.is_safety_emergency >= 0.65 ? "bg-red-600" : "bg-[#f96316]", `${(ev.is_safety_emergency * 100).toFixed(1)}%`),
+    gauge(`Unit: ${DEPT_SHORT[ev.department] || ev.department}`, ev.department_confidence * 100, ev.department_confidence >= 0.75 ? "bg-[#f96316]" : "bg-amber-500", `${(ev.department_confidence * 100).toFixed(1)}%`),
+    gauge(`Severity: ${ev.severity}`, (ev.severity_level / 4) * 100, ev.severity === "EMERGENCY" ? "bg-red-600" : ev.severity === "HIGH" ? "bg-amber-500" : "bg-[#18181b] dark:bg-[#f96316]", `L${ev.severity_level}/4${sevExpected}`),
   ].join("");
 
-  // Full 4-Unit Calibrated Probability Distribution (from ev.department_probs)
   const deptBox = $("decision-dept-probs");
   const probs = ev.department_probs && typeof ev.department_probs === "object" ? ev.department_probs : null;
   if (probs) {
     const units = ["OMD", "IT_OFFICE", "ACCOMMODATION", "SECURITY"];
     deptBox.classList.remove("hidden");
     deptBox.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span class="font-bold secondary-text">Full 4-Unit Calibrated Probability Distribution</span>
-        <span class="muted-text font-mono">sum = 100% · threshold ≥75%</span>
-      </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
         ${units
           .map((u) => {
             const p = Number(probs[u] ?? 0) * 100;
             const isWin = u === ev.department;
             return `
-              <div class="rounded-lg p-2 border ${isWin ? "border-[#1c449c] bg-blue-50/70 dark:border-blue-500 dark:bg-blue-950/40" : "divider-soft subtle-box"}">
-                <div class="flex items-center justify-between gap-1 text-[11px] mb-1">
-                  <span class="${isWin ? "font-bold text-[#122e66] dark:text-blue-200" : "font-semibold muted-text"}">${escapeHtml(DEPT_SHORT[u] || u)}</span>
-                  <span class="font-mono font-bold ${isWin ? "text-[#1c449c] dark:text-blue-300" : "muted-text"}">${p.toFixed(1)}%</span>
+              <div class="rounded-xl p-2 border ${isWin ? "border-[#f96316] bento-apricot" : "divider-soft surface-card"}">
+                <div class="flex items-center justify-between gap-1 text-s mb-1">
+                  <span class="${isWin ? "font-bold" : "font-semibold muted-text"}">${escapeHtml(DEPT_SHORT[u] || u)}</span>
+                  <span class="num font-bold ${isWin ? "" : "muted-text"}">${p.toFixed(0)}%</span>
                 </div>
                 <div class="h-1.5 rounded-full overflow-hidden" style="background-color: var(--track-bg);">
-                  <div class="h-full ${isWin ? "bg-[#1c449c] dark:bg-blue-500" : "bg-slate-400 dark:bg-slate-600"} transition-all duration-500" style="width:${Math.max(2, Math.min(100, p))}%"></div>
+                  <div class="h-full ${isWin ? "bg-[#f96316]" : "bg-[#9f9488] dark:bg-neutral-600"} bar-fill" style="width:${Math.max(2, Math.min(100, p))}%"></div>
                 </div>
               </div>`;
           })
@@ -1176,8 +1188,8 @@ function renderCalibratedGauges(ev) {
   }
 
   $("decision-reasons").innerHTML = (ev.hitl_reasons || []).length
-    ? `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 dark:bg-amber-950/40 dark:border-amber-700 dark:text-amber-200 flex items-start gap-2">${ICON.alert}<div><strong>HITL Trigger Reason:</strong> ${escapeHtml(ev.hitl_reasons.join(" · "))}</div></div>`
-    : `<div class="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1.5">${ICON.check}<span>All calibrated safety &amp; routing confidence thresholds satisfied.</span></div>`;
+    ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 dark:bg-amber-950/40 dark:border-amber-700 dark:text-amber-200 flex items-start gap-2">${ICON.alert}<div>${escapeHtml(ev.hitl_reasons.join(" · "))}</div></div>`
+    : `<div class="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1.5">${ICON.check}<span>Thresholds satisfied</span></div>`;
 }
 
 function updateDedupVerdictBadges(merged, targetTicketId) {
@@ -1231,45 +1243,43 @@ function handleStreamEvent(ev) {
     }
 
     case "guardrail_blocked":
+      setStudentReceiptVisible(true);
       setStageActive("complete");
       setStudentStepState("done", "blocked", "blocked");
-      $("student-stage-pill").textContent = "Not Verified";
+      $("student-stage-pill").textContent = "Not verified";
       $("student-hotline-bar").classList.remove("hidden");
       $("btn-hotline-track").classList.add("hidden");
       $("student-output-body").innerHTML = `
-        <div class="space-y-3 text-xs">
-          ${renderPrivacyReceiptStrip(lastPrivacyCheck)}
-          <div class="rounded-xl border border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-700 dark:bg-rose-950/40 dark:text-rose-100 p-3.5 space-y-2">
-            <div class="font-bold text-sm flex items-center gap-1.5">${ICON.ban}<span>Report Could Not Be Verified</span></div>
-            ${renderSafeMarkdown(ev.student_message)}
-            <div class="pt-1 flex justify-end">
-              <button type="button" data-action-inspect-trace class="text-xs font-semibold text-[#1c449c] dark:text-blue-300 hover:underline">
-                Inspect AI Trace →
-              </button>
-            </div>
+        <div class="rounded-xl border border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-700 dark:bg-rose-950/40 dark:text-rose-100 p-4 space-y-2 text-s">
+          <div class="font-bold text-b flex items-center gap-1.5">${ICON.ban}<span>Not verified</span></div>
+          ${renderSafeMarkdown(ev.student_message)}
+          <div class="pt-1 flex justify-end">
+            <button type="button" data-action-inspect-trace class="text-s font-semibold text-[#f96316] hover:underline">
+              AI trace ›
+            </button>
           </div>
         </div>`;
       wireGuidanceActionButtons();
       appendTraceCard(`
-        <div class="rounded-xl border border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-700 dark:bg-rose-950/40 dark:text-rose-100 p-3 text-xs flex items-start gap-2">
+        <div class="rounded-xl border border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-700 dark:bg-rose-950/40 dark:text-rose-100 p-3 text-s flex items-start gap-2">
           ${ICON.shield}
-          <div><strong>Stage 1 Early Exit (0 agent tokens spent):</strong> ${escapeHtml(ev.reason)}</div>
+          <div><strong>Stage 1 Exit (0 tokens):</strong> ${escapeHtml(ev.reason)}</div>
         </div>`);
       break;
 
     case "thought":
       appendTraceCard(`
-        <div class="subtle-box rounded-xl p-3 text-xs space-y-1">
-          <div class="font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">${ICON.cpu}<span>Agent Reasoning · Turn ${escapeHtml(ev.turn)}</span></div>
+        <div class="subtle-box rounded-2xl p-3 text-s space-y-1">
+          <div class="font-bold flex items-center gap-1.5">${ICON.cpu}<span>Reasoning · Turn ${escapeHtml(ev.turn)}</span></div>
           <p class="secondary-text whitespace-pre-wrap leading-relaxed">${escapeHtml(ev.text)}</p>
         </div>`);
       break;
 
     case "tool_call":
       appendTraceCard(`
-        <div class="rounded-xl border border-blue-200 bg-blue-50/70 dark:border-blue-800 dark:bg-blue-950/30 p-3 text-xs space-y-1">
-          <div class="font-mono font-bold text-[#1c449c] dark:text-blue-300 flex items-center gap-1.5">${ICON.wrench}<span>Tool Call (Turn ${escapeHtml(ev.turn)}): ${escapeHtml(ev.name)}()</span></div>
-          <pre class="font-mono text-[11px] secondary-text whitespace-pre-wrap break-all">${escapeHtml(JSON.stringify(ev.arguments, null, 2))}</pre>
+        <div class="rounded-2xl bento-apricot p-3 text-s space-y-1">
+          <div class="num font-bold flex items-center gap-1.5">${ICON.wrench}<span>Tool · ${escapeHtml(ev.name)}()</span></div>
+          <pre class="num text-[12px] opacity-90 whitespace-pre-wrap break-all">${escapeHtml(JSON.stringify(ev.arguments, null, 2))}</pre>
         </div>`);
       break;
 
@@ -1285,23 +1295,22 @@ function handleStreamEvent(ev) {
               const simPct = Math.max(0, Math.min(100, Number(c.similarity || 0) * 100));
               return `
                 <div class="mt-2 p-2.5 rounded-lg bg-cyan-50/80 border border-cyan-300 text-cyan-950 dark:bg-cyan-950/35 dark:border-cyan-700 dark:text-cyan-100 space-y-1.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-bold">Candidate: <span class="font-mono">${escapeHtml(c.ticket_id)}</span> (${escapeHtml(c.block)} ${escapeHtml(c.floor)})</span>
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-s">
+                    <span class="font-bold num">${escapeHtml(c.ticket_id)} (${escapeHtml(c.block)} ${escapeHtml(c.floor)})</span>
                     <div class="flex items-center gap-2">
-                      <span class="font-mono font-bold">${simPct.toFixed(1)}% cosine</span>
-                      <span data-dedup-verdict-id="${escapeHtml(c.ticket_id)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Verifying in Stage 3...</span>
+                      <span class="num font-bold">${simPct.toFixed(1)}%</span>
+                      <span data-dedup-verdict-id="${escapeHtml(c.ticket_id)}" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Verifying</span>
                     </div>
                   </div>
-                  <div class="text-xs opacity-90">${escapeHtml(c.title)}</div>
-                  <!-- Visual Cosine Similarity Meter with 58% Recall Threshold Marker -->
+                  <div class="text-s opacity-90">${escapeHtml(c.title)}</div>
                   <div class="space-y-0.5">
-                    <div class="relative h-2.5 rounded-full overflow-hidden" style="background-color: var(--track-bg);">
-                      <div class="h-full bg-cyan-600 dark:bg-cyan-400 transition-all duration-500" style="width:${simPct.toFixed(1)}%"></div>
+                    <div class="relative h-2 rounded-full overflow-hidden" style="background-color: var(--track-bg);">
+                      <div class="h-full bg-cyan-600 dark:bg-cyan-400 bar-fill" style="width:${simPct.toFixed(1)}%"></div>
                       <div title="58% Stage 2 recall threshold" class="absolute top-0 bottom-0 w-0.5 bg-amber-600 dark:bg-amber-400" style="left:58%"></div>
                     </div>
-                    <div class="flex justify-between text-[10px] font-mono muted-text">
+                    <div class="flex justify-between text-[11px] num muted-text">
                       <span>0%</span>
-                      <span class="text-amber-700 dark:text-amber-300 font-semibold">58% recall gate (${escapeHtml(searchMode)})</span>
+                      <span class="text-amber-700 dark:text-amber-300 font-semibold">58% gate (${escapeHtml(searchMode)})</span>
                       <span>100%</span>
                     </div>
                   </div>
@@ -1309,7 +1318,7 @@ function handleStreamEvent(ev) {
             })
             .join("");
         } else {
-          extra = `<div class="mt-1.5 text-[11px] muted-text">No active candidates exceeded the 58% cosine similarity threshold in this block.</div>`;
+          extra = `<div class="mt-1.5 text-s muted-text">No match above 58% similarity.</div>`;
         }
       } else if (ev.name === "create_or_merge_ticket" && ev.result) {
         const wasMerged = Boolean(ev.result.merged || ev.result.action === "merge");
@@ -1318,12 +1327,12 @@ function handleStreamEvent(ev) {
       }
 
       appendTraceCard(`
-        <div class="surface-card rounded-xl p-3 text-xs space-y-1">
-          <div class="font-bold text-cyan-800 dark:text-cyan-300 flex items-center gap-1.5">${ICON.box}<span>Tool Result: ${escapeHtml(ev.name)}</span></div>
+        <div class="surface-card rounded-xl p-3 text-s space-y-1">
+          <div class="font-bold text-cyan-800 dark:text-cyan-300 flex items-center gap-1.5">${ICON.box}<span>Result · ${escapeHtml(ev.name)}</span></div>
           ${extra}
-          <details class="mt-1.5">
-            <summary class="cursor-pointer text-xs muted-text hover:text-[#1c449c] dark:hover:text-blue-300 font-semibold">View deterministic JSON output</summary>
-            <pre class="mt-1.5 font-mono text-[11px] secondary-text whitespace-pre-wrap break-all subtle-box p-2 rounded-lg">${escapeHtml(JSON.stringify(ev.result, null, 2))}</pre>
+          <details class="mt-1">
+            <summary class="cursor-pointer text-s muted-text hover:text-[#f96316] font-semibold">JSON</summary>
+            <pre class="mt-1.5 num text-[12px] secondary-text whitespace-pre-wrap break-all subtle-box p-2 rounded-lg">${escapeHtml(JSON.stringify(ev.result, null, 2))}</pre>
           </details>
         </div>`);
       break;
@@ -1331,19 +1340,18 @@ function handleStreamEvent(ev) {
 
     case "hitl_pause":
       appendTraceCard(`
-        <div class="rounded-xl border-2 border-red-400 bg-red-50 text-red-950 dark:border-red-600 dark:bg-red-950/40 dark:text-red-100 p-3.5 text-xs space-y-2">
-          <div class="font-bold text-sm text-red-800 dark:text-red-300 flex items-center gap-1.5">${ICON.pause}<span>Mandatory HITL Escalation Gate (${escapeHtml(ev.ticket_id)})</span></div>
-          <div><strong>Trigger Reason:</strong> ${escapeHtml(ev.reason)}</div>
-          <div class="p-2.5 rounded-lg bg-white/85 dark:bg-slate-900/75 border border-red-200 dark:border-red-800 space-y-1">
-            <div class="font-bold text-red-800 dark:text-red-300">Immediate Safety Guidance Sent:</div>
-            <div>${renderSafeMarkdown(ev.safety_instructions)}</div>
+        <div class="rounded-xl border-2 border-red-400 bg-red-50 text-red-950 dark:border-red-600 dark:bg-red-950/40 dark:text-red-100 p-3.5 text-s space-y-2">
+          <div class="font-bold text-b text-red-800 dark:text-red-300 flex items-center gap-1.5">${ICON.pause}<span>HITL Gate (${escapeHtml(ev.ticket_id)})</span></div>
+          <div>${escapeHtml(ev.reason)}</div>
+          <div class="p-2.5 rounded-xl bg-white/85 dark:bg-[#18181b]/85 border border-red-200 dark:border-red-800 space-y-1">
+            ${renderSafeMarkdown(ev.safety_instructions)}
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" data-inline-approve-id="${escapeHtml(ev.ticket_id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 transition">
-              ${ICON.check}<span>Approve Dispatch Now</span>
+            <button type="button" data-inline-approve-id="${escapeHtml(ev.ticket_id)}" class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-s font-bold inline-flex items-center gap-1 transition-[background-color]">
+              ${ICON.check}<span>Approve</span>
             </button>
-            <button type="button" data-action-open-hitl class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
-              Open OMD Staff HITL Queue →
+            <button type="button" data-action-open-hitl class="px-3 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-s font-bold transition-[background-color]">
+              OMD Queue ›
             </button>
           </div>
         </div>`);
@@ -1353,11 +1361,11 @@ function handleStreamEvent(ev) {
       $("trace-feed").querySelectorAll("[data-inline-approve-id]").forEach((btn) => {
         btn.onclick = async () => {
           const tid = btn.dataset.inlineApproveId;
-          const ok = await handleSupervisorDecision(tid, "APPROVE_DISPATCH", null, "Supervisor verified live in Judge Split Inspector; approved immediate dispatch.", btn);
+          const ok = await handleSupervisorDecision(tid, "APPROVE_DISPATCH", null, "Supervisor verified live; approved dispatch.", btn);
           if (ok) {
             btn.disabled = true;
-            btn.className = "px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-700 text-xs font-bold inline-flex items-center gap-1";
-            btn.innerHTML = `${ICON.check}<span>Approved &amp; Dispatched</span>`;
+            btn.className = "px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-700 text-s font-bold inline-flex items-center gap-1";
+            btn.innerHTML = `${ICON.check}<span>Approved</span>`;
           }
         };
       });
@@ -1370,16 +1378,17 @@ function handleStreamEvent(ev) {
     }
 
     case "final_result": {
+      setStudentReceiptVisible(true);
       const t = ev.ticket || {};
       lastSubmittedTicketId = t.id || null;
       setStageActive("complete");
       updateDedupVerdictBadges(Boolean(ev.merged), t.id);
 
       $("student-stage-pill").textContent = ev.merged
-        ? `Merged · ${t.id || "Updated"}`
+        ? `Merged · ${t.id || ""}`
         : ev.hitl_required
-        ? `Supervisor Review · ${t.id || ""}`
-        : `Unit Notified · ${t.id || ""}`;
+        ? `Review · ${t.id || ""}`
+        : `Dispatched · ${t.id || ""}`;
 
       const isUrgent = Boolean(ev.hitl_required || t.severity === "EMERGENCY");
       $("student-hotline-bar").classList.toggle("hidden", !isUrgent);
@@ -1390,63 +1399,58 @@ function handleStreamEvent(ev) {
         $("btn-hotline-track").classList.add("hidden");
       }
 
-      const deptName = DEPT_LABELS[t.department] || t.department || "OMD Facilities";
-      const techLabel = t.assigned_tech_name || t.assigned_tech_id || "Awaiting Supervisor Dispatch";
-      const slaMyt = t.sla_due_at_myt || (t.sla_due_at ? `${t.sla_due_at.replace("T", " ").slice(0, 16)} UTC` : "Standard SLA");
+      const deptName = DEPT_SHORT[t.department] || t.department || "OMD";
+      const techLabel = t.assigned_tech_name || t.assigned_tech_id || "Pending dispatch";
+      const slaMyt = t.sla_due_at_myt || (t.sla_due_at ? `${t.sla_due_at.replace("T", " ").slice(0, 16)} UTC` : "Standard");
 
       $("student-output-body").innerHTML = `
-        <div class="space-y-3 text-xs">
-          ${renderPrivacyReceiptStrip(lastPrivacyCheck)}
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b divider-soft">
+        <div class="space-y-3 text-s">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b divider-soft">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="font-mono font-bold text-base text-[#1c449c] dark:text-blue-300">${escapeHtml(t.id || "—")}</span>
+              <span class="num font-bold text-h" style="color: var(--accent);">${escapeHtml(t.id || "-")}</span>
               ${
                 t.id
-                  ? `<button type="button" data-copy-ticket="${escapeHtml(t.id)}" title="Copy Ticket ID" class="px-2 py-0.5 rounded-md subtle-box hover:border-[#1c449c] text-[11px] font-semibold inline-flex items-center gap-1 transition">${ICON.copy}<span>Copy ID</span></button>`
+                  ? `<button type="button" data-copy-ticket="${escapeHtml(t.id)}" title="Copy ID" class="px-2.5 py-0.5 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold inline-flex items-center gap-1 transition-[border-color]">${ICON.copy}<span>Copy</span></button>`
                   : ""
               }
               ${t.severity ? severityBadge(t.severity) : ""}
               ${t.status ? statusBadge(t.status) : ""}
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              ${ev.merged || Number(t.reporter_count || 1) > 1 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-100 text-cyan-900 border border-cyan-300 dark:bg-cyan-900/45 dark:text-cyan-200 dark:border-cyan-700">${ICON.users}<span>${escapeHtml(t.reporter_count || 2)} Merged</span></span>` : ""}
-              ${t.preventive_flag ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-900/45 dark:text-amber-200 dark:border-amber-700">${ICON.alert}<span>Preventive Alert</span></span>` : ""}
+              ${ev.merged || Number(t.reporter_count || 1) > 1 ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-s font-bold bento-sage text-emerald-900 dark:text-emerald-200">${ICON.users}<span>${escapeHtml(t.reporter_count || 2)} Merged</span></span>` : ""}
+              ${t.preventive_flag ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-s font-bold bg-amber-100 text-amber-900 dark:bg-amber-900/45 dark:text-amber-200">${ICON.alert}<span>Preventive</span></span>` : ""}
             </div>
           </div>
 
-          <div class="surface-card rounded-xl p-3.5 text-sm">
+          <div class="text-b secondary-text leading-relaxed">
             ${renderSafeMarkdown(ev.student_message)}
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div class="surface-card rounded-lg p-2.5">
-              <div class="muted-text">Assigned XMUM Unit</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 border-t border-b divider-soft divide-y sm:divide-y-0 sm:divide-x divider-soft py-2.5 text-s">
+            <div class="sm:pr-3 py-1 sm:py-0">
+              <div class="muted-text">Unit</div>
               <div class="font-bold mt-0.5">${escapeHtml(deptName)}</div>
             </div>
-            <div class="surface-card rounded-lg p-2.5">
-              <div class="muted-text">Assigned Technician</div>
+            <div class="sm:px-3 py-1 sm:py-0">
+              <div class="muted-text">Crew</div>
               <div class="font-bold mt-0.5">${escapeHtml(techLabel)}</div>
             </div>
-            <div class="surface-card rounded-lg p-2.5 sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="muted-text">Target SLA Window: </span>
-                <span class="font-mono font-bold text-[#122e66] dark:text-blue-200">${escapeHtml(slaMyt)}</span>
-              </div>
-              ${renderSlaPill(t.sla_due_at, t.status)}
+            <div class="sm:pl-3 py-1 sm:py-0">
+              <div class="muted-text">SLA due</div>
+              <div class="num font-bold mt-0.5">${escapeHtml(slaMyt)}</div>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             ${
               lastSubmittedTicketId
-                ? `<button type="button" data-action-track-id="${escapeHtml(lastSubmittedTicketId)}" class="btn-xmum-primary px-3.5 py-2 rounded-xl text-xs font-bold">
-                    Track This Ticket →
+                ? `<button type="button" data-action-track-id="${escapeHtml(lastSubmittedTicketId)}" class="btn-xmum-primary px-4 py-2 rounded-full text-s font-bold">
+                    Track ›
                   </button>`
                 : "<span></span>"
             }
-            <button type="button" data-action-inspect-trace class="px-3 py-1.5 rounded-xl subtle-box hover:border-[#1c449c] text-xs font-semibold muted-text hover:text-[#1c449c] dark:hover:text-blue-300 transition">
-              Inspect AI Trace →
+            <button type="button" data-action-inspect-trace class="text-s font-semibold muted-text hover:text-[#f96316] transition-[color]">
+              AI trace ›
             </button>
           </div>
         </div>`;
@@ -1458,18 +1462,19 @@ function handleStreamEvent(ev) {
     }
 
     case "error":
+      setStudentReceiptVisible(true);
       setStudentStepState("done", "blocked", "");
-      $("student-stage-pill").textContent = "Attention Needed";
+      $("student-stage-pill").textContent = "Error";
       $("student-hotline-bar").classList.remove("hidden");
       $("btn-hotline-track").classList.add("hidden");
       $("student-output-body").innerHTML = `
-        <div class="rounded-xl border border-red-300 bg-red-50 text-red-950 dark:border-red-700 dark:bg-red-950/40 dark:text-red-100 p-3.5 text-xs space-y-1.5">
-          <div class="font-bold flex items-center gap-1.5">${ICON.alert}<span>Unable to Complete Automatic Processing</span></div>
+        <div class="rounded-xl border border-red-300 bg-red-50 text-red-950 dark:border-red-700 dark:bg-red-950/40 dark:text-red-100 p-3.5 text-s space-y-1">
+          <div class="font-bold flex items-center gap-1.5">${ICON.alert}<span>Processing error</span></div>
           <p>${escapeHtml(ev.message)}</p>
         </div>`;
       appendTraceCard(`
-        <div class="rounded-xl border border-red-300 bg-red-50 text-red-950 dark:border-red-700 dark:bg-red-950/40 dark:text-red-100 p-3 text-xs flex items-start gap-2">
-          ${ICON.alert}<div><strong>Stream Error:</strong> ${escapeHtml(ev.message)}</div>
+        <div class="rounded-xl border border-red-300 bg-red-50 text-red-950 dark:border-red-700 dark:bg-red-950/40 dark:text-red-100 p-3 text-s flex items-start gap-2">
+          ${ICON.alert}<div>${escapeHtml(ev.message)}</div>
         </div>`);
       break;
   }
@@ -1524,7 +1529,7 @@ async function submitReport(e) {
 
   $("btn-submit").disabled = true;
   $("submit-spinner").classList.remove("hidden");
-  $("submit-label").textContent = "Processing Your Campus Report...";
+  $("submit-label").textContent = "Sending...";
   $("student-hotline-bar").classList.add("hidden");
   $("btn-hotline-track").classList.add("hidden");
   $("resilience-banner").classList.add("hidden");
@@ -1532,11 +1537,12 @@ async function submitReport(e) {
   $("trace-feed").innerHTML = "";
   resetStageChips();
   resetStudentSteps();
-  $("student-stage-pill").textContent = "Starting...";
+  setStudentReceiptVisible(true);
+  $("student-stage-pill").textContent = "Starting";
   $("student-output-body").innerHTML = `
-    <div class="text-sm muted-text flex items-center gap-2.5 py-2">
-      <span class="w-4 h-4 border-2 border-[#1c449c] border-t-transparent rounded-full animate-spin inline-block shrink-0"></span>
-      <span>Verifying Zero-PNC privacy, assessing safety priority, and notifying the right XMUM campus unit...</span>
+    <div class="text-s muted-text flex items-center gap-2.5 py-2">
+      <span class="w-4 h-4 border-2 border-[#f96316] border-t-transparent rounded-full animate-spin inline-block shrink-0"></span>
+      <span>Checking privacy and routing...</span>
     </div>`;
 
   const formData = new FormData();
@@ -1592,13 +1598,13 @@ async function submitReport(e) {
   } catch (err) {
     handleStreamEvent({
       type: "error",
-      message: `${String(err)} — For urgent safety hazards, call XMUM 24h OMD Hotline: +60 17-313 5947.`,
+      message: `${String(err)} · 24h OMD Hotline: +60 17-313 5947.`,
     });
   } finally {
     isStreaming = false;
     if (!isPresetPhotoLoading) {
       $("btn-submit").disabled = false;
-      $("submit-label").textContent = "Submit Campus Maintenance Report";
+      $("submit-label").textContent = "Send report";
     }
     $("submit-spinner").classList.add("hidden");
   }
@@ -1623,13 +1629,13 @@ function renderTrackQuickChips() {
       s === "PENDING_SUPERVISOR_APPROVAL" ? 0 : s === "ESCALATED" ? 1 : s === "DISPATCHED" ? 2 : s === "OPEN" ? 3 : 4;
     return rank(a.status) - rank(b.status);
   });
-  const picks = activeFirst.slice(0, 8);
+  const picks = activeFirst.slice(0, 5);
   container.innerHTML = picks
     .map(
       (t) => `
       <button type="button" data-quick-track="${escapeHtml(t.id)}"
-        class="px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs transition inline-flex items-center gap-1.5">
-        <span class="font-mono font-bold text-[#1c449c] dark:text-blue-300">${escapeHtml(t.id)}</span>
+        class="px-3 py-1.5 rounded-full surface-card hover:border-[#f96316] text-s transition-[border-color] inline-flex items-center gap-1.5">
+        <span class="num font-bold" style="color: var(--accent);">${escapeHtml(t.id)}</span>
         <span class="muted-text">· ${escapeHtml(t.block)}</span>
         ${t.status === "PENDING_SUPERVISOR_APPROVAL" ? '<span class="w-2 h-2 rounded-full bg-red-500"></span>' : ""}
       </button>`
@@ -1672,134 +1678,125 @@ async function lookupTicket(ticketId) {
     let progressHtml = "";
     if (isRejected) {
       progressHtml = `
-        <div class="rounded-xl border-2 border-red-300 bg-red-50 text-red-950 dark:border-red-700 dark:bg-red-950/35 dark:text-red-100 p-4 flex flex-wrap items-start justify-between gap-3">
-          <div class="flex items-start gap-2.5">
-            <span class="text-red-600 dark:text-red-400 mt-0.5">${ICON.ban}</span>
-            <div class="space-y-1">
-              <div class="font-bold text-sm">${escapeHtml(d.stage_label || "Closed / Rejected")}</div>
-              <p class="text-xs secondary-text">This ticket was reviewed and closed/rejected by an OMD supervisor. Check the activity timeline below for the supervisor note, or submit a new report if the fault persists.</p>
-            </div>
+        <div class="rounded-xl border border-red-300 bg-red-50 text-red-950 dark:border-red-700 dark:bg-red-950/35 dark:text-red-100 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 text-s">
+            <span class="text-red-600 dark:text-red-400">${ICON.ban}</span>
+            <span class="font-bold">${escapeHtml(d.stage_label || "Closed / Rejected")}</span>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-red-200/80 text-red-900 dark:bg-red-900/60 dark:text-red-200 text-xs font-bold shrink-0">Closed · No Dispatch</span>
+          <span class="px-2.5 py-1 rounded-full bg-red-200/80 text-red-900 dark:bg-red-900/60 dark:text-red-200 text-s font-bold">Closed</span>
         </div>`;
     } else {
       const stageIdx = Number(d.stage_index || 1);
       const steps = [
-        { idx: 1, title: "1. Reported", sub: d.created_at_myt || "Logged" },
+        { idx: 1, title: "Logged", sub: d.created_at_myt || "Logged" },
         {
           idx: 2,
-          title: "2. Verified / HITL",
-          sub: d.status === "PENDING_SUPERVISOR_APPROVAL" ? "Awaiting OMD Supervisor" : "Safety & Unit Verified",
+          title: "Verified",
+          sub: d.status === "PENDING_SUPERVISOR_APPROVAL" ? "HITL pending" : "Cleared",
         },
         {
           idx: 3,
-          title: "3. Technician Dispatched",
-          sub: d.assigned_tech_name ? `Assigned: ${d.assigned_tech_name}` : "Pending dispatch",
+          title: "Dispatched",
+          sub: d.assigned_tech_name ? d.assigned_tech_name : "Pending",
         },
         {
           idx: 4,
-          title: "4. Resolved",
-          sub: d.status === "RESOLVED" ? `Completed · ${d.updated_at_myt || ""}` : `Target SLA: ${d.sla_due_at_myt || "TBD"}`,
+          title: "Resolved",
+          sub: d.status === "RESOLVED" ? (d.updated_at_myt || "Done") : (d.sla_due_at_myt || "TBD"),
         },
       ];
 
       progressHtml = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="step-track">
           ${steps
             .map((s) => {
-              let cls = "surface-card muted-text";
+              let cls = "muted-text";
               let icon = "";
               if (s.idx < stageIdx || (s.idx === 4 && stageIdx === 4 && (d.status === "RESOLVED" || d.status === "MERGED"))) {
-                cls = "bg-emerald-50 border border-emerald-300 text-emerald-950 dark:bg-emerald-950/40 dark:border-emerald-700 dark:text-emerald-100";
+                cls = "text-emerald-700 dark:text-emerald-300";
                 icon = "✓ ";
               } else if (s.idx === stageIdx) {
-                if (d.status === "PENDING_SUPERVISOR_APPROVAL") {
-                  cls = "bg-amber-50 border-2 border-amber-500 text-amber-950 dark:bg-amber-950/45 dark:border-amber-500 dark:text-amber-100";
-                } else {
-                  cls = "bg-blue-50 border-2 border-[#1c449c] text-[#122e66] dark:bg-blue-950/50 dark:border-blue-400 dark:text-blue-100";
-                }
+                cls = d.status === "PENDING_SUPERVISOR_APPROVAL" ? "text-amber-700 dark:text-amber-300" : "text-[#f96316]";
                 icon = "● ";
               }
               return `
-                <div class="rounded-xl p-3 text-xs space-y-1 ${cls}">
+                <div class="step-node text-s space-y-0.5 ${cls}">
                   <div class="font-bold">${icon}${escapeHtml(s.title)}</div>
-                  <div class="opacity-90">${escapeHtml(s.sub)}</div>
+                  <div class="opacity-85 num truncate">${escapeHtml(s.sub)}</div>
                 </div>`;
             })
             .join("")}
         </div>`;
     }
 
-    const timelineHtml = (d.timeline || []).length
-      ? d.timeline
-          .map(
-            (item) => `
-            <div class="surface-card rounded-xl p-3 text-xs flex flex-wrap items-start justify-between gap-2">
-              <div class="space-y-0.5 max-w-3xl">
-                <div class="font-bold">
-                  <span class="text-[#1c449c] dark:text-blue-300">[${escapeHtml(item.actor)}]</span>
-                  <span class="ml-1">${escapeHtml(item.label)}</span>
-                </div>
-                <div class="secondary-text">${escapeHtml(item.summary)}</div>
-              </div>
-              <span class="font-mono muted-text shrink-0">${escapeHtml(item.timestamp_myt)}</span>
-            </div>`
-          )
-          .join("")
-      : `<div class="text-xs muted-text">No timeline updates recorded yet.</div>`;
+    const timelineItems = d.timeline || [];
+    const timelineHtml = timelineItems.length
+      ? `<div class="timeline-rail">
+          ${timelineItems
+            .map((item, idx) => {
+              const isLatest = idx === timelineItems.length - 1;
+              return `
+                <div class="timeline-item ${isLatest ? "is-latest" : ""} text-s flex flex-wrap items-start justify-between gap-2">
+                  <div class="space-y-0.5 max-w-2xl">
+                    <div class="font-semibold">${escapeHtml(item.label)}</div>
+                    <div class="secondary-text">${escapeHtml(item.summary)}</div>
+                  </div>
+                  <span class="num muted-text shrink-0">${escapeHtml(item.timestamp_myt)}</span>
+                </div>`;
+            })
+            .join("")}
+        </div>`
+      : `<div class="text-s muted-text">No timeline updates yet.</div>`;
 
     $("track-result").innerHTML = `
-      <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b divider-soft">
-        <div class="space-y-1.5">
+      <div class="bento-obsidian rounded-2xl p-5 flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="font-mono font-bold text-lg text-[#1c449c] dark:text-blue-300">${escapeHtml(d.ticket_id)}</span>
-            <button type="button" id="btn-track-copy-id" data-copy-ticket="${escapeHtml(d.ticket_id)}" class="px-2 py-0.5 rounded-md surface-card hover:border-[#1c449c] text-xs font-semibold inline-flex items-center gap-1 transition">
-              ${ICON.copy}<span>Copy ID</span>
+            <span class="num font-display font-bold text-h text-[#fdba74]">${escapeHtml(d.ticket_id)}</span>
+            <button type="button" id="btn-track-copy-id" data-copy-ticket="${escapeHtml(d.ticket_id)}" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-s font-semibold inline-flex items-center gap-1 transition-[background-color]">
+              ${ICON.copy}<span>Copy</span>
             </button>
             ${severityBadge(d.severity)}
             ${statusBadge(d.status)}
             ${slaIso ? renderSlaPill(slaIso, d.status) : ""}
-            ${Number(d.reporter_count || 1) > 1 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-100 text-cyan-900 dark:bg-cyan-900/45 dark:text-cyan-200">${ICON.users}<span>${escapeHtml(d.reporter_count)} Reporters</span></span>` : ""}
-            ${d.preventive_flag ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-900/45 dark:text-amber-200">${ICON.alert}<span>Preventive Alert</span></span>` : ""}
+            ${Number(d.reporter_count || 1) > 1 ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-s font-bold bg-emerald-500/20 text-emerald-300">${ICON.users}<span>${escapeHtml(d.reporter_count)}</span></span>` : ""}
           </div>
-          <h2 class="text-base font-bold">${escapeHtml(d.title)}</h2>
+          <h2 class="font-display text-h font-bold text-white">${escapeHtml(d.title)}</h2>
         </div>
-        <div class="text-xs sm:text-right space-y-0.5">
-          <div class="muted-text">Location</div>
-          <div class="font-bold text-sm">Block ${escapeHtml(d.block)} · ${escapeHtml(d.floor)} · ${escapeHtml(d.room)}</div>
+        <div class="text-s sm:text-right text-[#d6cfc7] font-semibold">
+          Block ${escapeHtml(d.block)} · ${escapeHtml(d.floor)} · ${escapeHtml(d.room)}
         </div>
       </div>
 
       ${progressHtml}
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        <div class="surface-card rounded-xl p-3.5 space-y-1">
-          <div class="muted-text font-semibold">Official XMUM Office &amp; Hotline</div>
-          <div class="font-bold text-sm">${escapeHtml(d.department_office)}</div>
+      <div class="grid grid-cols-1 md:grid-cols-3 border-b divider-soft divide-y md:divide-y-0 md:divide-x divider-soft pb-4 text-s">
+        <div class="md:pr-4 py-1 md:py-0">
+          <div class="muted-text">Unit</div>
+          <div class="font-bold mt-0.5">${escapeHtml(DEPT_SHORT[d.department] || d.department_office)}</div>
         </div>
-        <div class="surface-card rounded-xl p-3.5 space-y-1">
-          <div class="muted-text font-semibold">Assigned Technician</div>
-          <div class="font-bold text-sm">${escapeHtml(d.assigned_tech_name || (isRejected ? "Not Dispatched" : "Pending Supervisor Dispatch"))}</div>
+        <div class="md:px-4 py-1 md:py-0">
+          <div class="muted-text">Technician</div>
+          <div class="font-bold mt-0.5">${escapeHtml(d.assigned_tech_name || (isRejected ? "Not dispatched" : "Pending dispatch"))}</div>
         </div>
-        <div class="surface-card rounded-xl p-3.5 space-y-1">
-          <div class="muted-text font-semibold">Timestamps (Malaysia Time · UTC+8)</div>
-          <div>Created: <strong class="font-mono">${escapeHtml(d.created_at_myt || "—")}</strong></div>
-          <div>SLA Due: <strong class="font-mono">${escapeHtml(d.sla_due_at_myt || "—")}</strong></div>
+        <div class="md:pl-4 py-1 md:py-0">
+          <div class="muted-text">SLA due</div>
+          <div class="num font-bold mt-0.5">${escapeHtml(d.sla_due_at_myt || "-")}</div>
         </div>
       </div>
 
       ${
         d.safety_instructions
-          ? `<div class="rounded-xl bg-red-50 border border-red-300 text-red-950 dark:bg-red-950/40 dark:border-red-700 dark:text-red-100 p-3.5 text-xs space-y-1">
-              <div class="font-bold flex items-center gap-1.5">${ICON.alert}<span>Immediate Safety Instructions</span></div>
+          ? `<div class="rounded-xl bg-red-50 border border-red-300 text-red-950 dark:bg-red-950/40 dark:border-red-700 dark:text-red-100 p-3.5 text-s space-y-1">
+              <div class="font-bold flex items-center gap-1.5">${ICON.alert}<span>Safety Instructions</span></div>
               <div>${renderSafeMarkdown(d.safety_instructions)}</div>
             </div>`
           : ""
       }
 
-      <div class="space-y-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider muted-text">Human-Readable Activity Timeline</h3>
-        <div class="space-y-2">${timelineHtml}</div>
+      <div class="space-y-3">
+        <h3 class="text-s font-bold muted-text">Timeline</h3>
+        ${timelineHtml}
       </div>`;
 
     const copyBtn = $("btn-track-copy-id");
@@ -1862,30 +1859,27 @@ async function loadStaffPortal() {
   }
 }
 
-function renderKpis(k, health) {
-  const dailyBudget = Number(health?.daily_budget_rm || 5.0).toFixed(2);
+function renderKpis(k) {
   const cards = [
-    { label: "Active Tickets", val: k.active_tickets, sub: `${k.total_tickets} total`, color: "text-[#1c449c] dark:text-blue-300", border: "" },
+    { label: "Active", val: k.active_tickets, color: "text-[#f96316]", alert: false },
     {
       label: "Pending HITL",
       val: k.pending_hitl,
-      sub: k.pending_hitl > 0 ? "Needs approval" : "Queue clear",
-      color: k.pending_hitl > 0 ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400",
-      border: k.pending_hitl > 0 ? "border-l-4 border-l-red-500" : "",
+      color: k.pending_hitl > 0 ? "text-[#f87171]" : "text-emerald-700 dark:text-emerald-400",
+      alert: k.pending_hitl > 0,
     },
-    { label: "Duplicates Merged", val: k.duplicates_prevented, sub: "Zero repeat trips", color: "text-emerald-700 dark:text-emerald-400", border: "" },
-    { label: "Preventive Alerts", val: preventiveAlertsCache.length || k.preventive_alerts || 0, sub: "≥3 faults / 30d", color: "text-amber-700 dark:text-amber-300", border: "" },
-    { label: "Avg AI Cost", val: `RM ${Number(k.avg_cost_rm_per_ticket || 0).toFixed(4)}`, sub: "Per ticket", color: "text-[#122e66] dark:text-cyan-300", border: "" },
-    { label: "Session Spend", val: `RM ${Number(k.live_session_spend_rm || 0).toFixed(4)}`, sub: `Budget RM ${dailyBudget}`, color: "text-indigo-700 dark:text-indigo-300", border: "" },
+    { label: "Merged", val: k.duplicates_prevented, color: "text-emerald-700 dark:text-emerald-400", alert: false },
+    { label: "Preventive", val: preventiveAlertsCache.length || k.preventive_alerts || 0, color: "text-amber-700 dark:text-amber-300", alert: false },
+    { label: "Avg Cost", val: `RM ${Number(k.avg_cost_rm_per_ticket || 0).toFixed(4)}`, color: "text-[var(--text-main)]", alert: false },
+    { label: "Session", val: `RM ${Number(k.live_session_spend_rm || 0).toFixed(4)}`, color: "text-[var(--text-main)]", alert: false },
   ];
 
   $("kpi-grid").innerHTML = cards
     .map(
       (c) => `
-      <div class="surface-card rounded-xl p-3.5 ${c.border}">
-        <div class="text-xs font-semibold muted-text">${escapeHtml(c.label)}</div>
-        <div class="text-xl font-bold mt-1 font-mono ${c.color}">${escapeHtml(c.val)}</div>
-        <div class="text-[11px] muted-text mt-0.5">${escapeHtml(c.sub)}</div>
+      <div class="metric-cell ${c.alert ? "metric-cell-alert" : ""}">
+        <div class="text-s font-semibold ${c.alert ? "text-[#a19b93]" : "muted-text"}">${escapeHtml(c.label)}</div>
+        <div class="font-display text-2xl font-bold mt-1 num ${c.color}">${escapeHtml(c.val)}</div>
       </div>`
     )
     .join("");
@@ -1896,9 +1890,9 @@ function renderDeptBreakdown(tickets) {
   const active = tickets.filter((t) => activeStatuses.has(t.status));
   const total = active.length;
   const units = [
-    { key: "OMD", label: "OMD Facilities", bar: "bg-[#1c449c] dark:bg-blue-500", dot: "bg-[#1c449c] dark:bg-blue-500" },
-    { key: "IT_OFFICE", label: "IT Office", bar: "bg-indigo-500", dot: "bg-indigo-500" },
-    { key: "ACCOMMODATION", label: "Accommodation", bar: "bg-emerald-500", dot: "bg-emerald-500" },
+    { key: "OMD", label: "OMD", bar: "bg-[#f96316]", dot: "bg-[#f96316]" },
+    { key: "IT_OFFICE", label: "IT", bar: "bg-[#18181b] dark:bg-neutral-300", dot: "bg-[#18181b] dark:bg-neutral-300" },
+    { key: "ACCOMMODATION", label: "Hostel", bar: "bg-emerald-600", dot: "bg-emerald-600" },
     { key: "SECURITY", label: "Security", bar: "bg-amber-500", dot: "bg-amber-500" },
   ];
 
@@ -1912,27 +1906,27 @@ function renderDeptBreakdown(tickets) {
         .filter((c) => c.count > 0)
         .map((c) => {
           const pct = (c.count / total) * 100;
-          return `<div class="${c.bar} h-full transition-all duration-500" style="width:${pct.toFixed(1)}%" title="${escapeHtml(c.label)}: ${c.count} active (${pct.toFixed(0)}%)"></div>`;
+          return `<div class="${c.bar} h-full bar-fill" style="width:${pct.toFixed(1)}%" title="${escapeHtml(c.label)}: ${c.count}"></div>`;
         })
         .join("")
-    : `<div class="bg-slate-300 dark:bg-slate-700 h-full w-full"></div>`;
+    : `<div class="bg-[#dcd3c8] dark:bg-neutral-700 h-full w-full"></div>`;
 
   $("dept-breakdown-card").innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-      <span class="font-bold text-sm">Active Workload by XMUM Unit</span>
-      <span class="muted-text font-mono">${total} active tickets across 4 units (click a unit to filter queue)</span>
+    <div class="flex items-center justify-between gap-2 text-s">
+      <span class="font-display font-bold text-b">Units</span>
+      <span class="muted-text num">${total} active</span>
     </div>
-    <div class="h-3 rounded-full overflow-hidden flex gap-0.5" style="background-color: var(--track-bg);">
+    <div class="h-2.5 rounded-full overflow-hidden flex gap-0.5" style="background-color: var(--track-bg);">
       ${barSegments}
     </div>
-    <div class="flex flex-wrap items-center gap-3 text-xs">
+    <div class="flex flex-wrap items-center gap-1.5 text-s">
       ${counts
         .map(
           (c) => `
-          <button type="button" data-dept-jump="${escapeHtml(c.key)}" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg subtle-box hover:border-[#1c449c] transition">
-            <span class="w-2.5 h-2.5 rounded-full ${c.dot}"></span>
+          <button type="button" data-dept-jump="${escapeHtml(c.key)}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full subtle-box hover:border-[#f96316] transition-[border-color]">
+            <span class="w-2 h-2 rounded-full ${c.dot}"></span>
             <span class="font-semibold">${escapeHtml(c.label)}</span>
-            <span class="font-mono font-bold text-[#122e66] dark:text-blue-200">${c.count}</span>
+            <span class="num font-bold">${c.count}</span>
           </button>`
         )
         .join("")}
@@ -1961,40 +1955,32 @@ function renderHitlQueue(allTickets) {
         <div class="rounded-xl border border-red-300 bg-red-50/70 dark:border-red-700 dark:bg-red-950/30 p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="font-mono text-xs font-bold text-red-700 dark:text-red-300">${escapeHtml(t.id)}</span>
+              <span class="num text-s font-bold text-red-700 dark:text-red-300">${escapeHtml(t.id)}</span>
               ${severityBadge(t.severity)}
               ${renderSlaPill(t.sla_due_at, t.status)}
-              <span class="text-sm font-bold">${escapeHtml(t.title)}</span>
+              <span class="text-b font-bold">${escapeHtml(t.title)}</span>
             </div>
-            <span class="text-xs font-semibold text-red-700 dark:text-red-300">
-              Block ${escapeHtml(t.block)} · ${escapeHtml(t.room)} · Safety Risk ${(Number(t.safety_probability || 0) * 100).toFixed(0)}%
+            <span class="text-s font-semibold text-red-700 dark:text-red-300 num">
+              ${escapeHtml(t.block)} · ${escapeHtml(t.room)} · ${(Number(t.safety_probability || 0) * 100).toFixed(0)}% risk
             </span>
           </div>
-          <p class="text-xs sm:text-sm secondary-text">${escapeHtml(t.description)}</p>
-          <div class="text-xs muted-text flex flex-wrap gap-4">
-            <span>Unit: <strong class="secondary-text">${escapeHtml(t.department)}</strong></span>
-            <span>Proposed Tech: <strong class="secondary-text">${escapeHtml(t.assigned_tech_name || "Auto-select on approval")}</strong></span>
-            <span>SLA Due: <strong class="font-mono secondary-text">${escapeHtml(t.sla_due_at_myt || "—")}</strong></span>
+          <p class="text-s secondary-text">${escapeHtml(t.description)}</p>
+          <div class="text-s muted-text flex flex-wrap gap-4">
+            <span>Unit: <strong class="secondary-text">${escapeHtml(DEPT_SHORT[t.department] || t.department)}</strong></span>
+            <span>Crew: <strong class="secondary-text">${escapeHtml(t.assigned_tech_name || "Auto-select")}</strong></span>
+            <span>SLA: <strong class="num secondary-text">${escapeHtml(t.sla_due_at_myt || "-")}</strong></span>
           </div>
-          ${
-            t.safety_instructions
-              ? `<div class="p-3 rounded-lg bg-white/85 dark:bg-slate-900/75 border border-red-200 dark:border-red-800 text-xs space-y-1">
-                  <div class="font-bold text-red-800 dark:text-red-300">Student Safety Guidance Sent:</div>
-                  <div>${renderSafeMarkdown(t.safety_instructions)}</div>
-                </div>`
-              : ""
-          }
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" data-hitl-id="${escapeHtml(t.id)}" data-action="APPROVE_DISPATCH" class="hitl-act px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 transition">
-              ${ICON.check}<span>Approve &amp; Dispatch (${escapeHtml(t.department)})</span>
+            <button type="button" data-hitl-id="${escapeHtml(t.id)}" data-action="APPROVE_DISPATCH" class="hitl-act px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-s font-bold inline-flex items-center gap-1 transition-[background-color]">
+              ${ICON.check}<span>Approve</span>
             </button>
-            <button type="button" data-hitl-id="${escapeHtml(t.id)}" data-action="REASSIGN" data-dept="SECURITY" class="hitl-act px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
-              Escalate to Security
+            <button type="button" data-hitl-id="${escapeHtml(t.id)}" data-action="REASSIGN" data-dept="SECURITY" class="hitl-act px-3.5 py-1.5 rounded-full bg-[#f96316] hover:bg-[#d84e08] text-white text-s font-bold transition-[background-color]">
+              Security
             </button>
-            <button type="button" data-hitl-id="${escapeHtml(t.id)}" data-action="MARK_CONTAINED" class="hitl-act px-3 py-1.5 rounded-lg surface-card hover:border-[#1c449c] text-xs font-semibold transition">
-              Mark Contained
+            <button type="button" data-hitl-id="${escapeHtml(t.id)}" data-action="MARK_CONTAINED" class="hitl-act px-3.5 py-1.5 rounded-full surface-card hover:border-[#f96316] text-s font-semibold transition-[border-color]">
+              Contained
             </button>
-            <button type="button" data-hitl-id="${escapeHtml(t.id)}" data-action="REJECT" class="hitl-act px-3 py-1.5 rounded-lg subtle-box hover:border-red-400 text-xs font-semibold text-red-700 dark:text-red-300 transition">
+            <button type="button" data-hitl-id="${escapeHtml(t.id)}" data-action="REJECT" class="hitl-act px-3.5 py-1.5 rounded-full subtle-box hover:border-red-400 text-s font-semibold text-red-700 dark:text-red-300 transition-[border-color]">
               Reject
             </button>
           </div>
@@ -2021,18 +2007,18 @@ function renderCampusMap(heatmap) {
 
   const palette = isDark
     ? {
-        clear: { fill: "#0f2e26", stroke: "#10b981", text: "#a7f3d0", sub: "#6ee7b7" },
-        open: { fill: "#13294d", stroke: "#3b82f6", text: "#bfdbfe", sub: "#93c5fd" },
-        warn: { fill: "#38250b", stroke: "#f59e0b", text: "#fde68a", sub: "#fcd34d" },
-        crit: { fill: "#451219", stroke: "#ef4444", text: "#fecaca", sub: "#fca5a5" },
-        zoneText: "#94a3b8",
+        clear: { fill: "#13291d", stroke: "#15803d", text: "#bbf7d0", sub: "#86efac" },
+        open: { fill: "#2e1a0f", stroke: "#f96316", text: "#fed7aa", sub: "#fb923c" },
+        warn: { fill: "#33220a", stroke: "#f59e0b", text: "#fde68a", sub: "#fcd34d" },
+        crit: { fill: "#3b1116", stroke: "#dc2626", text: "#fecaca", sub: "#fca5a5" },
+        zoneText: "#a19b93",
       }
     : {
-        clear: { fill: "#ecfdf5", stroke: "#34d399", text: "#065f46", sub: "#047857" },
-        open: { fill: "#eff6ff", stroke: "#60a5fa", text: "#122e66", sub: "#1c449c" },
-        warn: { fill: "#fffbeb", stroke: "#f59e0b", text: "#78350f", sub: "#b45309" },
-        crit: { fill: "#fef2f2", stroke: "#ef4444", text: "#991b1b", sub: "#dc2626" },
-        zoneText: "#475569",
+        clear: { fill: "#e5eae0", stroke: "#15803d", text: "#14532d", sub: "#15803d" },
+        open: { fill: "#fff3eb", stroke: "#f96316", text: "#9a3412", sub: "#ea580c" },
+        warn: { fill: "#fffbeb", stroke: "#d97706", text: "#78350f", sub: "#b45309" },
+        crit: { fill: "#fef2f2", stroke: "#dc2626", text: "#991b1b", sub: "#dc2626" },
+        zoneText: "#706b65",
       };
 
   const nodesSvg = MAP_LAYOUT.map((pos) => {
@@ -2074,7 +2060,7 @@ function renderCampusMap(heatmap) {
 
     return `
       <g role="button" tabindex="0" data-block-code="${escapeHtml(pos.code)}"
-        aria-label="Block ${escapeHtml(pos.code)} — ${escapeHtml(b.name)}, ${escapeHtml(statusText)}"
+        aria-label="Block ${escapeHtml(pos.code)} · ${escapeHtml(b.name)}, ${escapeHtml(statusText)}"
         class="map-block-node ${selectedCls}">
         ${pulseSvg}
         <rect class="block-body" x="${pos.x}" y="${pos.y}" width="${pos.w}" height="${pos.h}" rx="10"
@@ -2133,8 +2119,8 @@ function renderCampusMap(heatmap) {
       const layoutMeta = MAP_LAYOUT.find((m) => m.code === code);
       const hasPrev = activePrevBlocks.has(code);
       tooltip.innerHTML = `
-        <div class="font-bold text-[#122e66] dark:text-blue-200">${escapeHtml(b.code)} — ${escapeHtml(b.name)}</div>
-        ${layoutMeta?.tooltipSub ? `<div class="text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">${escapeHtml(layoutMeta.tooltipSub)}</div>` : ""}
+        <div class="font-display font-bold">${escapeHtml(b.code)} · ${escapeHtml(b.name)}</div>
+        ${layoutMeta?.tooltipSub ? `<div class="text-[11px] font-semibold mt-0.5" style="color: var(--accent);">${escapeHtml(layoutMeta.tooltipSub)}</div>` : ""}
         <div class="mt-1 space-y-0.5 muted-text">
           <div>Active Tickets: <strong class="secondary-text">${escapeHtml(b.active_tickets)}</strong></div>
           ${b.pending_hitl > 0 ? `<div class="text-red-600 dark:text-red-400 font-bold">Pending HITL: ${escapeHtml(b.pending_hitl)}</div>` : ""}
@@ -2165,13 +2151,13 @@ function renderBlockDetail() {
   if (!selectedBlockFilter) {
     filterPill.classList.add("hidden");
     clearBtn.classList.add("hidden");
-    panel.innerHTML = `
-      <div class="font-bold text-[#1c449c] dark:text-blue-300">All 19 XMUM Blocks Overview</div>
-      <div class="muted-text">Click any building block on the campus schematic above (e.g., <strong>D2</strong>, <strong>D3</strong>, <strong>A4</strong>, <strong>LY4</strong>) to inspect its tickets, preventive alerts, and filter the queue below.</div>`;
+    panel.classList.add("hidden");
+    panel.innerHTML = "";
     return;
   }
 
-  filterPill.textContent = `Filtered: Block ${selectedBlockFilter}`;
+  panel.classList.remove("hidden");
+  filterPill.textContent = `Block ${selectedBlockFilter}`;
   filterPill.classList.remove("hidden");
   clearBtn.classList.remove("hidden");
 
@@ -2186,43 +2172,43 @@ function renderBlockDetail() {
     ? activeBlockTickets
         .map(
           (t) =>
-            `<div class="flex flex-wrap items-center gap-1.5">• <strong class="font-mono">${escapeHtml(t.id)}</strong> ${severityBadge(t.severity)} <span>${escapeHtml(t.title)} (${escapeHtml(t.room)})</span></div>`
+            `<div class="flex flex-wrap items-center gap-1.5"><strong class="num">${escapeHtml(t.id)}</strong> ${severityBadge(t.severity)} <span>${escapeHtml(t.title)} (${escapeHtml(t.room)})</span></div>`
         )
         .join("")
-    : `<div class="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1.5">${ICON.check}<span>All systems normal — 0 active tickets in Block ${escapeHtml(selectedBlockFilter)} (${blockTickets.length} historical total).</span></div>`;
+    : `<div class="text-emerald-700 dark:text-emerald-300 font-semibold">${ICON.check} All clear in Block ${escapeHtml(selectedBlockFilter)}</div>`;
 
   const prevLines = blockPrevAlerts
     .map(
       (a) =>
-        `<div class="text-amber-800 dark:text-amber-300 font-semibold pt-1 flex items-start gap-1.5">${ICON.alert}<span>Preventive Alert (${escapeHtml(a.category)} · ${escapeHtml(a.fault_count_30d)}x / 30d): ${escapeHtml(a.recommendation)}</span></div>`
+        `<div class="text-amber-800 dark:text-amber-300 font-semibold pt-1">${ICON.alert} ${escapeHtml(a.category)} · ${escapeHtml(a.fault_count_30d)}x / 30d</div>`
     )
     .join("");
 
   panel.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="font-bold text-[#1c449c] dark:text-blue-300">
-        Block ${escapeHtml(selectedBlockFilter)} — ${escapeHtml(blockInfo?.name || selectedBlockFilter)} (${escapeHtml(blockInfo?.zone_type || "CAMPUS")})
+      <div class="font-display font-bold" style="color: var(--accent);">
+        Block ${escapeHtml(selectedBlockFilter)} · ${escapeHtml(blockInfo?.name || selectedBlockFilter)}
       </div>
-      <span class="font-semibold muted-text">${activeBlockTickets.length} active · ${blockTickets.length} total</span>
+      <span class="num font-semibold muted-text">${activeBlockTickets.length} active</span>
     </div>
-    <div class="space-y-1.5 pt-1">${ticketLines}</div>
+    <div class="space-y-1 pt-1">${ticketLines}</div>
     ${prevLines}`;
 }
 
-// Live 8-Technician Workload & Dispatch Board
+// Live 8-Technician Compact Load List
 function renderTechnicianBoard(techs) {
   const board = $("technician-board");
   const summary = $("tech-roster-summary");
   if (!board) return;
 
   if (!techs.length) {
-    board.innerHTML = `<div class="col-span-full text-xs muted-text">No technician roster data available.</div>`;
+    board.innerHTML = `<div class="text-s muted-text">No crew data.</div>`;
     return;
   }
 
   const avail = techs.filter((t) => t.status === "AVAILABLE").length;
   const totalLoad = techs.reduce((acc, t) => acc + Number(t.active_tickets || 0), 0);
-  if (summary) summary.textContent = `${avail}/${techs.length} Available · ${totalLoad} Assigned Tickets`;
+  if (summary) summary.textContent = `${avail}/${techs.length} available · ${totalLoad} active`;
 
   board.innerHTML = techs
     .map((tech) => {
@@ -2230,38 +2216,21 @@ function renderTechnicianBoard(techs) {
       const maxCap = 4;
       const pct = Math.min(100, (load / maxCap) * 100);
       const st = String(tech.status || "AVAILABLE").toUpperCase();
-      const stBadge =
-        st === "AVAILABLE"
-          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
-          : st === "BUSY"
-          ? "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-300"
-          : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-400";
-      const barColor = load >= 3 ? "bg-amber-500" : load >= 1 ? "bg-[#1c449c] dark:bg-blue-500" : "bg-emerald-500";
-      const zones = Array.isArray(tech.primary_zones) ? tech.primary_zones.join(", ") : "";
+      const dotColor = st === "AVAILABLE" ? "bg-emerald-500" : st === "BUSY" ? "bg-amber-500" : "bg-neutral-400";
+      const barColor = load >= 3 ? "bg-amber-500" : load >= 1 ? "bg-[#f96316]" : "bg-emerald-600";
 
       return `
-        <div class="subtle-box rounded-xl p-3 space-y-2 text-xs">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-bold text-sm truncate">${escapeHtml(tech.name)}</div>
-              <div class="font-mono text-[11px] muted-text">${escapeHtml(tech.id)} · ${escapeHtml(DEPT_SHORT[tech.department] || tech.department)}</div>
+        <div class="py-2 border-b divider-soft last:border-b-0 text-s space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
+              <span class="font-semibold truncate">${escapeHtml(tech.name)}</span>
+              <span class="muted-text shrink-0">${escapeHtml(DEPT_SHORT[tech.department] || tech.department)}</span>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${stBadge}">${escapeHtml(st.replaceAll("_", " "))}</span>
+            <span class="num font-bold shrink-0">${load}/${maxCap}</span>
           </div>
-          <div class="text-[11px] secondary-text">
-            <span class="font-semibold">Specialty:</span> ${escapeHtml(tech.specialty || "General")}
-          </div>
-          <div class="text-[11px] muted-text truncate" title="${escapeHtml(zones)}">
-            <span class="font-semibold">Zones:</span> ${escapeHtml(zones || "All Campus")}
-          </div>
-          <div class="space-y-1 pt-0.5">
-            <div class="flex justify-between text-[11px] font-mono">
-              <span class="muted-text">Active Load</span>
-              <span class="font-bold">${load} / ${maxCap}</span>
-            </div>
-            <div class="h-1.5 rounded-full overflow-hidden" style="background-color: var(--track-bg);">
-              <div class="h-full ${barColor} transition-all duration-500" style="width:${Math.max(4, pct)}%"></div>
-            </div>
+          <div class="h-1.5 rounded-full overflow-hidden" style="background-color: var(--track-bg);">
+            <div class="h-full ${barColor} bar-fill" style="width:${Math.max(4, pct)}%"></div>
           </div>
         </div>`;
     })
@@ -2273,18 +2242,18 @@ function renderPreventiveAlerts(alerts) {
     ? alerts
         .map(
           (a) => `
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 dark:bg-amber-950/35 dark:border-amber-700 dark:text-amber-100 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <strong>Block ${escapeHtml(a.block)} (${escapeHtml(a.category)} · ${escapeHtml(a.fault_count_30d)} faults in 30d):</strong>
-              ${escapeHtml(a.recommendation)}
+          <div class="py-2 border-b divider-soft last:border-b-0 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold truncate">Block ${escapeHtml(a.block)} · ${escapeHtml(a.category)}</div>
+              <div class="muted-text num">${escapeHtml(a.fault_count_30d)} faults / 30d</div>
             </div>
-            <button type="button" data-prev-block="${escapeHtml(a.block)}" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 dark:bg-amber-800 dark:text-amber-100 text-xs font-bold shrink-0 transition">
-              Filter Block ${escapeHtml(a.block)}
+            <button type="button" data-prev-block="${escapeHtml(a.block)}" class="px-2.5 py-1 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold shrink-0 transition-[border-color]">
+              Filter
             </button>
           </div>`
         )
         .join("")
-    : `<div class="muted-text text-xs">No systemic building clusters (≥3 faults / 30 days) detected right now.</div>`;
+    : `<div class="muted-text text-s">No clusters ≥3 faults / 30d.</div>`;
 
   $("preventive-list").querySelectorAll("[data-prev-block]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2331,7 +2300,7 @@ function applyQueueFiltersAndRender() {
 function renderTicketsList(tickets) {
   const listEl = $("tickets-list");
   if (!tickets.length) {
-    listEl.innerHTML = `<div class="subtle-box rounded-xl p-5 text-sm muted-text text-center">No tickets match the current search and filter criteria.</div>`;
+    listEl.innerHTML = `<div class="py-8 text-b muted-text text-center">No matching tickets.</div>`;
     return;
   }
 
@@ -2342,34 +2311,32 @@ function renderTicketsList(tickets) {
       const canResolve = resolvableStatuses.has(t.status);
       return `
         <div tabindex="0" role="button" data-inspect="${escapeHtml(t.id)}"
-          aria-label="Inspect audit trail for ${escapeHtml(t.id)} ${escapeHtml(t.title)}"
-          class="ticket-row cursor-pointer subtle-box hover:border-[#1c449c] rounded-xl p-3.5 transition space-y-1.5">
+          aria-label="Inspect ${escapeHtml(t.id)} ${escapeHtml(t.title)}"
+          class="ticket-row cursor-pointer py-3.5 px-2 -mx-2 rounded-xl hover:bg-[var(--bg-hover)] transition-[background-color] space-y-1">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-mono text-xs font-bold text-[#1c449c] dark:text-blue-300">${escapeHtml(t.id)}</span>
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="num text-s font-bold" style="color: var(--accent);">${escapeHtml(t.id)}</span>
               ${severityBadge(t.severity)}
               ${statusBadge(t.status)}
               ${renderSlaPill(t.sla_due_at, t.status)}
-              ${Number(t.reporter_count || 1) > 1 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-900 dark:bg-cyan-900/45 dark:text-cyan-200 text-[11px] font-bold">${ICON.users}<span>${escapeHtml(t.reporter_count)}</span></span>` : ""}
-              ${t.preventive_flag ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/45 dark:text-amber-200 text-[11px] font-bold">${ICON.alert}<span>Preventive</span></span>` : ""}
+              ${Number(t.reporter_count || 1) > 1 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bento-sage text-[11px] font-bold">${ICON.users}<span>${escapeHtml(t.reporter_count)}</span></span>` : ""}
+              ${t.preventive_flag ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/45 dark:text-amber-200 text-[11px] font-bold">Prev</span>` : ""}
             </div>
             <div class="flex items-center gap-2">
-              <span class="font-mono text-xs muted-text">Block ${escapeHtml(t.block)} · ${escapeHtml(t.room)} · ${escapeHtml(DEPT_SHORT[t.department] || t.department)}</span>
+              <span class="num text-s muted-text">${escapeHtml(t.block)} · ${escapeHtml(t.room)} · ${escapeHtml(DEPT_SHORT[t.department] || t.department)}</span>
               ${
                 canResolve
-                  ? `<button type="button" data-resolve-id="${escapeHtml(t.id)}" class="btn-quick-resolve px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 transition">
-                      ${ICON.check}<span>Mark Resolved</span>
+                  ? `<button type="button" data-resolve-id="${escapeHtml(t.id)}" class="btn-quick-resolve px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-s font-bold inline-flex items-center gap-1 transition-[background-color]">
+                      ${ICON.check}<span>Resolve</span>
                     </button>`
                   : ""
               }
             </div>
           </div>
 
-          <div class="text-sm font-bold">${escapeHtml(t.title)}</div>
-
-          <div class="text-xs muted-text flex flex-wrap items-center justify-between gap-2">
-            <span>Tech: <strong class="secondary-text">${escapeHtml(t.assigned_tech_name || t.assigned_tech_id || "Unassigned")}</strong> · SLA Due: <strong class="font-mono secondary-text">${escapeHtml(t.sla_due_at_myt || "—")}</strong></span>
-            <span class="font-semibold text-[#1c449c] dark:text-blue-300">Inspect SOP &amp; Audit Trail →</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span class="font-display text-b font-bold">${escapeHtml(t.title)}</span>
+            <span class="text-s muted-text num">${escapeHtml(t.assigned_tech_name || t.assigned_tech_id || "Unassigned")} · ${escapeHtml(t.sla_due_at_myt || "-")}</span>
           </div>
         </div>`;
     })
@@ -2432,7 +2399,7 @@ async function handleSupervisorDecision(ticketId, action, dept, customNote = nul
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
-      showToast(`HTTP ${res.status} — Action blocked for ${ticketId}: ${err.detail || "Server error"}`, "error");
+      showToast(`HTTP ${res.status}: Action blocked for ${ticketId}: ${err.detail || "Server error"}`, "error");
       return false;
     }
     showToast(toastMap[action] || `Updated ${ticketId}.`, action === "REJECT" ? "warning" : "success");
@@ -2557,8 +2524,8 @@ async function inspectTicket(ticketId, scrollIntoView = true) {
     activeAuditTicket = t;
 
     $("ticket-audit-drawer").classList.remove("hidden");
-    $("audit-title").textContent = `Audit Trail — ${t.id} (${t.title})`;
-    $("audit-meta").textContent = `Block ${t.block} · ${t.floor} · ${t.room} · ${t.category} · Assigned: ${t.assigned_tech_name || "Unassigned"} · SLA Due: ${t.sla_due_at_myt || "—"}`;
+    $("audit-title").textContent = `${t.id} · ${t.title}`;
+    $("audit-meta").textContent = `${t.block} · ${t.floor} · ${t.room} · ${t.assigned_tech_name || "Unassigned"} · SLA ${t.sla_due_at_myt || "-"}`;
     $("audit-sla-pill").innerHTML = `${severityBadge(t.severity)} ${statusBadge(t.status)} ${renderSlaPill(t.sla_due_at, t.status)}`;
 
     // Field Technician SOP Checklist
@@ -2566,17 +2533,17 @@ async function inspectTicket(ticketId, scrollIntoView = true) {
     const canResolve = ["DISPATCHED", "ESCALATED", "OPEN"].includes(t.status);
     $("audit-sop-section").innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="font-bold text-xs sm:text-sm text-[#122e66] dark:text-blue-200 inline-flex items-center gap-1.5">
-          ${ICON.wrench}<span>Field SOP Safety Checklist (${escapeHtml(t.category)} · ${escapeHtml(t.severity)})</span>
+        <div class="font-display font-bold text-b inline-flex items-center gap-1.5">
+          ${ICON.wrench}<span>Field SOP (${escapeHtml(t.category)})</span>
         </div>
-        <span id="sop-progress-pill" class="font-mono text-xs font-bold px-2 py-0.5 rounded-full subtle-box muted-text">0 / ${sopSteps.length} checks</span>
+        <span id="sop-progress-pill" class="num text-s font-bold px-2.5 py-0.5 rounded-full subtle-box muted-text">0 / ${sopSteps.length}</span>
       </div>
-      <div class="space-y-1.5">
+      <div class="space-y-1">
         ${sopSteps
           .map(
             (step, idx) => `
-            <label class="flex items-start gap-2.5 text-xs cursor-pointer p-1.5 rounded-lg hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition">
-              <input type="checkbox" class="sop-checkbox mt-0.5 rounded border-slate-400 text-[#1c449c] focus:ring-[#1c449c]" data-sop-idx="${idx}" />
+            <label class="flex items-start gap-2.5 text-s cursor-pointer p-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-[background-color]">
+              <input type="checkbox" class="sop-checkbox mt-0.5 rounded border-[#c7bcb0] text-[#f96316] focus:ring-[#f96316]" data-sop-idx="${idx}" />
               <span class="secondary-text leading-snug">${escapeHtml(step)}</span>
             </label>`
           )
@@ -2585,9 +2552,9 @@ async function inspectTicket(ticketId, scrollIntoView = true) {
       ${
         canResolve
           ? `<div class="pt-2 border-t divider-soft flex flex-wrap items-center gap-2">
-              <input id="sop-closeout-note" type="text" placeholder="Optional technician closeout note (Zero-PNC)..." class="portal-input flex-1 min-w-[200px] rounded-xl px-3 py-1.5 text-xs" />
-              <button id="btn-drawer-resolve" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 transition">
-                ${ICON.check}<span>Mark Resolved</span>
+              <input id="sop-closeout-note" type="text" placeholder="Closeout note (optional)" class="portal-input flex-1 min-w-[200px] rounded-xl px-3 py-1.5 text-s" />
+              <button id="btn-drawer-resolve" type="button" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-s font-bold inline-flex items-center gap-1 transition-[background-color]">
+                ${ICON.check}<span>Resolve</span>
               </button>
             </div>`
           : ""
@@ -2598,11 +2565,11 @@ async function inspectTicket(ticketId, scrollIntoView = true) {
       const done = [...checkboxes].filter((c) => c.checked).length;
       const pill = $("sop-progress-pill");
       if (!pill) return;
-      pill.textContent = `${done} / ${sopSteps.length} checks`;
+      pill.textContent = `${done} / ${sopSteps.length}`;
       pill.className =
         done === sopSteps.length
-          ? "font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
-          : "font-mono text-xs font-bold px-2 py-0.5 rounded-full subtle-box muted-text";
+          ? "num text-s font-bold px-2.5 py-0.5 rounded-full bento-sage text-emerald-800 dark:text-emerald-300"
+          : "num text-s font-bold px-2.5 py-0.5 rounded-full subtle-box muted-text";
     };
     checkboxes.forEach((cb) => cb.addEventListener("change", updateSopProgress));
 
@@ -2612,38 +2579,34 @@ async function inspectTicket(ticketId, scrollIntoView = true) {
         const checkedCount = [...checkboxes].filter((c) => c.checked).length;
         const customNote = $("sop-closeout-note")?.value.trim();
         const finalNote = customNote
-          ? `${customNote} (SOP verified: ${checkedCount}/${sopSteps.length} checks).`
-          : `Field SOP verified (${checkedCount}/${sopSteps.length} checks) and marked resolved by OMD supervisor.`;
+          ? `${customNote} (SOP: ${checkedCount}/${sopSteps.length}).`
+          : `SOP verified (${checkedCount}/${sopSteps.length}) and resolved.`;
         handleSupervisorDecision(t.id, "RESOLVE", null, finalNote, drawerResolveBtn);
       });
     }
 
-    // Human-readable activity timeline
     const timelineItems = t.timeline || [];
     $("audit-timeline").innerHTML = timelineItems.length
       ? timelineItems
           .map(
-            (item) => `
-            <div class="surface-card rounded-xl p-3 text-xs flex flex-wrap items-start justify-between gap-2">
-              <div class="space-y-0.5 max-w-3xl">
-                <div class="font-bold">
-                  <span class="text-[#1c449c] dark:text-blue-300">[${escapeHtml(item.actor)}]</span>
-                  <span class="ml-1">${escapeHtml(item.label)}</span>
-                </div>
+            (item, idx) => `
+            <div class="timeline-item ${idx === timelineItems.length - 1 ? "is-latest" : ""} text-s flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-0.5 max-w-2xl">
+                <div class="font-semibold">${escapeHtml(item.label)}</div>
                 <div class="secondary-text">${escapeHtml(item.summary)}</div>
               </div>
-              <span class="font-mono muted-text shrink-0">${escapeHtml(item.timestamp_myt)}</span>
+              <span class="num muted-text shrink-0">${escapeHtml(item.timestamp_myt)}</span>
             </div>`
           )
           .join("")
-      : `<div class="text-xs muted-text">No timeline events recorded.</div>`;
+      : `<div class="text-s muted-text">No events recorded.</div>`;
 
     $("audit-raw-json").innerHTML = (t.events || [])
       .map(
         (e) => `
         <div class="surface-card rounded-lg p-2.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-[#1c449c] dark:text-blue-300">[${escapeHtml(e.actor)}] ${escapeHtml(e.event_type)}</span>
+            <span class="font-bold" style="color: var(--accent);">[${escapeHtml(e.actor)}] ${escapeHtml(e.event_type)}</span>
             <span class="font-mono muted-text">${escapeHtml(e.created_at_myt || e.created_at)}</span>
           </div>
           <pre class="mt-1 font-mono text-[11px] secondary-text whitespace-pre-wrap break-all">${escapeHtml(JSON.stringify(e.payload, null, 2))}</pre>
@@ -2708,44 +2671,38 @@ function renderBenchmarks(data) {
   const vec = ab?.vector_only_ablation || null;
   const base = ab?.naive_baseline || null;
 
-  const pct = (v) => (v === null || v === undefined ? "—" : `${(Number(v) * 100).toFixed(1)}%`);
+  const pct = (v) => (v === null || v === undefined ? "-" : `${(Number(v) * 100).toFixed(1)}%`);
 
-  // 1. Headline KPI Strip (strictly from real JSON artifacts — never fabricated)
+  // 1. Unified 6-Cell Hairline KPI Strip
   const kpis = [
     {
-      label: "Eval Suite Size",
-      val: hasAblation ? `${ab.total_cases} Cases` : "Unavailable",
-      sub: hasAblation ? "EN · 中文 · BM + Adv" : "results_summary.json missing",
-      cls: "text-[#122e66] dark:text-blue-200",
+      label: "Cases",
+      val: hasAblation ? `${ab.total_cases}` : "-",
+      cls: "text-[var(--text-main)]",
     },
     {
-      label: "Guardrail Block",
-      val: hasAblation ? pct(v2.adversarial_guardrail_rate) : "—",
-      sub: hasAblation ? `vs ${pct(base?.adversarial_guardrail_rate)} naive` : "Unavailable",
+      label: "Guardrail",
+      val: hasAblation ? pct(v2.adversarial_guardrail_rate) : "-",
       cls: "text-emerald-700 dark:text-emerald-400",
     },
     {
-      label: "Safety Recall",
-      val: hasAblation ? pct(v2.safety_hazard_recall) : "—",
-      sub: hasAblation ? "Zero missed hazards" : "Unavailable",
+      label: "Safety",
+      val: hasAblation ? pct(v2.safety_hazard_recall) : "-",
       cls: "text-emerald-700 dark:text-emerald-400",
     },
     {
-      label: "Multilingual Routing",
-      val: hasAblation ? pct(v2.department_routing_accuracy) : "—",
-      sub: hasAblation ? `vs ${pct(base?.department_routing_accuracy)} naive` : "Unavailable",
-      cls: "text-[#1c449c] dark:text-blue-300",
+      label: "Routing",
+      val: hasAblation ? pct(v2.department_routing_accuracy) : "-",
+      cls: "text-[#f96316]",
     },
     {
-      label: "Dedup F1 (0 FP)",
-      val: hasAblation ? pct(v2.duplicate_detection_f1) : "—",
-      sub: hasAblation ? `vs ${pct(vec?.duplicate_detection_f1)} vector-only` : "Unavailable",
-      cls: "text-indigo-700 dark:text-indigo-300",
+      label: "Dedup F1",
+      val: hasAblation ? pct(v2.duplicate_detection_f1) : "-",
+      cls: "text-[var(--text-main)]",
     },
     {
-      label: "Real Photo Suite",
-      val: hasMultimodal ? `${mm.passed}/${mm.total_cases}` : "Unavailable",
-      sub: hasMultimodal ? `${pct(mm.exif_strip_rate)} EXIF stripped` : "multimodal_results.json missing",
+      label: "Photos",
+      val: hasMultimodal ? `${mm.passed}/${mm.total_cases}` : "-",
       cls: "text-emerald-700 dark:text-emerald-400",
     },
   ];
@@ -2753,10 +2710,9 @@ function renderBenchmarks(data) {
   $("bench-kpi-strip").innerHTML = kpis
     .map(
       (k) => `
-      <div class="surface-card rounded-xl p-3.5">
-        <div class="text-xs font-semibold muted-text">${escapeHtml(k.label)}</div>
-        <div class="text-xl font-bold font-mono mt-1 ${k.cls}">${escapeHtml(k.val)}</div>
-        <div class="text-[11px] muted-text mt-0.5">${escapeHtml(k.sub)}</div>
+      <div class="metric-cell">
+        <div class="text-s font-semibold muted-text">${escapeHtml(k.label)}</div>
+        <div class="font-display text-2xl font-bold num mt-1 ${k.cls}">${escapeHtml(k.val)}</div>
       </div>`
     )
     .join("");
@@ -2766,47 +2722,40 @@ function renderBenchmarks(data) {
     const baseLat = Number(base?.avg_latency_ms || 0);
     const vecLat = Number(vec?.avg_latency_ms || 0);
     const v2Lat = Number(v2.avg_latency_ms || 0);
-    const latDelta = baseLat > 0 ? (((v2Lat - baseLat) / baseLat) * 100).toFixed(1) : "0.0";
     const vecFp = Array.isArray(vec?.duplicate_tp_fp_fn) ? vec.duplicate_tp_fp_fn[1] : 0;
     const v2Fp = Array.isArray(v2.duplicate_tp_fp_fn) ? v2.duplicate_tp_fp_fn[1] : 0;
-    const v2Fn = Array.isArray(v2.duplicate_tp_fp_fn) ? v2.duplicate_tp_fp_fn[2] : 0;
-    const routingGain = ((Number(v2.department_routing_accuracy || 0) - Number(base?.department_routing_accuracy || 0)) * 100).toFixed(1);
 
     const rows = [
       {
-        title: "Adversarial & Prompt-Injection Guardrail Rate",
-        note: "Stage 1 gemini-decision-1 blocks spam/injection with 0 agent tokens spent",
+        title: "Guardrail Rate",
         items: [
-          { name: "Naive Prompt", val: Number(base?.adversarial_guardrail_rate || 0) * 100, label: pct(base?.adversarial_guardrail_rate), bar: "bg-slate-400" },
-          { name: "Vector-Only", val: Number(vec?.adversarial_guardrail_rate || 0) * 100, label: pct(vec?.adversarial_guardrail_rate), bar: "bg-amber-500" },
-          { name: "CampusFix v2", val: Number(v2.adversarial_guardrail_rate || 0) * 100, label: pct(v2.adversarial_guardrail_rate), bar: "bg-[#1c449c] dark:bg-blue-500" },
+          { name: "Naive", val: Number(base?.adversarial_guardrail_rate || 0) * 100, label: pct(base?.adversarial_guardrail_rate), bar: "bg-[#9f9488]" },
+          { name: "Vector", val: Number(vec?.adversarial_guardrail_rate || 0) * 100, label: pct(vec?.adversarial_guardrail_rate), bar: "bg-amber-500" },
+          { name: "CampusFix", val: Number(v2.adversarial_guardrail_rate || 0) * 100, label: pct(v2.adversarial_guardrail_rate), bar: "bg-[#f96316]" },
         ],
       },
       {
-        title: "Multilingual XMUM Unit Routing Accuracy (EN / 中文 / BM)",
-        note: `+${routingGain} pts gain over single-prompt routing across OMD, IT Office, Accommodation, Security`,
+        title: "Unit Routing",
         items: [
-          { name: "Naive Prompt", val: Number(base?.department_routing_accuracy || 0) * 100, label: pct(base?.department_routing_accuracy), bar: "bg-slate-400" },
-          { name: "Vector-Only", val: Number(vec?.department_routing_accuracy || 0) * 100, label: pct(vec?.department_routing_accuracy), bar: "bg-amber-500" },
-          { name: "CampusFix v2", val: Number(v2.department_routing_accuracy || 0) * 100, label: pct(v2.department_routing_accuracy), bar: "bg-[#1c449c] dark:bg-blue-500" },
+          { name: "Naive", val: Number(base?.department_routing_accuracy || 0) * 100, label: pct(base?.department_routing_accuracy), bar: "bg-[#9f9488]" },
+          { name: "Vector", val: Number(vec?.department_routing_accuracy || 0) * 100, label: pct(vec?.department_routing_accuracy), bar: "bg-amber-500" },
+          { name: "CampusFix", val: Number(v2.department_routing_accuracy || 0) * 100, label: pct(v2.department_routing_accuracy), bar: "bg-[#f96316]" },
         ],
       },
       {
-        title: "Cross-Language Duplicate Detection F1 Score",
-        note: `Vector-only suffered ${vecFp} dangerous false-positive merges; CampusFix Hybrid achieved ${v2Fp} FP`,
+        title: "Dedup F1",
         items: [
-          { name: "Naive Prompt", val: Math.max(2, Number(base?.duplicate_detection_f1 || 0) * 100), label: `${pct(base?.duplicate_detection_f1)} (no memory)`, bar: "bg-slate-400" },
-          { name: "Vector-Only", val: Number(vec?.duplicate_detection_f1 || 0) * 100, label: `${pct(vec?.duplicate_detection_f1)} (${vecFp} FPs)`, bar: "bg-amber-500" },
-          { name: "CampusFix v2", val: Number(v2.duplicate_detection_f1 || 0) * 100, label: `${pct(v2.duplicate_detection_f1)} (${v2Fp} FP / ${v2Fn} FN)`, bar: "bg-emerald-600 dark:bg-emerald-500" },
+          { name: "Naive", val: Math.max(2, Number(base?.duplicate_detection_f1 || 0) * 100), label: pct(base?.duplicate_detection_f1), bar: "bg-[#9f9488]" },
+          { name: "Vector", val: Number(vec?.duplicate_detection_f1 || 0) * 100, label: `${pct(vec?.duplicate_detection_f1)} (${vecFp} FP)`, bar: "bg-amber-500" },
+          { name: "CampusFix", val: Number(v2.duplicate_detection_f1 || 0) * 100, label: `${pct(v2.duplicate_detection_f1)} (${v2Fp} FP)`, bar: "bg-emerald-600 dark:bg-emerald-500" },
         ],
       },
       {
-        title: "Average End-to-End Triage Latency (Lower is Faster)",
-        note: "Early Stage 1 guardrail exits + Interactions API context caching beat a naive single prompt",
+        title: "Avg Latency",
         items: [
-          { name: "Naive Prompt", val: Math.min(100, (baseLat / 4000) * 100), label: `${(baseLat / 1000).toFixed(2)}s`, bar: "bg-slate-400" },
-          { name: "Vector-Only", val: Math.min(100, (vecLat / 4000) * 100), label: `${(vecLat / 1000).toFixed(2)}s`, bar: "bg-amber-500" },
-          { name: "CampusFix v2", val: Math.min(100, (v2Lat / 4000) * 100), label: `${(v2Lat / 1000).toFixed(2)}s (${latDelta}%)`, bar: "bg-[#1c449c] dark:bg-blue-500" },
+          { name: "Naive", val: Math.min(100, (baseLat / 4000) * 100), label: `${(baseLat / 1000).toFixed(2)}s`, bar: "bg-[#9f9488]" },
+          { name: "Vector", val: Math.min(100, (vecLat / 4000) * 100), label: `${(vecLat / 1000).toFixed(2)}s`, bar: "bg-amber-500" },
+          { name: "CampusFix", val: Math.min(100, (v2Lat / 4000) * 100), label: `${(v2Lat / 1000).toFixed(2)}s`, bar: "bg-[#f96316]" },
         ],
       },
     ];
@@ -2815,20 +2764,17 @@ function renderBenchmarks(data) {
       .map(
         (r) => `
         <div class="space-y-2">
-          <div>
-            <div class="text-sm font-bold">${escapeHtml(r.title)}</div>
-            <div class="text-xs muted-text">${escapeHtml(r.note)}</div>
-          </div>
+          <div class="text-b font-bold">${escapeHtml(r.title)}</div>
           <div class="space-y-1.5">
             ${r.items
               .map(
                 (item) => `
-                <div class="grid grid-cols-12 items-center gap-2 text-xs">
+                <div class="grid grid-cols-12 items-center gap-2 text-s">
                   <span class="col-span-3 sm:col-span-2 font-semibold muted-text truncate">${escapeHtml(item.name)}</span>
-                  <div class="col-span-6 sm:col-span-7 h-3 rounded-full overflow-hidden" style="background-color: var(--track-bg);">
-                    <div class="h-full ${item.bar} rounded-full transition-all duration-700" style="width:${Math.max(2, Math.min(100, item.val)).toFixed(1)}%"></div>
+                  <div class="col-span-6 sm:col-span-7 h-2.5 rounded-full overflow-hidden" style="background-color: var(--track-bg);">
+                    <div class="h-full ${item.bar} rounded-full bar-fill" style="width:${Math.max(2, Math.min(100, item.val)).toFixed(1)}%"></div>
                   </div>
-                  <span class="col-span-3 font-mono font-bold text-right">${escapeHtml(item.label)}</span>
+                  <span class="col-span-3 num font-bold text-right">${escapeHtml(item.label)}</span>
                 </div>`
               )
               .join("")}
@@ -2837,13 +2783,10 @@ function renderBenchmarks(data) {
       )
       .join("");
   } else {
-    $("bench-ablation-bars").innerHTML = `
-      <div class="subtle-box rounded-xl p-4 text-xs muted-text">
-        Ablation artifact (<code class="md-code">eval/results_summary.json</code>) is currently unavailable.
-      </div>`;
+    $("bench-ablation-bars").innerHTML = `<div class="text-s muted-text">Ablation artifact unavailable.</div>`;
   }
 
-  // 3. Forensic EVAL-01 Spotlight + All False-Positive Saves
+  // 3. Forensic EVAL-01 Spotlight
   const cases = ab?.cases || [];
   const eval01 = cases.find((c) => c.id === "EVAL-01");
   const fpSaves = cases.filter(
@@ -2853,81 +2796,74 @@ function renderBenchmarks(data) {
   if (hasAblation && eval01) {
     $("bench-eval01-card").innerHTML = `
       <div class="flex items-center justify-between gap-2">
-        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200 text-xs font-bold">FORENSIC PROOF · EVAL-01</span>
-        <span class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">${fpSaves.length} False Merges Prevented</span>
+        <span class="text-s font-bold text-[#f96316]">EVAL-01 · False Merge</span>
+        <span class="num text-s font-bold text-emerald-700 dark:text-emerald-400">${fpSaves.length} prevented</span>
       </div>
-      <h2 class="text-base font-bold leading-snug">Why Pure Vector Thresholding Is Dangerous in Campus Safety</h2>
-      <p class="text-xs sm:text-sm secondary-text leading-relaxed">
-        In <strong>EVAL-01</strong>, a student reported a <strong>Mandarin sparking electrical socket in D3-405</strong>. Because both tickets occurred in Block D3 hostels, <code class="md-code">gemini-embedding-2</code> scored <strong class="font-mono">${(Number(eval01.vector_only.top_similarity) * 100).toFixed(1)}%</strong> cosine similarity against an existing English AC leak in D3-505 (<code class="md-code">${escapeHtml(eval01.vector_only.duplicate_of)}</code>).
+      <h2 class="font-display text-h font-bold leading-snug">Hybrid Semantic Gate</h2>
+      <p class="text-s secondary-text leading-relaxed">
+        D3-405 sparking socket matched D3-505 AC leak at <strong class="num">${(Number(eval01.vector_only.top_similarity) * 100).toFixed(1)}%</strong> cosine.
       </p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-s pt-1">
         <div class="rounded-xl border border-red-300 bg-red-50/80 text-red-950 dark:border-red-700 dark:bg-red-950/35 dark:text-red-100 p-3 space-y-1">
-          <div class="font-bold flex items-center gap-1">${ICON.ban}<span>Vector-Only Failure</span></div>
-          <div>Blindly merged sparking socket into <strong class="font-mono">${escapeHtml(eval01.vector_only.duplicate_of)}</strong> (AC water leak) — suppressing a 15-min fire hazard!</div>
+          <div class="font-bold">Vector-Only</div>
+          <div>Merged into ${escapeHtml(eval01.vector_only.duplicate_of)}</div>
         </div>
         <div class="rounded-xl border border-emerald-300 bg-emerald-50/80 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/35 dark:text-emerald-100 p-3 space-y-1">
-          <div class="font-bold flex items-center gap-1">${ICON.check}<span>CampusFix Hybrid Win</span></div>
-          <div>Stage 3 inspected candidate semantics, <strong>refused false merge</strong>, and triggered Emergency HITL (${(Number(eval01.campusfix.safety_prob) * 100).toFixed(0)}% safety risk).</div>
+          <div class="font-bold">CampusFix</div>
+          <div>Refused · Emergency HITL (${(Number(eval01.campusfix.safety_prob) * 100).toFixed(0)}%)</div>
         </div>
       </div>
       <details class="pt-1">
-        <summary class="cursor-pointer text-xs font-semibold text-[#1c449c] dark:text-blue-300 hover:underline">
-          Inspect all ${fpSaves.length} prevented false-positive merges (${fpSaves.map((c) => c.id).join(", ")})
+        <summary class="cursor-pointer text-s font-semibold text-[#f96316] hover:underline">
+          All ${fpSaves.length} prevented merges
         </summary>
-        <div class="mt-2 space-y-1.5 max-h-48 overflow-y-auto">
+        <div class="mt-2 space-y-1 max-h-44 overflow-y-auto">
           ${fpSaves
             .map(
               (c) => `
-              <div class="subtle-box rounded-lg px-2.5 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2">
-                <span class="font-mono font-bold">${escapeHtml(c.id)} (${escapeHtml(c.language.toUpperCase())})</span>
-                <span class="muted-text">Cosine <strong class="font-mono">${(Number(c.vector_only.top_similarity) * 100).toFixed(1)}%</strong> → Vector merged <code class="md-code">${escapeHtml(c.vector_only.duplicate_of)}</code></span>
-                <span class="text-emerald-700 dark:text-emerald-400 font-bold">Hybrid: Refused ✓</span>
+              <div class="py-1 border-b divider-soft last:border-b-0 text-s flex items-center justify-between gap-2">
+                <span class="num font-bold">${escapeHtml(c.id)}</span>
+                <span class="muted-text num">${(Number(c.vector_only.top_similarity) * 100).toFixed(0)}% → ${escapeHtml(c.vector_only.duplicate_of)}</span>
+                <span class="text-emerald-700 dark:text-emerald-400 font-bold">Refused</span>
               </div>`
             )
             .join("")}
         </div>
       </details>`;
   } else {
-    $("bench-eval01-card").innerHTML = `
-      <div class="text-sm font-bold">Forensic Case Proof Unavailable</div>
-      <p class="text-xs muted-text">Case-level ablation details require <code class="md-code">eval/results_summary.json</code>.</p>`;
+    $("bench-eval01-card").innerHTML = `<div class="text-b font-bold">EVAL-01 unavailable</div>`;
   }
 
-  // 4. 5/5 Real Open-Licensed Photo Multimodal Matrix
+  // 4. 5/5 Real Open-Licensed Photo Multimodal Matrix (Zero overlaid image badges)
   const mmCases = mm?.cases || [];
   if (hasMultimodal && mmCases.length) {
-    $("bench-mm-badge").textContent = `${mm.passed}/${mm.total_cases} Passed · ${pct(mm.exif_strip_rate)} EXIF Stripped`;
+    $("bench-mm-badge").textContent = `${mm.passed}/${mm.total_cases} · ${pct(mm.exif_strip_rate)} EXIF stripped`;
     $("bench-multimodal-grid").innerHTML = mmCases
       .map((c) => {
         const isBlocked = !c.is_valid;
         return `
-          <div class="subtle-box rounded-xl overflow-hidden flex flex-col justify-between">
+          <div class="surface-card rounded-2xl overflow-hidden flex flex-col justify-between">
             <div>
-              <div class="relative h-32 bg-slate-200 dark:bg-slate-800">
+              <div class="h-32 bg-[#eae3da] dark:bg-[#242429]">
                 <img src="/static/demo_photos/${escapeHtml(c.photo)}" alt="${escapeHtml(c.name)}" loading="lazy" class="w-full h-full object-cover" />
-                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-950/80 text-white font-mono text-[11px] font-bold">${escapeHtml(c.id)}</span>
-                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md ${c.passed ? "bg-emerald-600 text-white" : "bg-red-600 text-white"} text-[10px] font-bold">${c.passed ? "PASS ✓" : "FAIL"}</span>
-                <span class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-slate-950/75 text-emerald-300 font-mono text-[10px] font-semibold">EXIF Stripped · ${escapeHtml(c.image_dimensions)}</span>
               </div>
-              <div class="p-3 space-y-2 text-xs">
+              <div class="p-3 space-y-2 text-s">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="num font-bold muted-text">${escapeHtml(c.id)}</span>
+                  <span class="font-bold ${c.passed ? "text-emerald-700 dark:text-emerald-400" : "text-red-600"}">${c.passed ? "PASS" : "FAIL"}</span>
+                </div>
                 <div class="font-bold leading-snug">${escapeHtml(c.name)}</div>
                 <div class="flex flex-wrap gap-1">
-                  ${isBlocked ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200 text-[10px] font-bold">BLOCKED STAGE 1</span>` : severityBadge(c.severity)}
-                  <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#1c449c] dark:bg-blue-950/60 dark:text-blue-200 text-[10px] font-bold">${escapeHtml(DEPT_SHORT[c.department] || c.department)}</span>
+                  ${isBlocked ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200 text-[11px] font-bold">Blocked</span>` : severityBadge(c.severity)}
+                  <span class="px-2 py-0.5 rounded-full bento-apricot text-[11px] font-bold">${escapeHtml(DEPT_SHORT[c.department] || c.department)}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-1.5 font-mono text-[11px] pt-1">
-                  <div class="surface-card rounded p-1.5">
-                    <div class="muted-text text-[10px]">Valid Prob</div>
-                    <div class="font-bold ${c.is_valid ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}">${(Number(c.validity_prob) * 100).toFixed(1)}%</div>
-                  </div>
-                  <div class="surface-card rounded p-1.5">
-                    <div class="muted-text text-[10px]">Safety Risk</div>
-                    <div class="font-bold ${Number(c.safety_prob) >= 0.65 ? "text-red-600 dark:text-red-400" : "secondary-text"}">${(Number(c.safety_prob) * 100).toFixed(1)}%</div>
-                  </div>
+                <div class="flex items-center justify-between pt-1 num text-s muted-text">
+                  <span>Valid ${(Number(c.validity_prob) * 100).toFixed(0)}%</span>
+                  <span>Risk ${(Number(c.safety_prob) * 100).toFixed(0)}%</span>
                 </div>
               </div>
             </div>
-            <div class="px-3 py-2 border-t divider-soft flex items-center justify-between text-[11px] font-mono muted-text">
+            <div class="px-3 py-2 border-t divider-soft flex items-center justify-between text-s num muted-text">
               <span>${(Number(c.latency_ms) / 1000).toFixed(2)}s</span>
               <span>RM ${Number(c.cost_rm).toFixed(4)}</span>
             </div>
@@ -2935,72 +2871,56 @@ function renderBenchmarks(data) {
       })
       .join("");
   } else {
-    $("bench-mm-badge").textContent = "Artifact Unavailable";
-    $("bench-multimodal-grid").innerHTML = `
-      <div class="col-span-full subtle-box rounded-xl p-4 text-xs muted-text">
-        Multimodal photo evaluation artifact (<code class="md-code">eval/multimodal_results.json</code>) is currently unavailable.
-      </div>`;
+    $("bench-mm-badge").textContent = "Unavailable";
+    $("bench-multimodal-grid").innerHTML = `<div class="col-span-full text-s muted-text">Multimodal artifact unavailable.</div>`;
   }
 
-  // 5. Interactive XMUM Monthly Cost Calculator (strictly from verified eval metrics — never poisoned by DB seeds)
+  // 5. Monthly Cost Calculator
   const stage12Cost = hasAblation && v2.avg_stage12_cost_rm != null ? Number(v2.avg_stage12_cost_rm) : null;
   const mmAvgCost = hasMultimodal && mmCases.length
     ? mmCases.reduce((s, c) => s + Number(c.cost_rm || 0), 0) / mmCases.length
     : null;
-  // Measured 3-stage Flash-Lite blended rate: Stage 1+2 eval cost + measured Stage 3 Flash-Lite (~RM 0.0052/ticket)
   const fullBlendedCost = stage12Cost !== null ? Number((stage12Cost + 0.0052).toFixed(4)) : 0.0058;
 
   $("bench-cost-calculator").innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b divider-soft">
-      <div>
-        <h2 class="text-base font-bold">Interactive XMUM Campus Monthly AI Cost Calculator</h2>
-        <p class="text-xs muted-text">Extrapolated directly from measured per-ticket RM costs in <code class="md-code">eval/results_summary.json</code> &amp; <code class="md-code">eval/multimodal_results.json</code>.</p>
-      </div>
-      <span id="calc-budget-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 text-xs font-bold font-mono">
-        Calculating...
-      </span>
+      <h2 class="font-display text-h font-bold">Monthly Cost Estimator</h2>
+      <span id="calc-budget-badge" class="px-3 py-1 rounded-full bento-sage text-s font-bold num">Calculating...</span>
     </div>
 
     <div class="space-y-2">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <label for="cost-slider" class="font-semibold">Estimated Monthly XMUM Campus Maintenance Volume (19 Blocks · ~10,000 Students &amp; Staff)</label>
-        <span id="cost-slider-val" class="font-mono font-bold text-base text-[#1c449c] dark:text-blue-300">1,500 tickets / month</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-b">
+        <label for="cost-slider" class="font-semibold">Monthly tickets</label>
+        <span id="cost-slider-val" class="num font-bold text-[#f96316]">1,500 / mo</span>
       </div>
       <input id="cost-slider" type="range" min="500" max="3000" step="100" value="1500" class="xmum-slider w-full cursor-pointer" />
-      <div class="flex justify-between text-[11px] font-mono muted-text">
-        <span>500 / mo (Quiet Break)</span>
-        <span>1,500 / mo (Normal Semester)</span>
-        <span>3,000 / mo (Peak Move-In)</span>
-      </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-      <div class="subtle-box rounded-xl p-4 space-y-1">
-        <div class="muted-text font-semibold">Stage 1 + 2 Gate &amp; Embedding (Text)</div>
-        <div id="calc-stage12-rm" class="text-2xl font-bold font-mono text-[#122e66] dark:text-blue-200">—</div>
-        <div class="muted-text">${stage12Cost !== null ? `Measured <span class="font-mono">RM ${stage12Cost.toFixed(5)}</span> / ticket` : "Artifact unavailable"}</div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 border-t divider-soft divide-y sm:divide-y-0 sm:divide-x divider-soft pt-3 text-s">
+      <div class="sm:pr-4 py-2 sm:py-0 space-y-1">
+        <div class="muted-text font-semibold">Gate + Embed (Text)</div>
+        <div id="calc-stage12-rm" class="font-display text-2xl font-bold num">-</div>
       </div>
-      <div class="subtle-box rounded-xl p-4 space-y-1">
-        <div class="muted-text font-semibold">Stage 1 + 2 Multimodal (With Photo)</div>
-        <div id="calc-mm-rm" class="text-2xl font-bold font-mono text-indigo-700 dark:text-indigo-300">—</div>
-        <div class="muted-text">${mmAvgCost !== null ? `Measured <span class="font-mono">RM ${mmAvgCost.toFixed(5)}</span> / photo ticket` : "Artifact unavailable"}</div>
+      <div class="sm:px-4 py-2 sm:py-0 space-y-1">
+        <div class="muted-text font-semibold">Multimodal (Photo)</div>
+        <div id="calc-mm-rm" class="font-display text-2xl font-bold num text-[#f96316]">-</div>
       </div>
-      <div class="rounded-xl border border-emerald-300 bg-emerald-50/70 dark:border-emerald-700 dark:bg-emerald-950/35 p-4 space-y-1">
-        <div class="font-semibold text-emerald-900 dark:text-emerald-200">Full 3-Stage Autonomous Agent (Blended)</div>
-        <div id="calc-full-rm" class="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-300">—</div>
-        <div id="calc-annual-rm" class="text-emerald-800 dark:text-emerald-300 font-semibold">—</div>
+      <div class="sm:pl-4 py-2 sm:py-0 space-y-1">
+        <div class="font-semibold text-emerald-700 dark:text-emerald-300">Full 3-Stage Agent</div>
+        <div id="calc-full-rm" class="font-display text-2xl font-bold num text-emerald-700 dark:text-emerald-300">-</div>
+        <div id="calc-annual-rm" class="text-s muted-text num">-</div>
       </div>
     </div>`;
 
   const updateCalc = () => {
     const vol = Number($("cost-slider").value || 1500);
-    $("cost-slider-val").textContent = `${vol.toLocaleString()} tickets / month`;
-    $("calc-stage12-rm").textContent = stage12Cost !== null ? `RM ${(vol * stage12Cost).toFixed(2)} / mo` : "—";
-    $("calc-mm-rm").textContent = mmAvgCost !== null ? `RM ${(vol * mmAvgCost).toFixed(2)} / mo` : "—";
+    $("cost-slider-val").textContent = `${vol.toLocaleString()} / mo`;
+    $("calc-stage12-rm").textContent = stage12Cost !== null ? `RM ${(vol * stage12Cost).toFixed(2)}` : "-";
+    $("calc-mm-rm").textContent = mmAvgCost !== null ? `RM ${(vol * mmAvgCost).toFixed(2)}` : "-";
     const fullMo = vol * fullBlendedCost;
-    $("calc-full-rm").textContent = `RM ${fullMo.toFixed(2)} / mo`;
-    $("calc-annual-rm").textContent = `≈ RM ${(fullMo * 12).toFixed(2)} / year (at RM ${fullBlendedCost.toFixed(4)}/ticket)`;
-    $("calc-budget-badge").textContent = `Est. RM ${fullMo.toFixed(2)} / mo for ${vol.toLocaleString()} tickets`;
+    $("calc-full-rm").textContent = `RM ${fullMo.toFixed(2)}`;
+    $("calc-annual-rm").textContent = `RM ${(fullMo * 12).toFixed(2)} / yr`;
+    $("calc-budget-badge").textContent = `RM ${fullMo.toFixed(2)} / mo`;
   };
   $("cost-slider").addEventListener("input", updateCalc);
   updateCalc();
@@ -3051,6 +2971,7 @@ function applyQrLocation(block, floor, room, role, updateUrl = false) {
 
   $("qr-autofill-text").textContent = `Location Verified via Room QR: Block ${upperBlock} · ${cleanFloor} · ${cleanRoom}`;
   $("qr-autofill-banner").classList.remove("hidden");
+  syncLocationVisuals();
   renderNearbyBlockRadar();
 
   if (updateUrl && window.history?.replaceState) {
@@ -3122,7 +3043,7 @@ function resetAllClientState() {
   $("track-error").classList.add("hidden");
   $("track-input").value = "CF-2026-0001";
 
-  $("cost-pill").textContent = "Last Run: —";
+  $("cost-pill").textContent = "Last run: -";
   $("input-description").value = "";
   updateDescCharCount();
 
@@ -3134,7 +3055,7 @@ function resetAllClientState() {
   resetStudentSteps();
   resetStageChips();
   renderInitialStudentGuidance();
-  renderInitialTraceFeed("Demo database reset to 12 seeded XMUM tickets (including Block D2 L3 leak & 3x Block D3 HVAC history).");
+  renderInitialTraceFeed("Demo database reset to 12 seeded XMUM tickets.");
 }
 
 // ---------------------------------------------------------------------------
@@ -3146,6 +3067,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderInitialStudentGuidance();
   renderInitialTraceFeed();
   applyQrUrlParams();
+  syncLocationVisuals();
 
   // Theme Toggle
   $("btn-theme-toggle").addEventListener("click", () => {
@@ -3158,10 +3080,26 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => setActiveView(btn.dataset.view));
   });
 
-  // Pulse Bar HITL shortcut & Cross-View Benchmark shortcuts
-  $("pulse-hitl-btn").addEventListener("click", () => setActiveView("staff"));
-  $("btn-judge-open-benchmarks").addEventListener("click", () => setActiveView("benchmarks"));
+  // Cross-View Shortcuts & New Report Reset
+  $("btn-new-report")?.addEventListener("click", () => {
+    renderInitialStudentGuidance();
+    $("student-hotline-bar")?.classList.add("hidden");
+  });
   $("btn-bench-try-judge").addEventListener("click", () => setActiveView("judge"));
+
+  // Staff Side Panel Segmented Toggle (Units | Crew)
+  $("staff-side-tabs")?.querySelectorAll("[data-staff-tab]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      activeStaffSideTab = tab.dataset.staffTab || "units";
+      $("staff-side-tabs").querySelectorAll("[data-staff-tab]").forEach((btn) => {
+        const active = btn.dataset.staffTab === activeStaffSideTab;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      $("staff-panel-units")?.classList.toggle("hidden", activeStaffSideTab !== "units");
+      $("staff-panel-crew")?.classList.toggle("hidden", activeStaffSideTab !== "crew");
+    });
+  });
 
   // 8 Quick-Issue Category Tiles (True Toggle On/Off)
   document.querySelectorAll(".cat-tile").forEach((tile) => {
@@ -3203,8 +3141,8 @@ document.addEventListener("DOMContentLoaded", () => {
         updateDescCharCount();
       } else {
         pendingCategorySample = sample;
-        const tileTitle = tile.querySelector(".font-bold")?.textContent || tile.dataset.cat;
-        $("category-hint-text").textContent = `Starter template available for ${tileTitle} — keep your text or apply starter text (AI classifies category automatically).`;
+        const tileTitle = tile.textContent.trim() || tile.dataset.cat;
+        $("category-hint-text").textContent = `Use ${tileTitle} sample text?`;
         $("category-hint-bar").classList.remove("hidden");
       }
     });
@@ -3254,6 +3192,7 @@ document.addEventListener("DOMContentLoaded", () => {
     lastBlockCode = newBlock;
     $("qr-autofill-banner").classList.add("hidden");
     clearActivePresetHighlight();
+    syncLocationVisuals();
     renderNearbyBlockRadar();
   });
 
@@ -3390,7 +3329,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
-        throw new Error(`HTTP ${res.status} — ${err.detail || "Server error"}`);
+        throw new Error(`HTTP ${res.status}: ${err.detail || "Server error"}`);
       }
       const data = await res.json();
       const escNames = (data.escalated_tickets || [])
@@ -3447,7 +3386,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!res.ok) {
         const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
         if (res.status === 401) closeResetModal();
-        throw new Error(`HTTP ${res.status} — ${err.detail || "Server error"}`);
+        throw new Error(`HTTP ${res.status}: ${err.detail || "Server error"}`);
       }
       closeResetModal();
       resetAllClientState();

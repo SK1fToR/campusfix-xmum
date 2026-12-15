@@ -3,684 +3,427 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XMUM CampusFix — Autonomous Campus Maintenance &amp; Safety Operations Portal</title>
+  <title>CampusFix · XMUM Maintenance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <script src="/static/vendor/tailwindcss.js"></script>
   <script>
     tailwind.config = { darkMode: "class" };
   </script>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
-<body class="antialiased min-h-screen flex flex-col font-sans">
+<body class="antialiased min-h-screen flex flex-col">
 
-  <!-- ==================== OFFICIAL XMUM INSTITUTIONAL HEADER ==================== -->
-  <header style="background-color: var(--xmum-navy);" class="text-white shadow-md sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-full bg-white/10 border-2 border-[#f6b618] flex items-center justify-center shrink-0">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 3L2 8l10 5 10-5-10-5z" stroke="#f6b618" stroke-width="1.8" stroke-linejoin="round" />
-            <path d="M6 10.5v5.5c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-5.5" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" />
-            <path d="M20 9v6" stroke="#f6b618" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-base font-bold tracking-tight text-white">XMUM CampusFix</span>
-            <span class="text-[11px] px-2 py-0.5 rounded bg-[#f6b618] text-[#122e66] font-extrabold uppercase tracking-wide">Ops Portal</span>
-          </div>
-          <div class="brand-subtitle text-xs text-blue-100/90 truncate">Xiamen University Malaysia · 厦门大学马来西亚分校</div>
-        </div>
-      </div>
-
-      <!-- Primary 5-Tab View Switcher -->
-      <nav aria-label="Primary portal navigation" class="flex items-center gap-1 bg-white/10 p-1 rounded-xl overflow-x-auto max-w-full order-3 lg:order-2 w-full lg:w-auto">
-        <button type="button" data-view="student" aria-current="page" class="nav-pill active px-3 py-1.5 rounded-lg text-xs whitespace-nowrap inline-flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          <span>Report Issue</span>
-        </button>
-        <button type="button" data-view="track" class="nav-pill px-3 py-1.5 rounded-lg text-xs whitespace-nowrap inline-flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span>Track Ticket</span>
-        </button>
-        <button type="button" data-view="staff" class="nav-pill px-3 py-1.5 rounded-lg text-xs whitespace-nowrap inline-flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-          <span>OMD Portal</span>
-          <span id="nav-hitl-badge" class="hidden px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500 text-white leading-none">0</span>
-        </button>
-        <button type="button" data-view="judge" class="nav-pill px-3 py-1.5 rounded-lg text-xs whitespace-nowrap inline-flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
-          <span>Judge Split</span>
-        </button>
-        <button type="button" data-view="benchmarks" class="nav-pill px-3 py-1.5 rounded-lg text-xs whitespace-nowrap inline-flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-          <span>Benchmarks</span>
-        </button>
-      </nav>
-
-      <!-- Right Utility Controls -->
-      <div class="flex items-center gap-2 shrink-0 order-2 lg:order-3">
-        <span id="health-pill" title="Backend API &amp; daily AI spend status" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 border border-white/15 text-blue-100">
-          <span id="health-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="health-text">Connecting...</span>
-        </span>
-        <button id="btn-qr-modal" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/20 text-white transition inline-flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
-          <span>Room QR</span>
-        </button>
-        <button id="btn-theme-toggle" type="button" title="Switch to dark mode" aria-label="Switch to dark mode" aria-pressed="false" class="theme-toggle-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center bg-white/15 hover:bg-white/25 border border-white/20 text-white transition focus:outline-none focus:ring-2 focus:ring-[#f6b618]/80 shrink-0">
-          <svg id="icon-moon" class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-          <svg id="icon-sun" class="hidden w-[17px] h-[17px] text-[#f6b618]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2" /><path d="M12 20v2" />
-            <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
-            <path d="M2 12h2" /><path d="M20 12h2" />
-            <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
-          </svg>
-          <span id="theme-toggle-sr" class="sr-only">Switch to dark mode</span>
-        </button>
-      </div>
+  <!-- ==================== SINGLE-LINE OVERLAY HEADER ==================== -->
+  <header id="app-header" class="rsg-header">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="font-display text-lg font-bold tracking-tight whitespace-nowrap">CampusFix</span>
     </div>
-    <!-- XMUM Heritage Gold Accent Bar -->
-    <div class="h-1 w-full bg-[#f6b618]"></div>
+
+    <nav aria-label="Primary portal navigation" class="nav-track flex flex-nowrap items-center justify-center lg:justify-start gap-1 p-1 rounded-full max-w-full order-3 lg:order-2 w-full lg:w-auto overflow-x-auto">
+      <button type="button" data-view="student" aria-current="page" class="nav-pill active px-3.5 py-1.5 rounded-full whitespace-nowrap">Report</button>
+      <button type="button" data-view="track" class="nav-pill px-3.5 py-1.5 rounded-full whitespace-nowrap">Track</button>
+      <button type="button" data-view="staff" class="nav-pill px-3.5 py-1.5 rounded-full whitespace-nowrap inline-flex items-center gap-1.5">
+        <span>OMD</span>
+        <span id="nav-hitl-badge" class="hidden px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[#dc2626] text-white leading-none">0</span>
+      </button>
+      <span class="nav-divider hidden sm:inline-block" aria-hidden="true"></span>
+      <button type="button" data-view="judge" class="nav-pill nav-pill-quiet px-3.5 py-1.5 rounded-full whitespace-nowrap">Inspector</button>
+      <button type="button" data-view="benchmarks" class="nav-pill nav-pill-quiet px-3.5 py-1.5 rounded-full whitespace-nowrap">Proof</button>
+    </nav>
+
+    <div class="flex items-center gap-2 shrink-0 order-2 lg:order-3">
+      <span id="health-pill" title="Connecting..." class="icon-pill-btn w-8 h-8 cursor-default" aria-label="API health status">
+        <span id="health-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+        <span id="health-text" class="sr-only">Connecting</span>
+      </span>
+      <button id="btn-qr-modal" type="button" title="Room QR" aria-label="Room QR" class="icon-pill-btn">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+      </button>
+      <button id="btn-theme-toggle" type="button" title="Switch to dark mode" aria-label="Switch to dark mode" aria-pressed="false" class="icon-pill-btn focus:outline-none focus:ring-2 focus:ring-[#f96316]/60">
+        <svg id="icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="icon-sun" class="hidden w-4 h-4 text-[#f96316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" /><path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" /><path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+        <span id="theme-toggle-sr" class="sr-only">Switch to dark mode</span>
+      </button>
+    </div>
   </header>
 
-  <!-- ==================== LIVE CAMPUS OPERATIONS PULSE BAR ==================== -->
-  <div id="campus-pulse-bar" class="pulse-strip">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-1.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1 text-[11.5px]">
-      <div class="flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-1 min-w-0">
-        <span class="inline-flex items-center gap-1.5 font-semibold text-[#122e66] dark:text-blue-200 whitespace-nowrap">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-          <span>19 XMUM Blocks</span>
-        </span>
-        <span class="muted-text whitespace-nowrap">Active Tickets: <strong id="pulse-active" class="secondary-text font-mono">—</strong></span>
-        <button id="pulse-hitl-btn" type="button" class="inline-flex items-center gap-1 muted-text hover:text-[#1c449c] dark:hover:text-blue-300 transition whitespace-nowrap">
-          <span>Pending HITL:</span>
-          <strong id="pulse-hitl" class="font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 secondary-text">—</strong>
-        </button>
-        <span class="muted-text whitespace-nowrap">Duplicates Merged: <strong id="pulse-merged" class="text-emerald-700 dark:text-emerald-400 font-mono">—</strong></span>
-        <span class="muted-text whitespace-nowrap">Avg AI Cost: <strong id="pulse-cost" class="secondary-text font-mono">—</strong></span>
-      </div>
-      <div class="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold whitespace-nowrap shrink-0">
-        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
-        <span>Zero-PNC Guard Active</span>
-      </div>
-    </div>
-  </div>
+  <!-- ==================== MAIN STAGE ==================== -->
+  <main class="flex-1 w-full">
 
-  <!-- ==================== MAIN WORKSPACE ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-6">
+    <!-- ==================== VIEWS 1 & 4: REPORT / INSPECTOR SPLIT GLASS ==================== -->
+    <section id="view-intake-workspace" data-intake-mode="student" class="rsg-stage">
+      <div class="rsg-orb" aria-hidden="true"></div>
 
-    <!-- ==================== VIEWS 1 & 4: SHARED INTAKE + OPTIONAL JUDGE INSPECTOR ==================== -->
-    <section id="view-intake-workspace" class="space-y-6">
-
-      <!-- View 1 Only: Institutional Welcome, XMUM Campus Trust Strip & 8 Quick-Issue Category Tiles -->
-      <div id="student-hero-section" class="space-y-5">
-        <div class="surface-card rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-5">
-          <div class="space-y-2 max-w-2xl">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#1c449c] dark:text-blue-300">XMUM Autonomous Facilities &amp; Safety Triage</span>
-              <span class="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-                Zero-PNC Protected
-              </span>
-            </div>
-            <h1 class="text-xl sm:text-2xl font-bold leading-snug tracking-tight">Report a campus fault in 10 seconds — in English, 中文, or Bahasa Melayu.</h1>
-            <p class="text-sm muted-text leading-relaxed">
-              Routes directly to OMD Facilities (B1-G13), Accommodation (B1-107), IT Office (B1-G09 / A3), or Campus Security. Photos have GPS &amp; EXIF metadata stripped before AI inspection.
-            </p>
-          </div>
-
-          <!-- XMUM Campus Trust Strip -->
-          <div class="subtle-box rounded-xl p-4 text-xs space-y-2 min-w-[270px] flex-1 sm:flex-none">
-            <div class="font-bold text-sm text-[#122e66] dark:text-blue-200 flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-[#1c449c] dark:text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
-              <span>Campus Trust &amp; Privacy Guard</span>
-            </div>
-            <div class="muted-text flex items-center gap-2">
-              <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-              <span>Anonymous Ticket ID (No Student ID stored)</span>
-            </div>
-            <div class="muted-text flex items-center gap-2">
-              <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-              <span>Offline Room QR Anti-Spoofing Verification</span>
-            </div>
-            <div class="muted-text flex items-center gap-2">
-              <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-              <span>Auto EXIF/GPS Strip &amp; Zero-PNC Redaction</span>
-            </div>
-            <div class="pt-1.5 border-t divider-soft flex items-center gap-1.5 text-red-600 dark:text-red-400 font-bold">
-              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              <span>24h OMD Emergency: +60 17-313 5947</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 8 Visual Quick-Issue Category Tiles (4x2 Symmetrical Grid, Toggleable On/Off) -->
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 class="text-base font-bold">1. What kind of issue are you reporting?</h2>
-            <span class="text-xs muted-text">Optional starter templates — click a tile to fill, click again to clear</span>
-          </div>
-          <div id="category-tiles" class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <button type="button" aria-pressed="false" data-cat="HVAC" data-sample="The air conditioner in my room is not cooling properly and is dripping water onto the floor." class="cat-tile rounded-xl p-3.5 text-left">
-              <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
-              </span>
-              <div class="w-9 h-9 rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 inline-flex items-center justify-center mb-2" aria-hidden="true">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>
-              </div>
-              <div class="text-sm font-bold leading-snug">Aircon / HVAC</div>
-              <div class="cat-sub-default text-xs muted-text mt-0.5">Not cool, leaking</div>
-              <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
-            </button>
-
-            <button type="button" aria-pressed="false" data-cat="ELECTRICAL" data-sample="Wall power socket is cracked and sparked when plugging in a charger, with a faint burning smell." class="cat-tile rounded-xl p-3.5 text-left">
-              <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
-              </span>
-              <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 inline-flex items-center justify-center mb-2" aria-hidden="true">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              </div>
-              <div class="text-sm font-bold leading-snug">Electrical &amp; Safety</div>
-              <div class="cat-sub-default text-xs muted-text mt-0.5">Sparks, power out</div>
-              <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
-            </button>
-
-            <button type="button" aria-pressed="false" data-cat="PLUMBING" data-sample="Overhead water pipe in the corridor is leaking continuously and making the floor slippery." class="cat-tile rounded-xl p-3.5 text-left">
-              <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
-              </span>
-              <div class="w-9 h-9 rounded-lg bg-cyan-50 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300 inline-flex items-center justify-center mb-2" aria-hidden="true">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-              </div>
-              <div class="text-sm font-bold leading-snug">Water / Plumbing</div>
-              <div class="cat-sub-default text-xs muted-text mt-0.5">Pipe leak, toilet</div>
-              <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
-            </button>
-
-            <button type="button" aria-pressed="false" data-cat="IT" data-sample="Classroom projector HDMI signal keeps cutting out during lectures and Wi-Fi is unstable." class="cat-tile rounded-xl p-3.5 text-left">
-              <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
-              </span>
-              <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 inline-flex items-center justify-center mb-2" aria-hidden="true">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
-              </div>
-              <div class="text-sm font-bold leading-snug">Wi-Fi &amp; Classroom</div>
-              <div class="cat-sub-default text-xs muted-text mt-0.5">Projector, network</div>
-              <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
-            </button>
-
-            <button type="button" aria-pressed="false" data-cat="HOSTEL" data-sample="Hostel room RFID access card reader / door latch is not locking properly." class="cat-tile rounded-xl p-3.5 text-left">
-              <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
-              </span>
-              <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 inline-flex items-center justify-center mb-2" aria-hidden="true">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
-              </div>
-              <div class="text-sm font-bold leading-snug">Hostel Lock / RFID</div>
-              <div class="cat-sub-default text-xs muted-text mt-0.5">Door access, keys</div>
-              <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
-            </button>
-
-            <button type="button" aria-pressed="false" data-cat="CIVIL" data-sample="Broken study chair hinge and loose ceiling panel in the tutorial room." class="cat-tile rounded-xl p-3.5 text-left">
-              <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
-              </span>
-              <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 inline-flex items-center justify-center mb-2" aria-hidden="true">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-              </div>
-              <div class="text-sm font-bold leading-snug">Furniture &amp; Civil</div>
-              <div class="cat-sub-default text-xs muted-text mt-0.5">Desks, doors, glass</div>
-              <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
-            </button>
-
-            <button type="button" aria-pressed="false" data-cat="LIFT_ELEVATOR" data-sample="Hostel lift in Block LY6 is out of service with doors stuck half-open and error indicator flashing." class="cat-tile rounded-xl p-3.5 text-left">
-              <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
-              </span>
-              <div class="w-9 h-9 rounded-lg bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300 inline-flex items-center justify-center mb-2" aria-hidden="true">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/><path d="m7 10 2-2 2 2"/><path d="m13 14 2 2 2-2"/></svg>
-              </div>
-              <div class="text-sm font-bold leading-snug">Lift / Elevator</div>
-              <div class="cat-sub-default text-xs muted-text mt-0.5">Stuck, out of service</div>
-              <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
-            </button>
-
-            <button type="button" aria-pressed="false" data-cat="GYM_SPORTS" data-sample="Treadmill in Block B1 Gymnasium has a frayed belt and sparking motor, and nearby gym AC is blowing warm air." class="cat-tile rounded-xl p-3.5 text-left">
-              <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
-              </span>
-              <div class="w-9 h-9 rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 inline-flex items-center justify-center mb-2" aria-hidden="true">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
-              </div>
-              <div class="text-sm font-bold leading-snug">Gym / Sports</div>
-              <div class="cat-sub-default text-xs muted-text mt-0.5">Treadmill, cables, AC</div>
-              <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
-            </button>
-          </div>
-          <div id="category-hint-bar" class="hidden mt-2.5 subtle-box rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
-            <span id="category-hint-text" class="secondary-text"></span>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="btn-apply-category-sample" type="button" class="text-xs font-bold text-[#1c449c] dark:text-blue-300 hover:underline">Apply Starter Text</button>
-              <button id="btn-dismiss-category-hint" type="button" aria-label="Dismiss starter template suggestion" class="p-1 rounded-md hover:bg-slate-200/70 dark:hover:bg-slate-700/60 muted-text transition">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- View 4 Only: Judge Split Demo Header Banner -->
-      <div id="judge-hero-banner" class="hidden surface-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[#f6b618]">
-        <div class="space-y-0.5">
-          <div class="font-bold text-base text-[#122e66] dark:text-blue-200">Judge Split Demo — Live 3-Model Agent Inspector</div>
-          <p class="text-xs sm:text-sm muted-text">Student / Lecturer intake on the left, paired live with calibrated risk probabilities, vector dedup telemetry, and tool-calling trace on the right.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="font-mono text-xs px-3 py-1.5 rounded-lg subtle-box font-semibold">
-            100% Safety Recall · 100% Dedup F1 · 100% Guardrail
-          </div>
-          <button id="btn-judge-open-benchmarks" type="button" class="px-3 py-1.5 rounded-lg bg-blue-50 text-[#1c449c] border border-blue-200 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-700 text-xs font-bold transition">
-            View Full Eval Evidence →
-          </button>
-        </div>
-      </div>
-
-      <!-- Shared Grid: Student Mode (7+5) / Judge Split Mode (5 stacked + 7 AI Inspector) -->
-      <div id="intake-main-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-        <!-- Shared Left Group (Single Form + Single Student Guidance Card — ZERO duplicate IDs!) -->
-        <div id="intake-left-group" class="lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-          <!-- GUIDED INTAKE FORM CARD -->
-          <div id="intake-form-card" class="lg:col-span-7 surface-card rounded-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b divider-soft">
-              <h2 class="text-base font-bold">2. Location &amp; Issue Details</h2>
-              <button id="toggle-presets" type="button" aria-expanded="false" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-[#1c449c] border border-blue-200 hover:bg-blue-100 dark:bg-blue-950/50 dark:text-blue-200 dark:border-blue-800 dark:hover:bg-blue-900/50 transition inline-flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-                <span id="toggle-presets-label">Demo Scenarios (with Sample Photos)</span>
+      <!-- LEFT FROSTED GLASS PANE -->
+      <div id="intake-left-group" class="rsg-left-glass">
+        <div id="intake-form-card" class="space-y-4">
+          <!-- Title & Quiet Utility Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h1 class="font-display text-[clamp(2rem,3.1vw,2.75rem)] font-bold leading-none tracking-tight">Report a fault.</h1>
+            <div class="flex items-center gap-1.5">
+              <select id="input-language" aria-label="Preferred response language" class="glass-pill px-3 py-1.5 text-s font-semibold focus:outline-none">
+                <option value="auto">Auto</option>
+                <option value="en">EN</option>
+                <option value="zh">中文</option>
+                <option value="ms">BM</option>
+              </select>
+              <button id="toggle-presets" type="button" aria-expanded="false" class="glass-pill text-s font-semibold px-3 py-1.5 hover:border-[#f96316] transition-[border-color] inline-flex items-center gap-1.5">
+                <span id="toggle-presets-label">Demos</span>
                 <svg id="toggle-presets-chevron" class="w-3.5 h-3.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
             </div>
+          </div>
 
-            <!-- QR Auto-Fill Verification Banner -->
-            <div id="qr-autofill-banner" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-700 dark:text-emerald-200 px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 font-semibold min-w-0">
-                <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                <span id="qr-autofill-text" class="truncate">QR Room Verified</span>
-              </div>
+          <!-- QR Auto-Fill Verification Banner -->
+          <div id="qr-autofill-banner" class="hidden rounded-2xl bento-sage px-3.5 py-2 text-s flex items-center justify-between gap-2">
+            <span id="qr-autofill-text" class="font-semibold truncate">Room verified</span>
+            <button id="btn-dismiss-qr-banner" type="button" aria-label="Dismiss QR verification" class="p-1 rounded-full hover:bg-black/10 transition-[background-color]">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Collapsible Demo Scenarios Drawer -->
+          <div id="presets-drawer" class="hidden glass-composer p-3 space-y-2 max-h-64 overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <span class="text-s font-semibold secondary-text">Demo scenarios</span>
+              <span id="presets-count-label" class="text-s muted-text num">8 presets</span>
+            </div>
+            <div id="preset-grid" class="grid grid-cols-1 gap-1.5"></div>
+          </div>
+
+          <!-- Minimal Frosted Intake Form -->
+          <form id="report-form" class="space-y-3" novalidate>
+            <!-- Location Pill -->
+            <div class="glass-pill glass-pill-location px-3.5 py-1.5 grid grid-cols-2 sm:grid-cols-4 gap-2 items-center">
+              <select id="input-block" required aria-label="XMUM Block" class="bg-transparent text-s font-bold focus:outline-none truncate py-1">
+                <optgroup label="Hostels (D)">
+                  <option value="D1">D1 Hostel</option>
+                  <option value="D2">D2 Hostel</option>
+                  <option value="D3" selected>D3 Hostel</option>
+                  <option value="D4">D4 Hostel</option>
+                  <option value="D5">D5 Hostel</option>
+                  <option value="D6">D6 Dining</option>
+                </optgroup>
+                <optgroup label="Hostels (LY)">
+                  <option value="LY2">LY2 Hostel</option>
+                  <option value="LY4">LY4 Hostel</option>
+                  <option value="LY5">LY5 Hostel</option>
+                  <option value="LY6">LY6 Hostel</option>
+                  <option value="LY7">LY7 Hostel</option>
+                  <option value="LY8">LY8 Hostel</option>
+                  <option value="LY9">LY9 Hostel</option>
+                </optgroup>
+                <optgroup label="Academic &amp; Hub">
+                  <option value="A1">A1 Academic</option>
+                  <option value="A2">A2 Academic</option>
+                  <option value="A3">A3 Library</option>
+                  <option value="A4">A4 Labs</option>
+                  <option value="A5">A5 Academic</option>
+                  <option value="B1">B1 Gym &amp; OMD</option>
+                </optgroup>
+              </select>
+              <input id="input-floor" type="text" value="L4" placeholder="Floor" aria-label="Floor" class="bg-transparent text-s font-medium border-l border-[var(--border-soft)] pl-2.5 py-1 focus:outline-none min-w-0" />
+              <input id="input-room" type="text" value="D3-405" placeholder="Room" aria-label="Room or Area" class="bg-transparent text-s font-semibold sm:border-l sm:border-[var(--border-soft)] sm:pl-2.5 py-1 focus:outline-none min-w-0" />
+              <select id="input-role" aria-label="Reporter role" class="bg-transparent text-s muted-text border-l border-[var(--border-soft)] pl-2.5 py-1 focus:outline-none min-w-0">
+                <option value="student">Student</option>
+                <option value="lecturer">Lecturer</option>
+              </select>
+            </div>
+
+            <!-- 8 Single-Label Quick-Tap Category Chips (4x2 Grid) -->
+            <div id="category-tiles" class="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <button type="button" aria-pressed="false" data-cat="HVAC" data-sample="The air conditioner in my room is not cooling properly and is dripping water onto the floor." class="cat-tile">Aircon</button>
+              <button type="button" aria-pressed="false" data-cat="ELECTRICAL" data-sample="Wall power socket is cracked and sparked when plugging in a charger, with a faint burning smell." class="cat-tile">Electrical</button>
+              <button type="button" aria-pressed="false" data-cat="PLUMBING" data-sample="Overhead water pipe in the corridor is leaking continuously and making the floor slippery." class="cat-tile">Plumbing</button>
+              <button type="button" aria-pressed="false" data-cat="IT" data-sample="Classroom projector HDMI signal keeps cutting out during lectures and Wi-Fi is unstable." class="cat-tile">Wi-Fi / AV</button>
+              <button type="button" aria-pressed="false" data-cat="HOSTEL" data-sample="Hostel room RFID access card reader / door latch is not locking properly." class="cat-tile">Door / RFID</button>
+              <button type="button" aria-pressed="false" data-cat="CIVIL" data-sample="Broken study chair hinge and loose ceiling panel in the tutorial room." class="cat-tile">Furniture</button>
+              <button type="button" aria-pressed="false" data-cat="LIFT_ELEVATOR" data-sample="Hostel lift in Block LY6 is out of service with doors stuck half-open and error indicator flashing." class="cat-tile">Lift</button>
+              <button type="button" aria-pressed="false" data-cat="GYM_SPORTS" data-sample="Treadmill in Block B1 Gymnasium has a frayed belt and sparking motor, and nearby gym AC is blowing warm air." class="cat-tile">Gym</button>
+            </div>
+
+            <div id="category-hint-bar" class="hidden bento-apricot rounded-2xl px-3.5 py-2 text-s flex flex-wrap items-center justify-between gap-2">
+              <span id="category-hint-text"></span>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 dark:bg-emerald-800 dark:text-emerald-100 font-bold text-[11px]">QR Room Verified</span>
-                <button id="btn-dismiss-qr-banner" type="button" aria-label="Dismiss QR room verification banner" class="p-0.5 rounded hover:bg-emerald-200/70 dark:hover:bg-emerald-800/70 transition">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                <button id="btn-apply-category-sample" type="button" class="text-s font-bold underline">Use sample</button>
+                <button id="btn-dismiss-category-hint" type="button" aria-label="Dismiss sample suggestion" class="p-1 rounded-full hover:bg-black/10 transition-[background-color]">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                 </button>
               </div>
             </div>
 
-            <!-- Collapsible Demo Scenarios Drawer (8 Presets with Real Photo Thumbnails + Lift & Gym Scenarios) -->
-            <div id="presets-drawer" class="hidden subtle-box rounded-xl p-3.5 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-semibold secondary-text">1-Click Competition Scenarios (open-licensed JPEG photos + Lift &amp; Gym domain demos)</span>
-                <span id="presets-count-label" class="text-[11px] font-semibold muted-text">8 live presets</span>
+            <!-- Unified Composer + Photo Dropzone -->
+            <div id="photo-dropzone" class="dropzone-box glass-composer px-3.5 py-3 space-y-2.5">
+              <textarea id="input-description" rows="3" required placeholder="What broke? EN, 中文, or BM..." class="w-full bg-transparent text-b leading-snug focus:outline-none resize-none"></textarea>
+
+              <div id="image-preview-wrap" class="hidden flex items-center gap-2.5 pt-2 border-t border-[var(--border-soft)]">
+                <img id="image-preview" alt="Attached defect photo" class="w-10 h-10 rounded-lg object-cover border divider-soft shrink-0" />
+                <div class="text-s min-w-0 flex-1">
+                  <span id="image-preview-badge" class="sr-only">Ready</span>
+                  <div id="image-preview-caption" class="font-medium truncate"></div>
+                </div>
+                <button id="btn-clear-image" type="button" aria-label="Remove photo" class="hidden px-2.5 py-1 rounded-full subtle-box text-s font-semibold hover:border-[#f96316]">Remove</button>
               </div>
-              <div id="preset-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-soft)]">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 text-s font-semibold secondary-text hover:text-[#f96316] transition-[color]">
+                  <input id="input-image" type="file" accept="image/*" class="hidden" />
+                  <svg class="w-4 h-4 text-[#f96316] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                  <span id="image-label">Add photo</span>
+                </label>
+                <div class="flex items-center gap-2 text-s">
+                  <span id="desc-error" class="text-red-600 dark:text-red-400 font-semibold hidden"></span>
+                  <span class="hidden muted-text num" id="desc-char-count">0</span>
+                </div>
+              </div>
             </div>
 
-            <!-- Main Report Form -->
-            <form id="report-form" class="space-y-4" novalidate>
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div>
-                  <label for="input-role" class="block text-xs font-semibold secondary-text mb-1">I am a</label>
-                  <select id="input-role" class="portal-input w-full rounded-xl px-3 py-2 text-sm">
-                    <option value="student">Student / Resident</option>
-                    <option value="lecturer">Lecturer / Staff</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="input-block" class="block text-xs font-semibold secondary-text mb-1">XMUM Block</label>
-                  <select id="input-block" required class="portal-input w-full rounded-xl px-3 py-2 text-sm">
-                    <optgroup label="Hostels (D Series)">
-                      <option value="D1">D1 — Hostel D1</option>
-                      <option value="D2">D2 — Hostel D2</option>
-                      <option value="D3" selected>D3 — Hostel D3</option>
-                      <option value="D4">D4 — Hostel D4</option>
-                      <option value="D5">D5 — Hostel D5</option>
-                      <option value="D6">D6 — Canteen / Dining</option>
-                    </optgroup>
-                    <optgroup label="Hostels &amp; Lifts (LY Series)">
-                      <option value="LY2">LY2 — Hostel LY2</option>
-                      <option value="LY4">LY4 — Hostel LY4</option>
-                      <option value="LY5">LY5 — Hostel LY5</option>
-                      <option value="LY6">LY6 — Hostel LY6</option>
-                      <option value="LY7">LY7 — Hostel LY7</option>
-                      <option value="LY8">LY8 — Hostel LY8</option>
-                      <option value="LY9">LY9 — Hostel LY9</option>
-                    </optgroup>
-                    <optgroup label="Academic, Gym &amp; Admin">
-                      <option value="A1">A1 — Academic Block A1</option>
-                      <option value="A2">A2 — Academic Block A2</option>
-                      <option value="A3">A3 — Library &amp; Admin</option>
-                      <option value="A4">A4 — Engineering &amp; Labs</option>
-                      <option value="A5">A5 — Academic Block A5</option>
-                      <option value="B1">B1 — Activity Hub, Gym &amp; OMD</option>
-                    </optgroup>
-                  </select>
-                </div>
-                <div>
-                  <label for="input-floor" class="block text-xs font-semibold secondary-text mb-1">Floor</label>
-                  <input id="input-floor" type="text" value="L4" placeholder="e.g. L4" class="portal-input w-full rounded-xl px-3 py-2 text-sm" />
-                </div>
-                <div>
-                  <label for="input-room" class="block text-xs font-semibold secondary-text mb-1">Room / Area</label>
-                  <input id="input-room" type="text" value="D3-405" placeholder="e.g. D3-405" class="portal-input w-full rounded-xl px-3 py-2 text-sm" />
-                </div>
-              </div>
-
-              <!-- Live "Already Reported in Block X — Me Too (+1)" Pre-Submit Radar -->
-              <div id="nearby-block-radar" class="hidden rounded-xl border border-blue-200 bg-blue-50/60 dark:border-blue-800/80 dark:bg-blue-950/25 p-3.5 space-y-2.5"></div>
-
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                  <label for="input-description" class="text-xs font-semibold secondary-text">Describe the issue (English / 中文 / Bahasa Melayu)</label>
-                  <select id="input-language" aria-label="Preferred response language" class="portal-input rounded-lg px-2.5 py-1 text-xs">
-                    <option value="auto">Auto-Detect Language</option>
-                    <option value="en">English</option>
-                    <option value="zh">中文 (Mandarin)</option>
-                    <option value="ms">Bahasa Melayu</option>
-                  </select>
-                </div>
-                <textarea id="input-description" rows="3" required placeholder="Example: Aircon in D3-405 is dripping water onto the desk... (Zero-PNC: do not enter your name or student ID)" class="portal-input w-full rounded-xl px-3.5 py-2.5 text-sm leading-relaxed"></textarea>
-                <div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span id="desc-error" class="hidden text-red-600 dark:text-red-400 font-semibold"></span>
-                  <span class="muted-text ml-auto font-mono" id="desc-char-count">0 chars</span>
-                </div>
-              </div>
-
-              <!-- Photo Upload Dropzone (Real Drag-and-Drop + Validation) -->
-              <div class="space-y-2.5">
-                <div id="photo-dropzone" class="dropzone-box subtle-box rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 border-dashed border-2">
-                  <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#1c449c] dark:bg-blue-950/60 dark:text-blue-300 inline-flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                    </div>
-                    <div class="text-xs space-y-0.5 min-w-0 flex-1">
-                      <div class="font-semibold secondary-text">Attach Photo (Optional — drag &amp; drop or browse · EXIF/GPS auto-stripped)</div>
-                      <div id="image-label" class="muted-text truncate">JPEG, PNG, or WebP up to 10 MB — or pick a Demo Scenario above</div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <label class="cursor-pointer px-3 py-1.5 rounded-lg surface-card text-xs font-semibold hover:border-[#1c449c] transition">
-                      <input id="input-image" type="file" accept="image/*" class="hidden" />
-                      <span>Choose Photo</span>
-                    </label>
-                    <button id="btn-clear-image" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800 text-xs font-semibold transition">
-                      Clear
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Thumbnail Preview -->
-                <div id="image-preview-wrap" class="hidden subtle-box rounded-xl p-3 flex items-center gap-3">
-                  <img id="image-preview" alt="Attached defect photo preview" class="w-20 h-20 rounded-lg object-cover border divider-soft shrink-0 bg-slate-200 dark:bg-slate-800" />
-                  <div class="text-xs space-y-1 min-w-0">
-                    <span id="image-preview-badge" class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 font-semibold">
-                      Photo Ready (EXIF/GPS will be stripped)
-                    </span>
-                    <div id="image-preview-caption" class="font-semibold text-sm truncate"></div>
-                    <div class="muted-text">Server-side Pillow guard strips all EXIF/GPS metadata and normalizes to ≤1024px RGB JPEG.</div>
-                  </div>
-                </div>
-              </div>
-
-              <button id="btn-submit" type="submit" class="btn-xmum-primary w-full py-3 px-4 rounded-xl font-bold text-sm shadow-sm flex items-center justify-center gap-2">
-                <span id="submit-spinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                <span id="submit-label">Submit Campus Maintenance Report</span>
-              </button>
-            </form>
-          </div>
-
-          <!-- CLEAN FORMATTED STUDENT GUIDANCE CARD (ZERO TECHNICAL JARGON!) -->
-          <div id="student-guidance-card" class="lg:col-span-5 surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
-            <div class="space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b divider-soft">
-                <h2 class="text-base font-bold">3. Instant Status &amp; Receipt</h2>
-                <span id="student-stage-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold subtle-box muted-text">Ready</span>
-              </div>
-
-              <!-- Friendly 3-Step Student Progress Bar (No Model Names!) -->
-              <div class="grid grid-cols-3 gap-2">
-                <div id="sstep-privacy" class="student-step">1. Privacy Checked</div>
-                <div id="sstep-safety" class="student-step">2. Safety Assessed</div>
-                <div id="sstep-notified" class="student-step">3. Unit Notified</div>
-              </div>
-
-              <!-- Clean Guidance Output Container -->
-              <div id="student-output-body" class="subtle-box rounded-xl p-4 text-sm leading-relaxed space-y-3"></div>
-            </div>
-
-            <!-- Emergency OMD 24h Hotline Bar -->
-            <div id="student-hotline-bar" class="hidden p-3.5 rounded-xl bg-red-600 text-white text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm">
-              <div>
-                <div class="font-bold">XMUM 24h Emergency OMD Hotline</div>
-                <div class="font-mono font-bold text-sm">+60 17-313 5947</div>
-              </div>
-              <button id="btn-hotline-track" type="button" class="hidden px-3 py-1.5 rounded-lg bg-white text-red-700 hover:bg-red-50 font-bold transition">
-                Track Ticket →
+            <!-- Submit Row -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span class="text-s muted-text font-medium">Anonymous · GPS removed</span>
+              <button id="btn-submit" type="submit" class="pinched-cta is-orange">
+                <span class="pinched-pill">
+                  <span id="submit-spinner" class="hidden w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                  <span id="submit-label">Send report</span>
+                </span>
+                <span class="pinched-orb" aria-hidden="true">›</span>
               </button>
             </div>
-          </div>
-        </div>
-
-        <!-- VIEW 4 ONLY: LIVE 3-MODEL AI TRIAGE INSPECTOR (Right 7 columns in Judge Split Demo) -->
-        <div id="judge-inspector-column" class="hidden lg:col-span-7 surface-card rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b divider-soft">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-base font-bold text-[#122e66] dark:text-blue-200">Live 3-Model AI Triage Inspector</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 text-xs font-bold">Live SSE Stream</span>
-            </div>
-            <div id="cost-pill" class="font-mono text-xs px-2.5 py-1 rounded-lg subtle-box font-semibold">
-              Last Run: —
-            </div>
-          </div>
-
-          <!-- 4-Stage Technical Pipeline Chips -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div id="step-media_guard" class="stage-chip">0. Privacy Guard</div>
-            <div id="step-calibrated_triage" class="stage-chip">1. Decision 1</div>
-            <div id="step-embedding" class="stage-chip">2. Embed 2</div>
-            <div id="step-agent_loop" class="stage-chip">3. Flash-Lite Loop</div>
-          </div>
-
-          <!-- Resilience Notice Banner -->
-          <div id="resilience-banner" class="hidden rounded-xl border border-amber-400 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:border-amber-600 dark:text-amber-100 p-3 text-xs flex items-start justify-between gap-3">
-            <div id="resilience-banner-body" class="space-y-1"></div>
-            <button id="resilience-close" type="button" class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-200/70 dark:bg-amber-800/60 shrink-0">Dismiss</button>
-          </div>
-
-          <!-- Stage 1 Calibrated Gauges + Full 4-Unit Probability Distribution -->
-          <div id="decision-panel" class="hidden subtle-box rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold text-[#1c449c] dark:text-blue-300">Stage 1 · gemini-decision-1</span>
-                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200 font-mono text-[11px] font-bold">0 output tokens</span>
-              </div>
-              <span id="decision-hitl-tag" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
-            </div>
-            <div id="decision-gauges" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-            <div id="decision-dept-probs" class="hidden surface-card rounded-xl p-3 space-y-2"></div>
-            <div id="decision-reasons" class="text-xs"></div>
-          </div>
-
-          <!-- Live Trace Feed -->
-          <div id="trace-feed" class="space-y-2.5 max-h-[680px] overflow-y-auto pr-1"></div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 2: TRACK MY TICKET ==================== -->
-    <section id="view-track" class="hidden space-y-5">
-      <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div class="space-y-1">
-            <h1 class="text-xl font-bold">Track My Ticket</h1>
-            <p class="text-sm muted-text">Enter your anonymous Ticket Reference ID (Zero-PNC — no login required) for live status, SLA countdown, and MYT audit timeline.</p>
-          </div>
-          <form id="track-form" class="flex items-center gap-2 w-full sm:w-auto">
-            <input id="track-input" type="text" value="CF-2026-0001" placeholder="e.g. CF-2026-0001" class="portal-input rounded-xl px-3.5 py-2 text-sm font-mono uppercase flex-1 sm:w-52" />
-            <button id="btn-track-lookup" type="submit" class="btn-xmum-primary px-4 py-2 rounded-xl text-sm font-bold shrink-0">Look Up</button>
           </form>
         </div>
 
-        <!-- Quick-Pick Active/Recent Ticket Chips -->
-        <div class="space-y-2">
-          <div class="text-xs font-semibold uppercase tracking-wider muted-text">Quick-Pick Active &amp; Recent XMUM Tickets</div>
-          <div id="track-quick-chips" class="flex flex-wrap gap-2"></div>
+        <!-- Bottom Quiet Duplicate Bar (Collapsed by default) -->
+        <div id="nearby-block-radar" class="hidden"></div>
+      </div>
+
+      <!-- RIGHT CERAMIC PANE -->
+      <div id="intake-main-grid" class="rsg-right-ceramic">
+        <!-- Student Idle Stage (Breathing Space Beside the Sharp Tangerine Orb) -->
+        <div id="student-idle-stage" class="flex-1 flex flex-col justify-between">
+          <div class="my-auto">
+            <div class="rsg-monument num">
+              <strong id="monument-primary">Block D3</strong>
+              <span id="monument-secondary">Hostel</span>
+            </div>
+          </div>
+          <div class="text-s muted-text num">24h OMD · +60 17-313 5947</div>
         </div>
 
-        <!-- Lookup Error Banner -->
-        <div id="track-error" class="hidden rounded-xl bg-red-50 border border-red-300 text-red-900 dark:bg-red-950/40 dark:border-red-700 dark:text-red-200 p-3.5 text-sm font-semibold"></div>
+        <!-- Live Receipt Card (Revealed on Submit) -->
+        <div id="student-guidance-card" class="hidden rsg-float-card p-6 space-y-4 my-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b divider-soft">
+            <h2 class="font-display text-h font-bold">Receipt</h2>
+            <div class="flex items-center gap-2">
+              <span id="student-stage-pill" class="px-2.5 py-0.5 rounded-full text-s font-semibold subtle-box num">Ready</span>
+              <button id="btn-new-report" type="button" class="text-s font-semibold muted-text hover:text-[#f96316] transition-[color]">New report</button>
+            </div>
+          </div>
 
-        <!-- Lookup Result Panel -->
-        <div id="track-result" class="hidden subtle-box rounded-2xl p-5 space-y-5"></div>
+          <div class="grid grid-cols-3 gap-2">
+            <div id="sstep-privacy" class="student-step">Privacy</div>
+            <div id="sstep-safety" class="student-step">Safety</div>
+            <div id="sstep-notified" class="student-step">Dispatch</div>
+          </div>
+
+          <div id="student-output-body" class="space-y-3 text-b"></div>
+
+          <div id="student-hotline-bar" class="hidden p-3.5 rounded-2xl bg-[#dc2626] text-white text-s flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold">24h OMD Emergency</div>
+              <div class="num font-bold">+60 17-313 5947</div>
+            </div>
+            <button id="btn-hotline-track" type="button" class="hidden px-3.5 py-1.5 rounded-full bg-white text-[#dc2626] hover:bg-red-50 font-bold transition-[background-color]">
+              Track ›
+            </button>
+          </div>
+        </div>
+
+        <!-- Judge Inspector Mode (3-Model Live SSE Trace) -->
+        <div id="judge-inspector-column" class="hidden rsg-float-card overflow-hidden">
+          <div class="bento-obsidian px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-display text-b font-bold text-white">3-Model Pipeline</span>
+            <div id="cost-pill" class="num text-s text-[#d6cfc7] font-semibold">Last run: -</div>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div id="step-media_guard" class="stage-chip">Privacy</div>
+              <div id="step-calibrated_triage" class="stage-chip">Decision</div>
+              <div id="step-embedding" class="stage-chip">Embed</div>
+              <div id="step-agent_loop" class="stage-chip">Agent</div>
+            </div>
+            <div id="resilience-banner" class="hidden rounded-2xl border border-amber-400 bg-amber-50 text-amber-950 p-3 text-s flex items-start justify-between gap-2">
+              <div id="resilience-banner-body" class="space-y-1"></div>
+              <button id="resilience-close" type="button" class="text-s font-semibold px-2 py-0.5 rounded-full bg-amber-200/70 shrink-0">Dismiss</button>
+            </div>
+            <div id="decision-panel" class="hidden subtle-box rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-s font-bold" style="color: var(--accent);">Decision 1 · 0 output tokens</span>
+                <span id="decision-hitl-tag" class="px-2.5 py-0.5 rounded-full text-s font-bold"></span>
+              </div>
+              <div id="decision-gauges" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <div id="decision-dept-probs" class="hidden pt-2 border-t divider-soft space-y-1.5"></div>
+              <div id="decision-reasons" class="text-s"></div>
+            </div>
+            <div id="trace-feed" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: OMD STAFF OPERATIONS PORTAL ==================== -->
-    <section id="view-staff" class="hidden space-y-5">
+    <!-- ==================== VIEW 2: TRACK REPAIR (38/62 SPLIT GLASS) ==================== -->
+    <section id="view-track" class="hidden rsg-stage rsg-stage-track">
+      <div class="rsg-orb" aria-hidden="true"></div>
 
-      <!-- Top Staff Toolbar -->
-      <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-lg font-bold">OMD &amp; Campus Operations Staff Portal</h1>
-          <p class="text-sm muted-text">Supervisor HITL approvals, spatial 19-block campus health map, live technician dispatch load, and SLA watchdog.</p>
+      <div class="rsg-left-glass">
+        <div class="space-y-5">
+          <h1 class="font-display text-[clamp(2rem,3.1vw,2.75rem)] font-bold leading-none tracking-tight">Track repair.</h1>
+
+          <form id="track-form" class="glass-pill p-1.5 pl-4 flex items-center gap-2">
+            <input id="track-input" type="text" value="CF-2026-0001" placeholder="CF-2026-0001" aria-label="Ticket ID" class="bg-transparent text-b num font-bold uppercase flex-1 min-w-0 focus:outline-none" />
+            <button id="btn-track-lookup" type="submit" class="pinched-cta is-orange shrink-0">
+              <span class="pinched-pill">Track</span>
+              <span class="pinched-orb" aria-hidden="true">›</span>
+            </button>
+          </form>
+
+          <div id="track-quick-chips" class="flex flex-wrap gap-1.5"></div>
         </div>
+
+        <div class="text-s muted-text num">24h OMD · +60 17-313 5947</div>
+      </div>
+
+      <div class="rsg-right-ceramic justify-start">
+        <div id="track-error" class="hidden rounded-2xl bg-red-50 border border-red-300 text-red-900 dark:bg-red-950/40 dark:border-red-700 dark:text-red-200 p-4 text-b font-semibold"></div>
+        <div id="track-result" class="hidden rsg-float-card p-6 space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: OMD OPERATIONS ==================== -->
+    <section id="view-staff" class="hidden pt-6 pb-12 px-4 sm:px-8 max-w-[1440px] mx-auto space-y-5">
+      <!-- Compact Single Header Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="font-display text-2xl font-bold tracking-tight">OMD Operations</h1>
         <div class="flex flex-wrap items-center gap-2">
           <button
             id="btn-staff-rbac-toggle"
             type="button"
             aria-pressed="true"
             title="Toggle Demo Staff RBAC header (X-OMD-Staff-Token). Turn OFF to verify live server-side HTTP 401 enforcement."
-            class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 dark:text-emerald-200 dark:border-emerald-700 text-xs font-bold transition inline-flex items-center gap-1.5"
+            class="px-3.5 py-1.5 rounded-full bento-sage text-s font-bold transition-[background-color,border-color] inline-flex items-center gap-1.5"
           >
-            <span id="staff-rbac-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-            <span id="staff-rbac-label">Staff RBAC: Demo Session Active (CAS-Ready)</span>
+            <span id="staff-rbac-dot" class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+            <span id="staff-rbac-label">RBAC On</span>
           </button>
-          <button id="btn-watchdog" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700 text-xs font-bold transition inline-flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span>Run SLA Watchdog (+4h Sim)</span>
+          <button id="btn-watchdog" type="button" class="px-3.5 py-1.5 rounded-full bg-[#f96316] hover:bg-[#d84e08] text-white text-s font-bold transition-[background-color] inline-flex items-center gap-1.5">
+            <span>+4h Watchdog</span>
           </button>
-          <button id="btn-reset" type="button" class="px-3.5 py-2 rounded-xl subtle-box hover:border-[#1c449c] text-xs font-bold transition inline-flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            <span>Reset Demo DB</span>
+          <button id="btn-reset" type="button" class="px-3.5 py-1.5 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold transition-[border-color]">
+            Reset
           </button>
-          <button id="btn-refresh-staff" type="button" class="px-3 py-2 rounded-xl subtle-box hover:border-[#1c449c] text-xs font-semibold transition inline-flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            <span>Refresh</span>
+          <button id="btn-refresh-staff" type="button" aria-label="Refresh OMD portal" title="Refresh" class="icon-pill-btn">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </button>
         </div>
       </div>
 
+      <!-- Unified 6-Metric Hairline Strip -->
+      <div id="kpi-grid" class="metric-strip grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"></div>
+
       <!-- Watchdog Alert Banner -->
       <div id="watchdog-banner" class="hidden rounded-2xl border border-amber-400 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:border-amber-600 dark:text-amber-100 p-4 flex flex-wrap items-start justify-between gap-3">
-        <div id="watchdog-banner-body" class="text-xs sm:text-sm space-y-1"></div>
-        <button id="watchdog-close" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 dark:bg-amber-800 dark:text-amber-100">Dismiss</button>
+        <div id="watchdog-banner-body" class="text-s space-y-1"></div>
+        <button id="watchdog-close" type="button" class="text-s font-bold px-3 py-1 rounded-full bg-amber-200/80 hover:bg-amber-300 text-amber-950">Dismiss</button>
       </div>
 
-      <!-- 6 Real Operational KPI Cards -->
-      <div id="kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
-
-      <!-- Compact Department Workload Breakdown Bar -->
-      <div id="dept-breakdown-card" class="surface-card rounded-2xl p-4 space-y-2.5"></div>
-
-      <!-- Pinned HITL Supervisor Approvals Section -->
-      <div id="hitl-queue-section" class="hidden surface-card rounded-2xl p-5 border-l-4 border-l-red-600 space-y-3">
+      <!-- Pinned HITL Supervisor Approvals -->
+      <div id="hitl-queue-section" class="hidden surface-card bento-tile p-5 border-l-4 border-l-red-600 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200 text-xs font-bold">ACTION REQUIRED · HITL</span>
-            <h2 class="text-base font-bold">Pending Supervisor Approvals</h2>
-          </div>
-          <span class="text-xs muted-text">Mandatory human verification before dispatch</span>
+          <h2 class="font-display text-h font-bold text-red-700 dark:text-red-300">Supervisor Approvals</h2>
+          <span class="text-s muted-text">Safety verification required</span>
         </div>
         <div id="hitl-queue-list" class="space-y-3"></div>
       </div>
 
-      <!-- Spatial 19-Block XMUM Inline-SVG Campus Schematic Map -->
-      <div class="surface-card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold">Spatial 19-Block XMUM Campus Schematic</h2>
-            <p class="text-xs muted-text">100% offline inline-SVG map of XMUM's real zones — click any block to inspect active issues &amp; filter the operational queue.</p>
+      <!-- Mid Row: 8-Col Campus Map | 4-Col Units/Crew Segmented Switch -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 surface-card bento-tile p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display text-h font-bold">Campus Map</h2>
+            <div class="flex flex-wrap items-center gap-3 text-s">
+              <span class="inline-flex items-center gap-1 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>HITL</span>
+              <span class="inline-flex items-center gap-1 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Prev</span>
+              <span class="inline-flex items-center gap-1 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-[#f96316]"></span>Open</span>
+              <span class="inline-flex items-center gap-1 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Clear</span>
+              <button id="btn-clear-block-map" type="button" class="hidden px-2.5 py-0.5 rounded-full bento-apricot font-bold text-s">All Blocks</button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-3 text-xs">
-            <span class="inline-flex items-center gap-1.5 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>HITL / Escalated</span>
-            <span class="inline-flex items-center gap-1.5 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>High / Preventive</span>
-            <span class="inline-flex items-center gap-1.5 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Routine Open</span>
-            <span class="inline-flex items-center gap-1.5 muted-text"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Clear</span>
-            <button id="btn-clear-block-map" type="button" class="hidden px-2.5 py-1 rounded-lg bg-blue-50 text-[#1c449c] border border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-700 font-bold text-xs">
-              Show All Blocks
-            </button>
+
+          <div class="xmum-map-shell p-2">
+            <div id="heatmap-grid" class="w-full overflow-x-auto"></div>
+            <div id="map-hover-tooltip" class="hidden pointer-events-none absolute z-20 rounded-2xl surface-card px-3 py-2 text-s shadow-lg max-w-[230px]"></div>
           </div>
+
+          <div id="block-detail-panel" class="hidden pt-2 border-t divider-soft text-s space-y-1.5"></div>
         </div>
 
-        <div class="xmum-map-shell p-2 sm:p-3">
-          <div id="heatmap-grid" class="w-full overflow-x-auto"></div>
-          <div id="map-hover-tooltip" class="hidden pointer-events-none absolute z-20 rounded-xl surface-card px-3 py-2 text-xs shadow-lg border border-slate-300 dark:border-slate-600 max-w-[230px]"></div>
-        </div>
+        <!-- Right 4 Cols: Segmented Units / Crew Toggle -->
+        <div class="lg:col-span-4 surface-card bento-tile p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-h font-bold">Capacity</h2>
+            <div id="staff-side-tabs" class="segmented-control" role="tablist" aria-label="Capacity panel">
+              <button type="button" role="tab" aria-selected="true" data-staff-tab="units" class="segmented-tab active">Units</button>
+              <button type="button" role="tab" aria-selected="false" data-staff-tab="crew" class="segmented-tab">Crew</button>
+            </div>
+          </div>
 
-        <!-- Clicked Block Summary & Preventive Alerts Detail Panel -->
-        <div id="block-detail-panel" class="subtle-box rounded-xl p-4 text-xs sm:text-sm space-y-1.5">
-          <div class="font-bold text-[#1c449c] dark:text-blue-300">All 19 XMUM Blocks Overview</div>
-          <div class="muted-text">Click any building block on the campus schematic above (e.g., <strong>D2</strong>, <strong>D3</strong>, <strong>A4</strong>, <strong>LY4</strong>) to inspect its active tickets and preventive maintenance alerts.</div>
+          <div id="staff-panel-units" class="space-y-4">
+            <div id="dept-breakdown-card" class="space-y-2.5"></div>
+            <div id="preventive-box" class="pt-3 border-t divider-soft space-y-2">
+              <h3 class="font-display text-b font-bold text-[#9a3412] dark:text-amber-300">Preventive Clusters</h3>
+              <div id="preventive-list" class="space-y-2 text-s"></div>
+            </div>
+          </div>
+
+          <div id="staff-panel-crew" class="hidden space-y-3">
+            <div id="tech-roster-summary" class="text-s font-semibold muted-text">8 Crew Rostered</div>
+            <div id="technician-board" class="space-y-2"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Live 8-Technician Workload & Dispatch Board (Wired to GET /api/technicians) -->
-      <div id="technician-board-section" class="surface-card rounded-2xl p-5 space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold">Live Technician Workload &amp; Dispatch Roster</h2>
-            <p class="text-xs muted-text">Deterministic load balancing (<code class="md-code">GET /api/technicians</code>) — active workload updates immediately on AI dispatch, HITL approval, or resolution.</p>
-          </div>
-          <span id="tech-roster-summary" class="text-xs font-semibold px-2.5 py-1 rounded-full subtle-box secondary-text">8 Crew Rostered</span>
-        </div>
-        <div id="technician-board" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-      </div>
-
-      <!-- Preventive Maintenance Alerts Panel -->
-      <div id="preventive-box" class="surface-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-amber-500 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-amber-800 dark:text-amber-300 inline-flex items-center gap-2">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-            <span>Systemic &amp; Preventive Maintenance Alerts (≥3 Faults / 30 Days)</span>
-          </h2>
-          <span class="text-xs muted-text">Read-only deterministic cluster scan (<code class="md-code">/api/watchdog/summary</code>)</span>
-        </div>
-        <div id="preventive-list" class="space-y-2 text-xs sm:text-sm"></div>
-      </div>
-
-      <!-- Operational Tickets List + Multi-Facet Search + Audit Drawer -->
-      <div class="surface-card rounded-2xl p-5 space-y-4">
+      <!-- Operational Queue -->
+      <div class="surface-card bento-tile p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base font-bold">Operational Tickets Queue</h2>
-            <span id="queue-count-pill" class="px-2 py-0.5 rounded-full subtle-box text-xs font-mono font-semibold muted-text">0</span>
-            <span id="active-block-filter-pill" class="hidden px-2.5 py-0.5 rounded-full bg-blue-100 text-[#122e66] dark:bg-blue-900/50 dark:text-blue-200 text-xs font-bold"></span>
-            <button id="btn-clear-block-filter" type="button" class="hidden text-xs font-bold text-[#1c449c] dark:text-blue-300 hover:underline">Show All Blocks</button>
+            <h2 class="font-display text-h font-bold">Tickets</h2>
+            <span id="queue-count-pill" class="px-2.5 py-0.5 rounded-full subtle-box text-s num font-semibold muted-text">0</span>
+            <span id="active-block-filter-pill" class="hidden px-2.5 py-0.5 rounded-full bento-apricot text-s font-bold"></span>
+            <button id="btn-clear-block-filter" type="button" class="hidden text-s font-bold text-[#f96316] hover:underline">Clear</button>
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <div class="relative flex-1 sm:w-64">
-              <svg class="w-3.5 h-3.5 muted-text absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="queue-search" type="search" placeholder="Search CF-ID, block, room, keyword..." class="portal-input w-full rounded-xl pl-8 pr-3 py-1.5 text-xs" />
+            <div class="relative flex-1 sm:w-56">
+              <svg class="w-3.5 h-3.5 muted-text absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="queue-search" type="search" placeholder="Search ID, block, room..." class="portal-input w-full rounded-full pl-9 pr-3.5 py-1.5 text-s" />
             </div>
             <label for="filter-status" class="sr-only">Filter by status</label>
-            <select id="filter-status" class="portal-input rounded-xl px-3 py-1.5 text-xs font-semibold">
+            <select id="filter-status" class="portal-input rounded-full px-3.5 py-1.5 text-s font-semibold">
               <option value="">All Statuses</option>
               <option value="PENDING_SUPERVISOR_APPROVAL">Pending HITL</option>
-              <option value="ESCALATED">SLA Escalated</option>
+              <option value="ESCALATED">Escalated</option>
               <option value="DISPATCHED">Dispatched</option>
               <option value="OPEN">Open</option>
               <option value="RESOLVED">Resolved</option>
@@ -689,146 +432,108 @@
           </div>
         </div>
 
-        <!-- Quick Facet Filter Pills -->
         <div id="queue-quick-filters" class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-qfilter="ALL" class="filter-chip active px-2.5 py-1 rounded-lg text-xs">All</button>
-          <button type="button" data-qfilter="HITL" class="filter-chip px-2.5 py-1 rounded-lg text-xs">Pending HITL</button>
-          <button type="button" data-qfilter="PREVENTIVE" class="filter-chip px-2.5 py-1 rounded-lg text-xs">Preventive</button>
-          <button type="button" data-qfilter="OMD" class="filter-chip px-2.5 py-1 rounded-lg text-xs">OMD</button>
-          <button type="button" data-qfilter="IT_OFFICE" class="filter-chip px-2.5 py-1 rounded-lg text-xs">IT Office</button>
-          <button type="button" data-qfilter="ACCOMMODATION" class="filter-chip px-2.5 py-1 rounded-lg text-xs">Accommodation</button>
-          <button type="button" data-qfilter="SECURITY" class="filter-chip px-2.5 py-1 rounded-lg text-xs">Security</button>
+          <button type="button" data-qfilter="ALL" class="filter-chip active px-3 py-1 rounded-full text-s">All</button>
+          <button type="button" data-qfilter="HITL" class="filter-chip px-3 py-1 rounded-full text-s">HITL</button>
+          <button type="button" data-qfilter="PREVENTIVE" class="filter-chip px-3 py-1 rounded-full text-s">Preventive</button>
+          <button type="button" data-qfilter="OMD" class="filter-chip px-3 py-1 rounded-full text-s">OMD</button>
+          <button type="button" data-qfilter="IT_OFFICE" class="filter-chip px-3 py-1 rounded-full text-s">IT</button>
+          <button type="button" data-qfilter="ACCOMMODATION" class="filter-chip px-3 py-1 rounded-full text-s">Hostel</button>
+          <button type="button" data-qfilter="SECURITY" class="filter-chip px-3 py-1 rounded-full text-s">Security</button>
         </div>
 
-        <div id="tickets-list" class="space-y-2.5"></div>
+        <div id="tickets-list" class="divide-y divider-soft"></div>
 
-        <!-- Human-Readable Ticket Audit Drawer + Field SOP Checklist -->
-        <div id="ticket-audit-drawer" class="hidden subtle-box rounded-2xl p-4 sm:p-5 space-y-4 border-2 border-[#1c449c]/40">
+        <div id="ticket-audit-drawer" class="hidden subtle-box rounded-2xl p-5 space-y-4 border-2 border-[#f96316]/50">
           <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b divider-soft">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <h3 id="audit-title" class="text-base font-bold text-[#122e66] dark:text-blue-200">Ticket Audit Trail</h3>
+                <h3 id="audit-title" class="font-display text-h font-bold">Audit Trail</h3>
                 <span id="audit-sla-pill"></span>
               </div>
-              <div id="audit-meta" class="text-xs muted-text"></div>
+              <div id="audit-meta" class="text-s muted-text"></div>
             </div>
-            <button id="audit-close" type="button" class="px-2.5 py-1 rounded-lg surface-card text-xs font-semibold hover:border-[#1c449c]">Close ✕</button>
+            <button id="audit-close" type="button" class="px-3 py-1 rounded-full surface-card text-s font-semibold hover:border-[#f96316]">Close</button>
           </div>
-
-          <!-- Interactive Field Technician SOP Safety Checklist -->
-          <div id="audit-sop-section" class="surface-card rounded-xl p-4 space-y-3"></div>
-
+          <div id="audit-sop-section" class="surface-card rounded-2xl p-4 space-y-3"></div>
           <div class="space-y-2">
-            <div class="text-xs font-bold uppercase tracking-wider muted-text">Activity Audit Timeline</div>
-            <div id="audit-timeline" class="space-y-2"></div>
+            <div class="text-s font-bold muted-text">Timeline</div>
+            <div id="audit-timeline" class="timeline-rail"></div>
           </div>
-
           <details class="pt-1">
-            <summary class="cursor-pointer text-xs font-semibold muted-text hover:text-[#1c449c] dark:hover:text-blue-300">
-              Technical Audit Payload (Raw JSON)
-            </summary>
+            <summary class="cursor-pointer text-s font-semibold muted-text hover:text-[#f96316]">Raw JSON</summary>
             <div id="audit-raw-json" class="mt-2 space-y-2 max-h-60 overflow-y-auto"></div>
           </details>
         </div>
       </div>
-
     </section>
 
-    <!-- ==================== VIEW 5: BENCHMARKS & EVIDENCE ==================== -->
-    <section id="view-benchmarks" class="hidden space-y-5">
-      <div class="surface-card rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-[#1c449c]">
-        <div class="space-y-1 max-w-3xl">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1c449c] dark:text-blue-300">Reproducible Evaluation Suite</span>
-            <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">Live from GET /api/eval/summary</span>
-          </div>
-          <h1 class="text-xl font-bold">CampusFix Architecture Benchmarks &amp; Multimodal Evidence</h1>
-          <p class="text-sm muted-text">
-            Every metric below is loaded directly from reproducible <code class="md-code">eval/results_summary.json</code> (30-case 3-way ablation) and <code class="md-code">eval/multimodal_results.json</code> (5 open-licensed real defect photos) — zero hardcoded estimates.
-          </p>
-        </div>
-        <button id="btn-bench-try-judge" type="button" class="btn-xmum-primary px-4 py-2 rounded-xl text-xs font-bold shrink-0">
-          Test Live in Judge Split →
+    <!-- ==================== VIEW 5: PROOF / BENCHMARKS (DATA-FIRST) ==================== -->
+    <section id="view-benchmarks" class="hidden pt-6 pb-12 px-4 sm:px-8 max-w-[1440px] mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="font-display text-2xl font-bold tracking-tight">Verified Benchmarks</h1>
+        <button id="btn-bench-try-judge" type="button" class="pinched-cta is-orange">
+          <span class="pinched-pill">Live Inspector</span>
+          <span class="pinched-orb" aria-hidden="true">›</span>
         </button>
       </div>
 
-      <div id="bench-loading" class="surface-card rounded-2xl p-8 text-center text-sm muted-text">
-        Loading verified evaluation artifacts from <code class="md-code">/api/eval/summary</code>...
-      </div>
+      <div id="bench-kpi-strip" class="metric-strip grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"></div>
 
-      <div id="bench-error" class="hidden rounded-2xl border border-red-300 bg-red-50 text-red-900 dark:border-red-700 dark:bg-red-950/40 dark:text-red-200 p-4 text-sm font-semibold"></div>
+      <div id="bench-loading" class="surface-card bento-tile p-8 text-center text-b muted-text">Loading benchmarks...</div>
+      <div id="bench-error" class="hidden rounded-2xl border border-red-300 bg-red-50 text-red-900 dark:border-red-700 dark:bg-red-950/40 dark:text-red-200 p-4 text-b font-semibold"></div>
 
       <div id="bench-content" class="hidden space-y-5">
-        <!-- Headline Benchmark KPIs -->
-        <div id="bench-kpi-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
-
-        <!-- 3-Way Ablation Comparison + Forensic EVAL-01 Callout -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div class="lg:col-span-7 surface-card rounded-2xl p-5 space-y-4">
+          <div class="lg:col-span-7 surface-card bento-tile p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b divider-soft">
-              <div>
-                <h2 class="text-base font-bold">30-Case 3-Way Ablation Comparison</h2>
-                <p class="text-xs muted-text">Naive Single-Prompt Baseline vs. Vector-Only Ablation vs. CampusFix Hybrid Agent (v2)</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-400"></span>Naive Prompt</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Vector-Only</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#1c449c] dark:bg-blue-500"></span>CampusFix v2</span>
+              <h2 class="font-display text-h font-bold">30-Case Ablation</h2>
+              <div class="flex items-center gap-3 text-s font-semibold">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#9f9488]"></span>Naive</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Vector</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#f96316]"></span>CampusFix</span>
               </div>
             </div>
             <div id="bench-ablation-bars" class="space-y-4"></div>
           </div>
 
-          <div id="bench-eval01-card" class="lg:col-span-5 surface-card rounded-2xl p-5 border-t-4 border-t-amber-500 space-y-3.5"></div>
+          <div id="bench-eval01-card" class="lg:col-span-5 surface-card bento-tile p-5 border-t-4 border-t-[#f96316] space-y-3.5"></div>
         </div>
 
-        <!-- 5/5 Real Open-Licensed Photo Multimodal Matrix -->
-        <div class="surface-card rounded-2xl p-5 space-y-4">
+        <div class="surface-card bento-tile p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b divider-soft">
-            <div>
-              <h2 class="text-base font-bold">5/5 Real Open-Licensed Photo Multimodal Verification Matrix</h2>
-              <p class="text-xs muted-text">End-to-end tests with real Wikimedia defect &amp; adversarial photos, verifying 100% Pillow EXIF stripping and visual-vs-text contradiction override.</p>
-            </div>
-            <span id="bench-mm-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 text-xs font-bold">5/5 Passed · 100% EXIF Stripped</span>
+            <h2 class="font-display text-h font-bold">Multimodal Photo Suite</h2>
+            <span id="bench-mm-badge" class="px-3 py-1 rounded-full bento-sage text-s font-bold">5/5 Passed</span>
           </div>
           <div id="bench-multimodal-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3"></div>
         </div>
 
-        <!-- Interactive XMUM Monthly Cost Calculator -->
-        <div id="bench-cost-calculator" class="surface-card rounded-2xl p-5 space-y-4"></div>
+        <div id="bench-cost-calculator" class="surface-card bento-tile p-5 space-y-4"></div>
       </div>
     </section>
 
   </main>
 
   <!-- ==================== OFFLINE LOCAL SVG ROOM QR STICKER MODAL ==================== -->
-  <div id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface-card rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+  <div id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card bento-tile max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
-        <div>
-          <h3 id="qr-modal-title" class="text-base font-bold">XMUM Physical Room QR Sticker</h3>
-          <p class="text-xs muted-text">100% Offline Local SVG via <code class="md-code">/api/qr</code> — works without internet</p>
-        </div>
-        <button id="qr-modal-close" type="button" aria-label="Close Room QR modal" class="px-2.5 py-1 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-bold">✕</button>
+        <h3 id="qr-modal-title" class="font-display text-h font-bold">Room QR Sticker</h3>
+        <button id="qr-modal-close" type="button" aria-label="Close Room QR modal" class="w-8 h-8 rounded-full subtle-box hover:border-[#f96316] text-s font-bold">✕</button>
       </div>
 
-      <!-- 5 Quick-Pick XMUM Room QR Presets (including Hostel Lift Lobby & B1 Gymnasium) -->
-      <div class="space-y-1.5">
-        <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Quick-Pick XMUM Locations</div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <button type="button" data-qr-preset="A4|L3|A4-302|lecturer" class="qr-preset-btn px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold text-center transition">A4-302 Lab</button>
-          <button type="button" data-qr-preset="D3|L4|D3-405|student" class="qr-preset-btn px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold text-center transition">D3-405 Hostel</button>
-          <button type="button" data-qr-preset="A3|L2|A3-L2 Library|student" class="qr-preset-btn px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold text-center transition">A3-L2 Library</button>
-          <button type="button" data-qr-preset="LY6|L1|LY6-LIFT-A|student" class="qr-preset-btn px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold text-center transition">LY6-LIFT-A Lobby</button>
-          <button type="button" data-qr-preset="B1|L2|B1-GYM-01|student" class="qr-preset-btn px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold text-center transition sm:col-span-2">B1-GYM-01 Gymnasium</button>
-        </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button type="button" data-qr-preset="A4|L3|A4-302|lecturer" class="qr-preset-btn px-2.5 py-1.5 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold text-center transition-[border-color]">A4-302 Lab</button>
+        <button type="button" data-qr-preset="D3|L4|D3-405|student" class="qr-preset-btn px-2.5 py-1.5 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold text-center transition-[border-color]">D3-405 Hostel</button>
+        <button type="button" data-qr-preset="A3|L2|A3-L2 Library|student" class="qr-preset-btn px-2.5 py-1.5 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold text-center transition-[border-color]">A3-L2 Library</button>
+        <button type="button" data-qr-preset="LY6|L1|LY6-LIFT-A|student" class="qr-preset-btn px-2.5 py-1.5 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold text-center transition-[border-color]">LY6-LIFT-A</button>
+        <button type="button" data-qr-preset="B1|L2|B1-GYM-01|student" class="qr-preset-btn px-2.5 py-1.5 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold text-center transition-[border-color] sm:col-span-2">B1-GYM-01</button>
       </div>
 
-      <!-- Live Room Controls inside Modal -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-s">
         <div>
           <label for="qr-block" class="block font-semibold mb-1">Block</label>
-          <select id="qr-block" class="portal-input w-full rounded-lg px-2 py-1.5 text-xs">
+          <select id="qr-block" class="portal-input w-full rounded-xl px-2 py-1.5 text-s">
             <option value="D1">D1</option><option value="D2">D2</option><option value="D3" selected>D3</option><option value="D4">D4</option><option value="D5">D5</option><option value="D6">D6</option>
             <option value="LY2">LY2</option><option value="LY4">LY4</option><option value="LY5">LY5</option><option value="LY6">LY6</option><option value="LY7">LY7</option><option value="LY8">LY8</option><option value="LY9">LY9</option>
             <option value="A1">A1</option><option value="A2">A2</option><option value="A3">A3</option><option value="A4">A4</option><option value="A5">A5</option><option value="B1">B1</option>
@@ -836,70 +541,51 @@
         </div>
         <div>
           <label for="qr-floor" class="block font-semibold mb-1">Floor</label>
-          <input id="qr-floor" type="text" value="L4" maxlength="20" class="portal-input w-full rounded-lg px-2 py-1.5 text-xs" />
+          <input id="qr-floor" type="text" value="L4" maxlength="20" class="portal-input w-full rounded-xl px-2 py-1.5 text-s" />
         </div>
         <div>
           <label for="qr-room" class="block font-semibold mb-1">Room</label>
-          <input id="qr-room" type="text" value="D3-405" maxlength="32" class="portal-input w-full rounded-lg px-2 py-1.5 text-xs" />
+          <input id="qr-room" type="text" value="D3-405" maxlength="32" class="portal-input w-full rounded-xl px-2 py-1.5 text-s" />
         </div>
         <div>
           <label for="qr-role" class="block font-semibold mb-1">Role</label>
-          <select id="qr-role" class="portal-input w-full rounded-lg px-2 py-1.5 text-xs">
+          <select id="qr-role" class="portal-input w-full rounded-xl px-2 py-1.5 text-s">
             <option value="student">Student</option>
             <option value="lecturer">Lecturer</option>
           </select>
         </div>
       </div>
 
-      <!-- Printable Sticker Card -->
-      <div id="qr-printable-sticker" class="bg-white rounded-xl border-2 border-[#122e66] p-4 flex flex-col items-center text-slate-900 space-y-2">
-        <div class="w-full text-center pb-2 border-b border-slate-200">
-          <div class="text-xs font-extrabold tracking-wider uppercase text-[#122e66]">XMUM CampusFix · Instant Report</div>
-          <div class="text-xs text-slate-600">Xiamen University Malaysia · 厦门大学马来西亚分校</div>
+      <div id="qr-printable-sticker" class="bg-white rounded-2xl border-2 border-[#18181b] p-4 flex flex-col items-center text-[#18181b] space-y-2">
+        <div class="w-full text-center pb-2 border-b border-[#dcd3c8]">
+          <div class="font-display text-s font-extrabold tracking-wider uppercase text-[#18181b]">XMUM CampusFix</div>
         </div>
         <img id="qr-sticker-img" alt="Offline XMUM Room QR Code SVG" class="w-44 h-44 rounded" />
-        <div id="qr-sticker-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-center">
-          Room label too long for compact QR — please shorten floor/room text.
+        <div id="qr-sticker-error" class="hidden text-s font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-center">
+          Label too long for QR.
         </div>
-        <div id="qr-sticker-label" class="font-mono font-bold text-sm text-[#122e66]">Block D3 · L4 · D3-405</div>
-        <div class="text-xs text-slate-600 text-center">Scan → Snap Photo → EN / 中文 / BM · 24h OMD: +60 17-313 5947</div>
+        <div id="qr-sticker-label" class="num font-bold text-b text-[#18181b]">Block D3 · L4 · D3-405</div>
+        <div class="text-s text-[#4b4845] text-center">Scan · Photo · 24h OMD +60 17-313 5947</div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="qr-test-link" type="button" class="btn-xmum-primary flex-1 text-center py-2 px-3 rounded-xl text-xs font-bold">
-          Simulate Scanning This QR →
-        </button>
-        <button id="qr-copy-url" type="button" class="px-3 py-2 rounded-xl subtle-box hover:border-[#1c449c] text-xs font-semibold">
-          Copy Link
-        </button>
-        <button id="qr-print-btn" type="button" class="px-3 py-2 rounded-xl subtle-box hover:border-[#1c449c] text-xs font-semibold">
-          Print Sticker
-        </button>
+        <button id="qr-test-link" type="button" class="btn-xmum-primary flex-1 text-center py-2.5 px-4 rounded-full text-s font-bold">Simulate Scan</button>
+        <button id="qr-copy-url" type="button" class="px-3.5 py-2.5 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold">Copy Link</button>
+        <button id="qr-print-btn" type="button" class="px-3.5 py-2.5 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold">Print</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== CONFIRM RESET DEMO DB MODAL ==================== -->
-  <div id="confirm-reset-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-reset-title" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface-card rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-        </div>
-        <div class="space-y-1">
-          <h3 id="confirm-reset-title" class="text-base font-bold">Reset Demo Database?</h3>
-          <p class="text-xs muted-text leading-relaxed">
-            This restores SQLite to the 12 seeded XMUM campus tickets, clears live session state, resets technician workloads, and clears current student receipts.
-          </p>
-        </div>
+  <div id="confirm-reset-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-reset-title" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card bento-tile max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="confirm-reset-title" class="font-display text-h font-bold">Reset demo data?</h3>
+        <p class="text-s muted-text">Restores the 12 seeded XMUM tickets and clears current session state.</p>
       </div>
       <div class="flex items-center justify-end gap-2 pt-1">
-        <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-xl subtle-box hover:border-[#1c449c] text-xs font-semibold transition">
-          Cancel
-        </button>
-        <button id="btn-confirm-reset" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
-          Yes, Reset Demo DB
-        </button>
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-full subtle-box hover:border-[#f96316] text-s font-semibold transition-[border-color]">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-full bg-[#dc2626] hover:bg-red-700 text-white text-s font-bold transition-[background-color]">Reset</button>
       </div>
     </div>
   </div>
@@ -907,19 +593,16 @@
   <!-- ==================== NON-BLOCKING TOAST NOTIFICATION STACK ==================== -->
   <div id="toast-container" aria-live="polite" aria-atomic="true" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
 
-  <!-- ==================== CLEAN INSTITUTIONAL FOOTER ==================== -->
-  <footer class="border-t divider-soft py-3.5 px-4 text-xs muted-text mt-8" style="background-color: var(--bg-surface);">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+  <!-- ==================== QUIET ARCHITECTURAL FOOTER ==================== -->
+  <footer class="border-t divider-soft py-3 px-6 text-s muted-text" style="background-color: var(--bg-surface);">
+    <div class="w-full flex flex-wrap items-center justify-between gap-2">
       <div>
-        <strong class="secondary-text">XMUM CampusFix</strong> · Full AI Disclosure:
+        <strong class="font-display secondary-text">CampusFix</strong> ·
         <code class="md-code">gemini-decision-1</code>,
         <code class="md-code">gemini-embedding-2</code>,
-        <code class="md-code">gemini-3.5-flash-lite</code>
-        (<code class="md-code">google-genai</code>) · FastAPI, SQLite, Pillow, Tailwind CSS.
+        <code class="md-code">gemini-3.5-flash-lite</code> (<code class="md-code">google-genai</code>) · FastAPI, SQLite, Pillow, Tailwind CSS.
       </div>
-      <div class="text-emerald-700 dark:text-emerald-400 font-semibold">
-        100% Zero-PNC Compliant · MYT (UTC+8) · EXIF/GPS Auto-Stripped
-      </div>
+      <div class="text-emerald-700 dark:text-emerald-400 font-semibold">Zero-PNC · EXIF stripped</div>
     </div>
   </footer>
 
