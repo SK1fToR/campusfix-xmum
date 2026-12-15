@@ -295,6 +295,14 @@ def create_app(database: Database | None = None) -> FastAPI:
         lifespan=lifespan,
     )
 
+    @app.middleware("http")
+    async def add_static_revalidation_headers(request: Request, call_next):
+        response = await call_next(request)
+        path = request.url.path
+        if path == "/" or path in ("/static/styles.css", "/static/app.js"):
+            response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        return response
+
     @app.get("/health")
     def health() -> dict[str, Any]:
         tickets = active_db.list_tickets()
