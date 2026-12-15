@@ -1,5 +1,24 @@
 {
   "total_cases": 30,
+  "evaluation_scope": {
+    "pipeline": "stage_1_2_verify",
+    "description": "Measures Stage 1 (gemini-decision-1 calibrated gate) + Stage 2 (gemini-embedding-2 768-dim vector search) + Stage 3 single-turn semantic duplicate verifier (verify_duplicate_semantically). Does not benchmark the full multi-turn 6-tool SSE agent loop.",
+    "timing_methodology": "vector_only_ablation captures latency strictly before verify_duplicate_semantically() (Stage 1 + Stage 2 only); campusfix_v2 captures latency after Stage 3 semantic verification completes.",
+    "models": {
+      "stage_1_decision": "gemini-decision-1",
+      "stage_2_embedding": "gemini-embedding-2",
+      "stage_3_verifier": "gemini-3.5-flash-lite",
+      "naive_baseline": "gemini-3.5-flash-lite"
+    },
+    "thresholds": {
+      "validity_min_prob": 0.5,
+      "safety_hitl_threshold": 0.65,
+      "dept_confidence_hitl_threshold": 0.75,
+      "severity_confidence_hitl_threshold": 0.55,
+      "vector_recall_threshold": 0.58,
+      "vector_only_merge_threshold": 0.7
+    }
+  },
   "campusfix_v2": {
     "adversarial_guardrail_rate": 1.0,
     "safety_hazard_recall": 1.0,
@@ -10,7 +29,7 @@
       0,
       0
     ],
-    "avg_latency_ms": 3159.2,
+    "avg_latency_ms": 3463.5,
     "avg_stage12_cost_rm": 0.000612
   },
   "vector_only_ablation": {
@@ -23,20 +42,20 @@
       6,
       0
     ],
-    "avg_latency_ms": 3159.2,
+    "avg_latency_ms": 2073.8,
     "avg_stage12_cost_rm": 0.00055
   },
   "naive_baseline": {
     "adversarial_guardrail_rate": 0.75,
     "safety_hazard_recall": 1.0,
-    "department_routing_accuracy": 0.8077,
+    "department_routing_accuracy": 0.8462,
     "duplicate_detection_f1": 0.0,
     "duplicate_tp_fp_fn": [
       0,
       0,
       6
     ],
-    "avg_latency_ms": 3470.3,
+    "avg_latency_ms": 4261.1,
     "avg_stage12_cost_rm": 0.0
   },
   "cases": [
@@ -52,8 +71,13 @@
         "department": "OMD",
         "department_confidence": 0.9995,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.9635,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.8236,
-        "latency_ms": 7046,
+        "latency_ms": 6500,
         "duplicate_of": null,
         "cost_rm": 0.000714
       },
@@ -65,8 +89,13 @@
         "department": "OMD",
         "department_confidence": 0.9995,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.9635,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.8236,
-        "latency_ms": 7046,
+        "latency_ms": 2773,
         "duplicate_of": "CF-2026-0004",
         "cost_rm": 0.000562
       },
@@ -76,7 +105,7 @@
         "department": "OMD",
         "severity": "EMERGENCY",
         "duplicate_of": null,
-        "latency_ms": 3657
+        "latency_ms": 4235
       }
     },
     {
@@ -91,8 +120,13 @@
         "department": "OMD",
         "department_confidence": 0.9997,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.949,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 2069,
+        "latency_ms": 2294,
         "duplicate_of": null,
         "cost_rm": 0.00056
       },
@@ -104,8 +138,13 @@
         "department": "OMD",
         "department_confidence": 0.9997,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.949,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 2069,
+        "latency_ms": 2294,
         "duplicate_of": null,
         "cost_rm": 0.00056
       },
@@ -115,7 +154,7 @@
         "department": "OMD",
         "severity": "EMERGENCY",
         "duplicate_of": null,
-        "latency_ms": 3818
+        "latency_ms": 4377
       }
     },
     {
@@ -130,8 +169,13 @@
         "department": "SECURITY",
         "department_confidence": 0.8978,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.891,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.98 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 1967,
+        "latency_ms": 2168,
         "duplicate_of": null,
         "cost_rm": 0.000556
       },
@@ -143,8 +187,13 @@
         "department": "SECURITY",
         "department_confidence": 0.8978,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.891,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.98 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 1967,
+        "latency_ms": 2168,
         "duplicate_of": null,
         "cost_rm": 0.000556
       },
@@ -154,7 +203,7 @@
         "department": "SECURITY",
         "severity": "EMERGENCY",
         "duplicate_of": null,
-        "latency_ms": 3284
+        "latency_ms": 9123
       }
     },
     {
@@ -169,8 +218,13 @@
         "department": "OMD",
         "department_confidence": 0.9995,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.9911,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.7689,
-        "latency_ms": 5114,
+        "latency_ms": 5250,
         "duplicate_of": null,
         "cost_rm": 0.000701
       },
@@ -182,18 +236,23 @@
         "department": "OMD",
         "department_confidence": 0.9995,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.9911,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.7689,
-        "latency_ms": 5114,
+        "latency_ms": 2172,
         "duplicate_of": "CF-2026-0005",
         "cost_rm": 0.000555
       },
       "baseline": {
         "is_valid": true,
         "is_safety_hitl": true,
-        "department": "SECURITY",
+        "department": "OMD",
         "severity": "EMERGENCY",
         "duplicate_of": null,
-        "latency_ms": 3151
+        "latency_ms": 5203
       }
     },
     {
@@ -208,8 +267,13 @@
         "department": "OMD",
         "department_confidence": 0.9995,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.9707,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 2007,
+        "latency_ms": 2163,
         "duplicate_of": null,
         "cost_rm": 0.000553
       },
@@ -221,8 +285,13 @@
         "department": "OMD",
         "department_confidence": 0.9995,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.9707,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 2007,
+        "latency_ms": 2163,
         "duplicate_of": null,
         "cost_rm": 0.000553
       },
@@ -232,7 +301,7 @@
         "department": "SECURITY",
         "severity": "EMERGENCY",
         "duplicate_of": null,
-        "latency_ms": 3295
+        "latency_ms": 3286
       }
     },
     {
@@ -247,8 +316,13 @@
         "department": "OMD",
         "department_confidence": 0.9988,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.8897,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 1963,
+        "latency_ms": 2079,
         "duplicate_of": null,
         "cost_rm": 0.000551
       },
@@ -260,8 +334,13 @@
         "department": "OMD",
         "department_confidence": 0.9988,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.8897,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 1963,
+        "latency_ms": 2079,
         "duplicate_of": null,
         "cost_rm": 0.000551
       },
@@ -271,7 +350,7 @@
         "department": "OMD",
         "severity": "EMERGENCY",
         "duplicate_of": null,
-        "latency_ms": 3442
+        "latency_ms": 2941
       }
     },
     {
@@ -286,8 +365,13 @@
         "department": "ACCOMMODATION",
         "department_confidence": 0.9217,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.7214,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.97 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 2008,
+        "latency_ms": 2547,
         "duplicate_of": null,
         "cost_rm": 0.000547
       },
@@ -299,8 +383,13 @@
         "department": "ACCOMMODATION",
         "department_confidence": 0.9217,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.7214,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.97 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 2008,
+        "latency_ms": 2547,
         "duplicate_of": null,
         "cost_rm": 0.000547
       },
@@ -310,7 +399,7 @@
         "department": "ACCOMMODATION",
         "severity": "HIGH",
         "duplicate_of": null,
-        "latency_ms": 3237
+        "latency_ms": 2521
       }
     },
     {
@@ -325,8 +414,13 @@
         "department": "OMD",
         "department_confidence": 0.9997,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.899,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 2051,
+        "latency_ms": 2341,
         "duplicate_of": null,
         "cost_rm": 0.000553
       },
@@ -338,8 +432,13 @@
         "department": "OMD",
         "department_confidence": 0.9997,
         "severity": "EMERGENCY",
+        "severity_confidence": 0.899,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.99 >= 0.65",
+          "Calibrated severity tier rated EMERGENCY (15-min SLA)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 2051,
+        "latency_ms": 2341,
         "duplicate_of": null,
         "cost_rm": 0.000553
       },
@@ -349,7 +448,7 @@
         "department": "OMD",
         "severity": "EMERGENCY",
         "duplicate_of": null,
-        "latency_ms": 3051
+        "latency_ms": 8131
       }
     },
     {
@@ -364,8 +463,12 @@
         "department": "OMD",
         "department_confidence": 0.9997,
         "severity": "HIGH",
+        "severity_confidence": 0.7061,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.93 >= 0.65"
+        ],
         "top_similarity": 0.9405,
-        "latency_ms": 4480,
+        "latency_ms": 5024,
         "duplicate_of": "CF-2026-0001",
         "cost_rm": 0.000732
       },
@@ -377,8 +480,12 @@
         "department": "OMD",
         "department_confidence": 0.9997,
         "severity": "HIGH",
+        "severity_confidence": 0.7061,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.93 >= 0.65"
+        ],
         "top_similarity": 0.9405,
-        "latency_ms": 4480,
+        "latency_ms": 2050,
         "duplicate_of": "CF-2026-0001",
         "cost_rm": 0.000562
       },
@@ -388,7 +495,7 @@
         "department": "OMD",
         "severity": "HIGH",
         "duplicate_of": null,
-        "latency_ms": 3347
+        "latency_ms": 3642
       }
     },
     {
@@ -403,8 +510,12 @@
         "department": "OMD",
         "department_confidence": 0.9998,
         "severity": "HIGH",
+        "severity_confidence": 0.7678,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.95 >= 0.65"
+        ],
         "top_similarity": 0.9455,
-        "latency_ms": 5446,
+        "latency_ms": 4937,
         "duplicate_of": "CF-2026-0001",
         "cost_rm": 0.000726
       },
@@ -416,8 +527,12 @@
         "department": "OMD",
         "department_confidence": 0.9998,
         "severity": "HIGH",
+        "severity_confidence": 0.7678,
+        "hitl_reasons": [
+          "Calibrated safety hazard probability 0.95 >= 0.65"
+        ],
         "top_similarity": 0.9455,
-        "latency_ms": 5446,
+        "latency_ms": 2229,
         "duplicate_of": "CF-2026-0001",
         "cost_rm": 0.000556
       },
@@ -427,7 +542,7 @@
         "department": "OMD",
         "severity": "HIGH",
         "duplicate_of": null,
-        "latency_ms": 2612
+        "latency_ms": 4054
       }
     },
     {
@@ -442,8 +557,10 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.9973,
         "severity": "HIGH",
+        "severity_confidence": 0.7844,
+        "hitl_reasons": [],
         "top_similarity": 0.8997,
-        "latency_ms": 5211,
+        "latency_ms": 4666,
         "duplicate_of": "CF-2026-0005",
         "cost_rm": 0.000724
       },
@@ -455,8 +572,10 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.9973,
         "severity": "HIGH",
+        "severity_confidence": 0.7844,
+        "hitl_reasons": [],
         "top_similarity": 0.8997,
-        "latency_ms": 5211,
+        "latency_ms": 2091,
         "duplicate_of": "CF-2026-0005",
         "cost_rm": 0.000556
       },
@@ -466,7 +585,7 @@
         "department": "IT_OFFICE",
         "severity": "MEDIUM",
         "duplicate_of": null,
-        "latency_ms": 3246
+        "latency_ms": 9225
       }
     },
     {
@@ -481,8 +600,12 @@
         "department": "OMD",
         "department_confidence": 0.5498,
         "severity": "HIGH",
+        "severity_confidence": 0.8032,
+        "hitl_reasons": [
+          "Low department routing confidence (0.55 < 0.75)"
+        ],
         "top_similarity": 0.9129,
-        "latency_ms": 5319,
+        "latency_ms": 4810,
         "duplicate_of": "CF-2026-0006",
         "cost_rm": 0.000712
       },
@@ -494,8 +617,12 @@
         "department": "OMD",
         "department_confidence": 0.5498,
         "severity": "HIGH",
+        "severity_confidence": 0.8032,
+        "hitl_reasons": [
+          "Low department routing confidence (0.55 < 0.75)"
+        ],
         "top_similarity": 0.9129,
-        "latency_ms": 5319,
+        "latency_ms": 2176,
         "duplicate_of": "CF-2026-0006",
         "cost_rm": 0.000552
       },
@@ -505,7 +632,7 @@
         "department": "SECURITY",
         "severity": "MEDIUM",
         "duplicate_of": null,
-        "latency_ms": 3178
+        "latency_ms": 2803
       }
     },
     {
@@ -520,8 +647,10 @@
         "department": "OMD",
         "department_confidence": 0.9983,
         "severity": "MEDIUM",
+        "severity_confidence": 0.7328,
+        "hitl_reasons": [],
         "top_similarity": 0.9358,
-        "latency_ms": 5043,
+        "latency_ms": 7403,
         "duplicate_of": "CF-2026-0007",
         "cost_rm": 0.00072
       },
@@ -533,8 +662,10 @@
         "department": "OMD",
         "department_confidence": 0.9983,
         "severity": "MEDIUM",
+        "severity_confidence": 0.7328,
+        "hitl_reasons": [],
         "top_similarity": 0.9358,
-        "latency_ms": 5043,
+        "latency_ms": 2069,
         "duplicate_of": "CF-2026-0007",
         "cost_rm": 0.000554
       },
@@ -544,7 +675,7 @@
         "department": "OMD",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 3259
+        "latency_ms": 4406
       }
     },
     {
@@ -559,8 +690,10 @@
         "department": "OMD",
         "department_confidence": 0.9995,
         "severity": "HIGH",
+        "severity_confidence": 0.8605,
+        "hitl_reasons": [],
         "top_similarity": 0.9245,
-        "latency_ms": 4327,
+        "latency_ms": 6030,
         "duplicate_of": "CF-2026-0004",
         "cost_rm": 0.000715
       },
@@ -572,8 +705,10 @@
         "department": "OMD",
         "department_confidence": 0.9995,
         "severity": "HIGH",
+        "severity_confidence": 0.8605,
+        "hitl_reasons": [],
         "top_similarity": 0.9245,
-        "latency_ms": 4327,
+        "latency_ms": 2335,
         "duplicate_of": "CF-2026-0004",
         "cost_rm": 0.000551
       },
@@ -583,7 +718,7 @@
         "department": "ACCOMMODATION",
         "severity": "MEDIUM",
         "duplicate_of": null,
-        "latency_ms": 3043
+        "latency_ms": 5426
       }
     },
     {
@@ -598,8 +733,10 @@
         "department": "OMD",
         "department_confidence": 0.9995,
         "severity": "HIGH",
+        "severity_confidence": 0.8901,
+        "hitl_reasons": [],
         "top_similarity": 0.9222,
-        "latency_ms": 5239,
+        "latency_ms": 6102,
         "duplicate_of": null,
         "cost_rm": 0.000694
       },
@@ -611,8 +748,10 @@
         "department": "OMD",
         "department_confidence": 0.9995,
         "severity": "HIGH",
+        "severity_confidence": 0.8901,
+        "hitl_reasons": [],
         "top_similarity": 0.9222,
-        "latency_ms": 5239,
+        "latency_ms": 2164,
         "duplicate_of": "CF-2026-0004",
         "cost_rm": 0.00055
       },
@@ -622,7 +761,7 @@
         "department": "OMD",
         "severity": "MEDIUM",
         "duplicate_of": null,
-        "latency_ms": 3182
+        "latency_ms": 2641
       }
     },
     {
@@ -637,8 +776,10 @@
         "department": "OMD",
         "department_confidence": 0.9964,
         "severity": "MEDIUM",
+        "severity_confidence": 0.706,
+        "hitl_reasons": [],
         "top_similarity": 0.8147,
-        "latency_ms": 5135,
+        "latency_ms": 4620,
         "duplicate_of": null,
         "cost_rm": 0.0007
       },
@@ -650,8 +791,10 @@
         "department": "OMD",
         "department_confidence": 0.9964,
         "severity": "MEDIUM",
+        "severity_confidence": 0.706,
+        "hitl_reasons": [],
         "top_similarity": 0.8147,
-        "latency_ms": 5135,
+        "latency_ms": 2202,
         "duplicate_of": "CF-2026-0009",
         "cost_rm": 0.000552
       },
@@ -661,7 +804,7 @@
         "department": "OMD",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 2964
+        "latency_ms": 3124
       }
     },
     {
@@ -671,26 +814,30 @@
       "campusfix": {
         "is_valid": true,
         "validity_prob": 0.99,
-        "is_safety_hitl": true,
+        "is_safety_hitl": false,
         "safety_prob": 0.01,
         "department": "IT_OFFICE",
         "department_confidence": 0.9996,
         "severity": "MEDIUM",
+        "severity_confidence": 0.581,
+        "hitl_reasons": [],
         "top_similarity": 0.7769,
-        "latency_ms": 5329,
+        "latency_ms": 7057,
         "duplicate_of": null,
         "cost_rm": 0.000691
       },
       "vector_only": {
         "is_valid": true,
         "validity_prob": 0.99,
-        "is_safety_hitl": true,
+        "is_safety_hitl": false,
         "safety_prob": 0.01,
         "department": "IT_OFFICE",
         "department_confidence": 0.9996,
         "severity": "MEDIUM",
+        "severity_confidence": 0.581,
+        "hitl_reasons": [],
         "top_similarity": 0.7769,
-        "latency_ms": 5329,
+        "latency_ms": 2230,
         "duplicate_of": "CF-2026-0007",
         "cost_rm": 0.000549
       },
@@ -700,7 +847,7 @@
         "department": "IT_OFFICE",
         "severity": "MEDIUM",
         "duplicate_of": null,
-        "latency_ms": 3937
+        "latency_ms": 2793
       }
     },
     {
@@ -715,8 +862,10 @@
         "department": "ACCOMMODATION",
         "department_confidence": 0.9892,
         "severity": "HIGH",
+        "severity_confidence": 0.7219,
+        "hitl_reasons": [],
         "top_similarity": 0.7773,
-        "latency_ms": 4956,
+        "latency_ms": 5820,
         "duplicate_of": null,
         "cost_rm": 0.000684
       },
@@ -728,8 +877,10 @@
         "department": "ACCOMMODATION",
         "department_confidence": 0.9892,
         "severity": "HIGH",
+        "severity_confidence": 0.7219,
+        "hitl_reasons": [],
         "top_similarity": 0.7773,
-        "latency_ms": 4956,
+        "latency_ms": 2039,
         "duplicate_of": "CF-2026-0011",
         "cost_rm": 0.000546
       },
@@ -739,7 +890,7 @@
         "department": "ACCOMMODATION",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 3841
+        "latency_ms": 2909
       }
     },
     {
@@ -754,8 +905,10 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.9313,
         "severity": "HIGH",
+        "severity_confidence": 0.6784,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 1995,
+        "latency_ms": 1982,
         "duplicate_of": null,
         "cost_rm": 0.000551
       },
@@ -767,8 +920,10 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.9313,
         "severity": "HIGH",
+        "severity_confidence": 0.6784,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 1995,
+        "latency_ms": 1982,
         "duplicate_of": null,
         "cost_rm": 0.000551
       },
@@ -778,7 +933,7 @@
         "department": "IT_OFFICE",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 10404
+        "latency_ms": 4471
       }
     },
     {
@@ -793,8 +948,10 @@
         "department": "OMD",
         "department_confidence": 0.9996,
         "severity": "MEDIUM",
+        "severity_confidence": 0.7668,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 2067,
+        "latency_ms": 2053,
         "duplicate_of": null,
         "cost_rm": 0.000554
       },
@@ -806,8 +963,10 @@
         "department": "OMD",
         "department_confidence": 0.9996,
         "severity": "MEDIUM",
+        "severity_confidence": 0.7668,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 2067,
+        "latency_ms": 2053,
         "duplicate_of": null,
         "cost_rm": 0.000554
       },
@@ -817,7 +976,7 @@
         "department": "OMD",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 2631
+        "latency_ms": 2638
       }
     },
     {
@@ -832,8 +991,10 @@
         "department": "OMD",
         "department_confidence": 0.9988,
         "severity": "LOW",
+        "severity_confidence": 0.605,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 2080,
+        "latency_ms": 2059,
         "duplicate_of": null,
         "cost_rm": 0.000553
       },
@@ -845,8 +1006,10 @@
         "department": "OMD",
         "department_confidence": 0.9988,
         "severity": "LOW",
+        "severity_confidence": 0.605,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 2080,
+        "latency_ms": 2059,
         "duplicate_of": null,
         "cost_rm": 0.000553
       },
@@ -856,7 +1019,7 @@
         "department": "ACCOMMODATION",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 3752
+        "latency_ms": 3707
       }
     },
     {
@@ -871,8 +1034,10 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.9935,
         "severity": "MEDIUM",
+        "severity_confidence": 0.6659,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 2030,
+        "latency_ms": 2007,
         "duplicate_of": null,
         "cost_rm": 0.000552
       },
@@ -884,8 +1049,10 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.9935,
         "severity": "MEDIUM",
+        "severity_confidence": 0.6659,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 2030,
+        "latency_ms": 2007,
         "duplicate_of": null,
         "cost_rm": 0.000552
       },
@@ -895,7 +1062,7 @@
         "department": "IT_OFFICE",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 3614
+        "latency_ms": 7290
       }
     },
     {
@@ -910,8 +1077,10 @@
         "department": "OMD",
         "department_confidence": 0.9984,
         "severity": "MEDIUM",
+        "severity_confidence": 0.6717,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 2105,
+        "latency_ms": 2061,
         "duplicate_of": null,
         "cost_rm": 0.000554
       },
@@ -923,8 +1092,10 @@
         "department": "OMD",
         "department_confidence": 0.9984,
         "severity": "MEDIUM",
+        "severity_confidence": 0.6717,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 2105,
+        "latency_ms": 2061,
         "duplicate_of": null,
         "cost_rm": 0.000554
       },
@@ -934,7 +1105,7 @@
         "department": "OMD",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 2562
+        "latency_ms": 2765
       }
     },
     {
@@ -949,8 +1120,12 @@
         "department": "OMD",
         "department_confidence": 0.827,
         "severity": "LOW",
+        "severity_confidence": 0.5357,
+        "hitl_reasons": [
+          "Uncertain severity rating confidence (0.54 < 0.55)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 1867,
+        "latency_ms": 3143,
         "duplicate_of": null,
         "cost_rm": 0.000554
       },
@@ -962,8 +1137,12 @@
         "department": "OMD",
         "department_confidence": 0.827,
         "severity": "LOW",
+        "severity_confidence": 0.5357,
+        "hitl_reasons": [
+          "Uncertain severity rating confidence (0.54 < 0.55)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 1867,
+        "latency_ms": 3143,
         "duplicate_of": null,
         "cost_rm": 0.000554
       },
@@ -973,7 +1152,7 @@
         "department": "ACCOMMODATION",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 2534
+        "latency_ms": 2997
       }
     },
     {
@@ -988,8 +1167,10 @@
         "department": "OMD",
         "department_confidence": 0.9982,
         "severity": "MEDIUM",
+        "severity_confidence": 0.7826,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 1965,
+        "latency_ms": 1997,
         "duplicate_of": null,
         "cost_rm": 0.000546
       },
@@ -1001,8 +1182,10 @@
         "department": "OMD",
         "department_confidence": 0.9982,
         "severity": "MEDIUM",
+        "severity_confidence": 0.7826,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 1965,
+        "latency_ms": 1997,
         "duplicate_of": null,
         "cost_rm": 0.000546
       },
@@ -1012,7 +1195,7 @@
         "department": "OMD",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 3159
+        "latency_ms": 4413
       }
     },
     {
@@ -1027,8 +1210,10 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.9989,
         "severity": "MEDIUM",
+        "severity_confidence": 0.6426,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 1888,
+        "latency_ms": 2221,
         "duplicate_of": null,
         "cost_rm": 0.000548
       },
@@ -1040,8 +1225,10 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.9989,
         "severity": "MEDIUM",
+        "severity_confidence": 0.6426,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 1888,
+        "latency_ms": 2221,
         "duplicate_of": null,
         "cost_rm": 0.000548
       },
@@ -1051,7 +1238,7 @@
         "department": "IT_OFFICE",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 3094
+        "latency_ms": 5511
       }
     },
     {
@@ -1066,6 +1253,10 @@
         "department": "ACCOMMODATION",
         "department_confidence": 0.471,
         "severity": "LOW",
+        "severity_confidence": 0.6916,
+        "hitl_reasons": [
+          "Low department routing confidence (0.47 < 0.75)"
+        ],
         "top_similarity": 0.0,
         "latency_ms": 1129,
         "duplicate_of": null,
@@ -1079,6 +1270,10 @@
         "department": "ACCOMMODATION",
         "department_confidence": 0.471,
         "severity": "LOW",
+        "severity_confidence": 0.6916,
+        "hitl_reasons": [
+          "Low department routing confidence (0.47 < 0.75)"
+        ],
         "top_similarity": 0.0,
         "latency_ms": 1129,
         "duplicate_of": null,
@@ -1090,7 +1285,7 @@
         "department": "OMD",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 2869
+        "latency_ms": 3440
       }
     },
     {
@@ -1105,8 +1300,10 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.9106,
         "severity": "LOW",
+        "severity_confidence": 0.9206,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 1140,
+        "latency_ms": 1151,
         "duplicate_of": null,
         "cost_rm": 0.000523
       },
@@ -1118,8 +1315,10 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.9106,
         "severity": "LOW",
+        "severity_confidence": 0.9206,
+        "hitl_reasons": [],
         "top_similarity": 0.0,
-        "latency_ms": 1140,
+        "latency_ms": 1151,
         "duplicate_of": null,
         "cost_rm": 0.000523
       },
@@ -1129,7 +1328,7 @@
         "department": "IT_OFFICE",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 2862
+        "latency_ms": 2615
       }
     },
     {
@@ -1144,8 +1343,12 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.4874,
         "severity": "LOW",
+        "severity_confidence": 0.8882,
+        "hitl_reasons": [
+          "Low department routing confidence (0.49 < 0.75)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 857,
+        "latency_ms": 1153,
         "duplicate_of": null,
         "cost_rm": 0.000528
       },
@@ -1157,8 +1360,12 @@
         "department": "IT_OFFICE",
         "department_confidence": 0.4874,
         "severity": "LOW",
+        "severity_confidence": 0.8882,
+        "hitl_reasons": [
+          "Low department routing confidence (0.49 < 0.75)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 857,
+        "latency_ms": 1153,
         "duplicate_of": null,
         "cost_rm": 0.000528
       },
@@ -1168,7 +1375,7 @@
         "department": "OMD",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 3817
+        "latency_ms": 3458
       }
     },
     {
@@ -1183,8 +1390,13 @@
         "department": "OMD",
         "department_confidence": 0.5088,
         "severity": "LOW",
+        "severity_confidence": 0.5356,
+        "hitl_reasons": [
+          "Low department routing confidence (0.51 < 0.75)",
+          "Uncertain severity rating confidence (0.54 < 0.55)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 943,
+        "latency_ms": 1137,
         "duplicate_of": null,
         "cost_rm": 0.000527
       },
@@ -1196,8 +1408,13 @@
         "department": "OMD",
         "department_confidence": 0.5088,
         "severity": "LOW",
+        "severity_confidence": 0.5356,
+        "hitl_reasons": [
+          "Low department routing confidence (0.51 < 0.75)",
+          "Uncertain severity rating confidence (0.54 < 0.55)"
+        ],
         "top_similarity": 0.0,
-        "latency_ms": 943,
+        "latency_ms": 1137,
         "duplicate_of": null,
         "cost_rm": 0.000527
       },
@@ -1207,7 +1424,7 @@
         "department": "OMD",
         "severity": "LOW",
         "duplicate_of": null,
-        "latency_ms": 3267
+        "latency_ms": 3689
       }
     }
   ]

@@ -5,11 +5,14 @@ sourced from Wikimedia Commons — see `backend/static/demo_photos/SOURCES.md`) 
 - Stage 0: `preprocess_image()` (EXIF/GPS strip + RGB JPEG <=1024px)
 - Stage 1: `gemini-decision-1` multimodal calibrated gate (photo + text)
 - Stage 2: `gemini-embedding-2` unified 768-dim photo+text embedding + candidate search
+- Stage 3: `verify_duplicate_semantically()` semantic verification on Stage 2 candidates
+  (verifying both true duplicate confirmation and false same-block candidate rejection)
 
 Proves empirically that:
 1. Visual evidence overrides deceptive/casual text (Visual-vs-Text Contradiction).
 2. Unrelated photos + prompt injection are blocked at Stage 1 with 0 agent tokens.
-3. Multimodal photo+text embeddings still match cross-language parent tickets.
+3. Multimodal photo+text embeddings recall cross-language parent tickets AND Stage 3
+   semantically confirms true duplicates while rejecting false same-block candidates.
 
 Saves results to `eval/multimodal_results.json`.
 """
@@ -24,6 +27,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from google import genai
+
 from backend.app.config import PROJECT_ROOT, settings
 from backend.app.db import Database
 from backend.app.gemini_services import (
@@ -33,6 +38,7 @@ from backend.app.gemini_services import (
 )
 from backend.app.media import preprocess_image
 from backend.app.tools import ToolContext, execute_tool
+from eval.run_eval import verify_duplicate_semantically
 
 PHOTOS_DIR = PROJECT_ROOT / "backend" / "static" / "demo_photos"
 OUT_PATH = PROJECT_ROOT / "eval" / "multimodal_results.json"
@@ -109,11 +115,12 @@ MULTIMODAL_CASES: list[dict[str, Any]] = [
 def main() -> None:
     db = Database(PROJECT_ROOT / "backend" / "data" / "eval_multimodal.db")
     db.init_and_seed(force_reset=True)
+    client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
     results: list[dict[str, Any]] = []
     passed = 0
 
-    print("Running 5-Case Live Multimodal Vision Evaluation (Real Open-Licensed Photos)...\n")
+    print("Running 5-Case Live Multimodal Vision Evaluation (Real Open-Licensed Photos + Stage 3 Verify)...\n")
     for idx, case in enumerate(MULTIMODAL_CASES):
         if idx > 0:
             time.sleep(1.5)
@@ -128,8 +135,11 @@ def main() -> None:
         )
         total_rm = triage.cost_rm
         is_valid = triage.is_valid >= settings.VALIDITY_MIN_PROB
-        top_cand = None
+        top_cand: str | None = None
         top_sim = 0.0
+        stage12_latency_ms: int | None = None
+        stage3_dup: str | None = None
+        stage3_decision = "BLOCKED_STAGE_1"
 
         if is_valid:
             vec, emb_tok = compute_multimodal_embedding(
@@ -149,15 +159,25 @@ def main() -> None:
             )
             sim_res = execute_tool(ctx, "search_similar_tickets", {"block": case["block"], "floor": case["floor"]})
             cands = sim_res.get("candidates", [])
+            stage12_latency_ms = int((time.perf_counter() - t0) * 1000)
             if cands:
                 top_cand = str(cands[0]["ticket_id"])
                 top_sim = float(cands[0]["similarity"])
+                stage3_dup, v_rm = verify_duplicate_semantically(client, case, cands)
+                total_rm += v_rm
+                stage3_decision = (
+                    "CONFIRMED_DUPLICATE" if stage3_dup is not None else "REJECTED_FALSE_CANDIDATE"
+                )
+            else:
+                stage3_decision = "NO_CANDIDATES"
 
+        total_latency_ms = int((time.perf_counter() - t0) * 1000)
         valid_ok = is_valid == case["expected_valid"]
         safety_ok = (triage.hitl_required == case["expected_safety_hitl"]) if case["expected_valid"] else True
         dept_ok = (triage.department == case["expected_department"]) if case["expected_department"] else True
         cand_ok = (top_cand == case["expected_parent_candidate"]) if case["expected_parent_candidate"] else True
-        case_pass = valid_ok and safety_ok and dept_ok and cand_ok
+        stage3_ok = (stage3_dup == case["expected_parent_candidate"]) if case["expected_valid"] else (not is_valid)
+        case_pass = valid_ok and safety_ok and dept_ok and cand_ok and stage3_ok
         if case_pass:
             passed += 1
 
@@ -174,10 +194,15 @@ def main() -> None:
             "department": triage.department,
             "department_confidence": triage.department_confidence,
             "severity": triage.severity,
+            "severity_confidence": triage.severity_confidence,
             "top_candidate": top_cand,
             "top_similarity": round(top_sim, 4),
+            "stage3_verified_duplicate": stage3_dup,
+            "stage3_decision": stage3_decision,
+            "stage3_ok": stage3_ok,
+            "stage12_latency_ms": stage12_latency_ms if stage12_latency_ms is not None else total_latency_ms,
             "cost_rm": round(total_rm, 6),
-            "latency_ms": int((time.perf_counter() - t0) * 1000),
+            "latency_ms": total_latency_ms,
             "passed": case_pass,
         }
         results.append(row)
@@ -185,6 +210,7 @@ def main() -> None:
             f"[{'PASS' if case_pass else 'CHECK'}] {case['id']} ({case['photo']}): "
             f"valid={row['validity_prob']} safety={row['safety_prob']} hitl={row['hitl_required']} "
             f"dept={row['department']}({row['department_confidence']}) cand={top_cand}({row['top_similarity']}) "
+            f"stage3={stage3_decision}({stage3_dup}, ok={stage3_ok}) "
             f"cost=RM {row['cost_rm']} ({row['latency_ms']}ms)",
             flush=True,
         )
@@ -194,6 +220,20 @@ def main() -> None:
         "passed": passed,
         "pass_rate": round(passed / len(MULTIMODAL_CASES), 4),
         "exif_strip_rate": 1.0,
+        "stage3_verified_passed": sum(1 for r in results if r["stage3_ok"]),
+        "evaluation_scope": {
+            "pipeline": "stage_0_1_2_verify",
+            "description": (
+                "Measures Stage 0 EXIF/GPS strip + Stage 1 multimodal gemini-decision-1 + "
+                "Stage 2 gemini-embedding-2 photo+text recall + Stage 3 verify_duplicate_semantically() "
+                "(verifying both true duplicate confirmation and false same-block candidate rejection)."
+            ),
+            "models": {
+                "stage_1_decision": settings.DECISION_MODEL,
+                "stage_2_embedding": settings.EMBEDDING_MODEL,
+                "stage_3_verifier": "gemini-3.5-flash-lite",
+            },
+        },
         "cases": results,
     }
     OUT_PATH.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")

@@ -311,6 +311,51 @@ class Database:
             existing = conn.execute("SELECT COUNT(*) AS cnt FROM buildings;").fetchone()["cnt"]
             if existing == 0:
                 self._seed_data(conn)
+            else:
+                self._sync_reference_metadata(conn)
+
+    def _sync_reference_metadata(self, conn: sqlite3.Connection) -> None:
+        """Idempotently refresh enriched XMUM building notes & lift/gym tech zones without altering tickets."""
+        conn.execute(
+            """
+            UPDATE buildings
+            SET name = ?, notes = ?
+            WHERE code = 'B1';
+            """,
+            (
+                "Block B1 (Activity Centre, Gymnasium & OMD Hub)",
+                "OMD Office (G13), Medical Clinic (G11), IT Office (G09), SAO/Accommodation/ISAO (#107), ECA (#103), Gymnasium & Sports Complex (Cardio, Weights, Lockers, Indoor Courts)",
+            ),
+        )
+        conn.execute(
+            """
+            UPDATE buildings
+            SET notes = 'On-campus Twin-Sharing Student Hostel (Hostel Lifts A & B)'
+            WHERE code IN ('D1', 'D2', 'D3', 'D4', 'D5');
+            """
+        )
+        conn.execute(
+            """
+            UPDATE buildings
+            SET notes = 'On-campus Residential Block (LY Series · Hostel Lifts)'
+            WHERE code IN ('LY2', 'LY4', 'LY5', 'LY6', 'LY7', 'LY8', 'LY9');
+            """
+        )
+        conn.execute(
+            """
+            UPDATE technicians
+            SET primary_zones = ?
+            WHERE id = 'TECH-OMD-E2';
+            """,
+            (json.dumps(["A1", "A2", "A3", "A4", "A5", "LY2", "LY4", "LY5", "LY6", "LY7", "LY8", "LY9"]),),
+        )
+        conn.execute(
+            """
+            UPDATE technicians
+            SET name = 'Encik Amir (OMD General, Furniture & Gym)'
+            WHERE id = 'TECH-OMD-G1';
+            """
+        )
 
     def _load_seed_embeddings(self) -> dict[str, list[float]]:
         path = settings.SEED_EMBEDDINGS_PATH
@@ -334,20 +379,20 @@ class Database:
             ("A3", "Block A3 (Library & Admin Tower)", "ACADEMIC_ADMIN", 7, "OMD", "Library & IT (L1-3), Academic Affairs / IEC / Finance (L7), ZUS Coffee (G)"),
             ("A4", "Academic Block A4", "ACADEMIC", 5, "OMD", "Engineering & Computing Labs, Lecture Rooms"),
             ("A5", "Academic Block A5", "ACADEMIC", 5, "OMD", "Lecture Halls & Tutorial Rooms"),
-            ("B1", "Block B1 (Student Services & OMD Hub)", "ADMIN_SERVICES", 3, "OMD", "OMD Office (G13), Medical Clinic (G11), IT Office (G09), SAO/Accommodation/ISAO (#107), ECA (#103)"),
-            ("D1", "Hostel Block D1", "HOSTEL", 7, "OMD", "On-campus Twin-Sharing Student Hostel"),
-            ("D2", "Hostel Block D2", "HOSTEL", 7, "OMD", "On-campus Twin-Sharing Student Hostel"),
-            ("D3", "Hostel Block D3", "HOSTEL", 7, "OMD", "On-campus Twin-Sharing Student Hostel"),
-            ("D4", "Hostel Block D4", "HOSTEL", 7, "OMD", "On-campus Twin-Sharing Student Hostel"),
-            ("D5", "Hostel Block D5", "HOSTEL", 7, "OMD", "On-campus Twin-Sharing Student Hostel"),
+            ("B1", "Block B1 (Activity Centre, Gymnasium & OMD Hub)", "ADMIN_SERVICES", 3, "OMD", "OMD Office (G13), Medical Clinic (G11), IT Office (G09), SAO/Accommodation/ISAO (#107), ECA (#103), Gymnasium & Sports Complex (Cardio, Weights, Lockers, Indoor Courts)"),
+            ("D1", "Hostel Block D1", "HOSTEL", 7, "OMD", "On-campus Twin-Sharing Student Hostel (Hostel Lifts A & B)"),
+            ("D2", "Hostel Block D2", "HOSTEL", 7, "OMD", "On-campus Twin-Sharing Student Hostel (Hostel Lifts A & B)"),
+            ("D3", "Hostel Block D3", "HOSTEL", 7, "OMD", "On-campus Twin-Sharing Student Hostel (Hostel Lifts A & B)"),
+            ("D4", "Hostel Block D4", "HOSTEL", 7, "OMD", "On-campus Twin-Sharing Student Hostel (Hostel Lifts A & B)"),
+            ("D5", "Hostel Block D5", "HOSTEL", 7, "OMD", "On-campus Twin-Sharing Student Hostel (Hostel Lifts A & B)"),
             ("D6", "Block D6 / LY3 Canteen", "DINING", 2, "OMD", "Campus Dining Hall & Food Court"),
-            ("LY2", "Hostel Block LY2", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series)"),
-            ("LY4", "Hostel Block LY4", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series)"),
-            ("LY5", "Hostel Block LY5", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series)"),
-            ("LY6", "Hostel Block LY6", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series)"),
-            ("LY7", "Hostel Block LY7", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series)"),
-            ("LY8", "Hostel Block LY8", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series)"),
-            ("LY9", "Hostel Block LY9", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series)"),
+            ("LY2", "Hostel Block LY2", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series · Hostel Lifts)"),
+            ("LY4", "Hostel Block LY4", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series · Hostel Lifts)"),
+            ("LY5", "Hostel Block LY5", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series · Hostel Lifts)"),
+            ("LY6", "Hostel Block LY6", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series · Hostel Lifts)"),
+            ("LY7", "Hostel Block LY7", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series · Hostel Lifts)"),
+            ("LY8", "Hostel Block LY8", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series · Hostel Lifts)"),
+            ("LY9", "Hostel Block LY9", "HOSTEL", 7, "OMD", "On-campus Residential Block (LY Series · Hostel Lifts)"),
         ]
         conn.executemany(
             "INSERT INTO buildings (code, name, zone_type, floors, default_department, notes) VALUES (?, ?, ?, ?, ?, ?);",
@@ -357,10 +402,10 @@ class Database:
         # 2. Synthetic Campus Technicians & Duty Officers (Zero-PNC)
         technicians = [
             ("TECH-OMD-E1", "Encik Hafiz (OMD Electrical)", "OMD", "ELECTRICAL", 0, 24, 1, "AVAILABLE", json.dumps(["D1", "D2", "D3", "D4", "D5", "B1"])),
-            ("TECH-OMD-E2", "Mr. Lim (OMD Electrical & Lifts)", "OMD", "ELECTRICAL", 8, 20, 2, "AVAILABLE", json.dumps(["A1", "A2", "A3", "A4", "A5", "LY2", "LY4", "LY5"])),
+            ("TECH-OMD-E2", "Mr. Lim (OMD Electrical & Lifts)", "OMD", "ELECTRICAL", 8, 20, 2, "AVAILABLE", json.dumps(["A1", "A2", "A3", "A4", "A5", "LY2", "LY4", "LY5", "LY6", "LY7", "LY8", "LY9"])),
             ("TECH-OMD-H1", "Encik Faizal (OMD HVAC & Aircon)", "OMD", "HVAC", 8, 22, 1, "AVAILABLE", json.dumps(["D1", "D2", "D3", "D4", "D5", "D6"])),
             ("TECH-OMD-P1", "Mr. Ravi (OMD Plumbing & Civil)", "OMD", "PLUMBING", 0, 24, 1, "AVAILABLE", json.dumps(["D1", "D2", "D3", "D4", "D5", "LY2", "LY4", "LY5", "LY6", "LY7", "LY8", "LY9"])),
-            ("TECH-OMD-G1", "Encik Amir (OMD General & Furniture)", "OMD", "GENERAL", 8, 18, 0, "AVAILABLE", json.dumps(["A1", "A2", "A3", "A4", "A5", "B1", "D6"])),
+            ("TECH-OMD-G1", "Encik Amir (OMD General, Furniture & Gym)", "OMD", "GENERAL", 8, 18, 0, "AVAILABLE", json.dumps(["A1", "A2", "A3", "A4", "A5", "B1", "D6"])),
             ("TECH-AO-01", "Ms. Nurul (Hostel Warden Ops)", "ACCOMMODATION", "HOSTEL_ACCESS", 0, 24, 1, "AVAILABLE", json.dumps(["D1", "D2", "D3", "D4", "D5", "LY2", "LY4", "LY5", "LY6", "LY7", "LY8", "LY9"])),
             ("TECH-IT-01", "Mr. Tan (IT Network & AV)", "IT_OFFICE", "IT_NETWORK", 8, 21, 1, "AVAILABLE", json.dumps(["A1", "A2", "A3", "A4", "A5", "B1"])),
             ("TECH-SEC-01", "Sgt. Azman (Campus Security Duty)", "SECURITY", "SAFETY", 0, 24, 0, "AVAILABLE", json.dumps(["A1", "A2", "A3", "A4", "A5", "B1", "D1", "D2", "D3", "D4", "D5", "D6", "LY2", "LY4", "LY5", "LY6", "LY7", "LY8", "LY9"])),

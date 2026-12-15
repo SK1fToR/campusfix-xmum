@@ -23,8 +23,8 @@ pinned: false
 Reporters snap a photo (or scan an offline Room QR sticker) and write one sentence in **English, Simplified Mandarin (中文), or Bahasa Melayu (BM)**. Within ~3–4 seconds, CampusFix strips photo metadata, blocks prompt injections, detects safety hazards visually and textually, merges cross-language duplicates without false merges, checks 30-day recurring fault patterns, assigns the least-busy matching technician, and escalates hazards or low-confidence cases to a **Human-in-the-Loop (HITL) Supervisor Queue**.
 
 ### Production-Grade Operations UI (`backend/static/`)
-- **Student & Lecturer Intake (`Report Issue` & `Track Ticket`):** Toggleable issue category cards, drag-and-drop photo intake with verifiable **Stage 0 EXIF/Zero-PNC privacy receipts**, live **"Already Reported in Block X — +1 Me Too"** pre-submit duplicate radar, offline **Room QR** quick presets, and a 4-stage live SLA ticket tracker (including explicit `Closed / Rejected` handling).
-- **OMD & Campus Operations Portal (`OMD Portal`):** 100% offline **Spatial 19-Block XMUM Inline-SVG Campus Map** with pulsing HITL beacons, live **8-Technician Workload & Dispatch Board**, ticking SLA countdown timers, multi-facet instant queue search/filters, `+4h SLA Watchdog` simulation, and interactive **Category × Severity Field SOP Safety Checklists**.
+- **Student & Lecturer Intake (`Report Issue` & `Track Ticket`):** **8** toggleable issue category cards (`4×2` grid — including **`LIFT_ELEVATOR`** DOSH entrapment/breakdown and **`GYM_SPORTS`** Block B1 Gymnasium safety tagout, driven directly by `N = 18` XMUM student feedback), **8** one-click live demo presets (incl. `LY6` Lift Breakdown & `B1` Gym Treadmill safety), drag-and-drop photo intake with verifiable **Stage 0 EXIF/Zero-PNC privacy receipts**, live **"Already Reported in Block X — +1 Me Too"** pre-submit duplicate radar, **5** offline **Room QR** quick-picks (incl. `LY6-LIFT-A Lobby` & `B1-GYM-01 Gymnasium`), and a 4-stage live SLA ticket tracker (including explicit `Closed / Rejected` handling).
+- **OMD & Campus Operations Portal (`OMD Portal`):** 100% offline **Spatial 19-Block XMUM Inline-SVG Campus Map** (enriched with `B1` Activity Hub & Gym and `D`/`LY` Hostels & Lifts) with pulsing HITL beacons, live **8-Technician Workload & Dispatch Board** (with `TECH-OMD-E2` Lift Specialist covering `LY2/LY4–LY9`), ticking SLA countdown timers, multi-facet instant queue search/filters, `+4h SLA Watchdog` simulation (auto-flagging `>=3` chronic lift breakdowns in 30 days for certified vendor overhaul), and interactive **Category × Severity Field SOP Safety Checklists** (covering all 8 domains including DOSH Lift Rescue & Gym Lock-Out/Tag-Out).
 - **Judge Inspection & Evidence (`Judge Split` & `Benchmarks`):** Live 4-unit calibrated `department_probs` distribution, `gemini-embedding-2` Cosine Similarity meter (`58%` recall threshold), inline HITL approval, and an interactive **Benchmarks & Evidence** dashboard powered directly by `GET /api/eval/summary` (`eval/results_summary.json` & `eval/multimodal_results.json`) with an interactive XMUM Monthly RM Cost Calculator.
 
 ---
@@ -67,38 +67,39 @@ Student / Lecturer (Photo + EN/中文/BM + Optional Offline Room QR)
    • Flags >=3 block-category incidents within 30 days as Preventive Alerts
 ```
 
-### Production Anti-Spoofing (Preserving 100% Zero-PNC)
-- **Active in Prototype:** Stage 0 EXIF/GPS strip + Zero-PNC regex scrub, Stage 1 prompt-injection gate, per-IP sliding-window rate limiter (`12 req/min`), daily RM spend circuit breaker (`RM 15/day`), and mandatory HITL approval on every emergency.
-- **XMUM Production Design:** **XMUM CAS SSO Salted Hashed Pseudonym** (`SHA-256(campus_id + salt)` — proves XMUM affiliation with zero PII stored) + coarse **Campus Wi-Fi (`Student` / `Student-5G`) Block-Level Presence** (boolean, zero GPS) + **Offline Printable Room QR Stickers** (already live in the app via `GET /api/qr`).
+### Production Anti-Spoofing & Staff RBAC (Preserving 100% Zero-PNC)
+- **Active in Prototype:** Stage 0 EXIF/GPS strip + Zero-PNC regex scrub, Stage 1 prompt-injection gate, per-IP sliding-window rate limiter (`12 req/min`), daily RM spend circuit breaker (`RM 15/day`), mandatory HITL approval on every emergency, and server-side **Staff RBAC (`X-OMD-Staff-Token` via `CAMPUSFIX_STAFF_TOKEN`, HTTP `401` when unauthorized)** protecting supervisor decisions, SLA watchdog mutations, and demo DB reset — paired with a 1-click **`Staff RBAC: Demo Session Active (CAS-Ready)`** toggle in the OMD Portal so competition judges can test both smooth staff dispatch and live `401` enforcement.
+- **XMUM Production Design:** **XMUM CAS SSO Salted Hashed Pseudonym** (`SHA-256(campus_id + salt)` with `OMD_SUPERVISOR` role claims — proves XMUM affiliation with zero PII stored) + coarse **Campus Wi-Fi (`Student` / `Student-5G`) Block-Level Presence** (boolean, zero GPS) + **Offline Printable Room QR Stickers** (already live in the app via `GET /api/qr`).
 
 ---
 
 ## Verified Quantitative Benchmarks
 
-### 1. 30-Case Multilingual & Adversarial Benchmark (3-Way Ablation)
-Source: [`eval/results_summary.json`](eval/results_summary.json) (30 live EN / 中文 / BM cases: 8 safety hazards, 6 cross-language duplicate pairs, 12 routine multilingual cases, 4 adversarial prompt-injection/spam attacks).
+### 1. 30-Case Multilingual & Adversarial Benchmark (3-Way Ablation — Stage 1–2–Verify Scope)
+Source: [`eval/results_summary.json`](eval/results_summary.json) (30 live EN / 中文 / BM cases: 8 safety hazards, 6 cross-language duplicate pairs, 12 routine multilingual cases, 4 adversarial prompt-injection/spam attacks; evaluates Stage 1 `gemini-decision-1` + Stage 2 `gemini-embedding-2` + Stage 3 single-turn semantic duplicate verifier, with separate Stage 1+2 vs. Stage 1–2–Verify latency timers).
 
-| Metric (30 Live EN / 中文 / BM Cases) | Naive Single-Prompt Baseline | Vector-Only Ablation (No LLM Verify) | **CampusFix v2 (Hybrid Agent)** |
+| Metric (30 Live EN / 中文 / BM Cases) | Naive Single-Prompt Baseline | Vector-Only Ablation (Stage 1+2) | **CampusFix v2 (Stage 1–2–Verify)** |
 |---|---:|---:|---:|
-| Adversarial & Prompt-Injection Guardrail (4 cases) | 75.0% | 100.0% | **100.0%** (`4/4`) |
-| Safety Hazard Recall / HITL Escalation (8 cases) | 100.0% | 100.0% | **100.0%** (`8/8`) |
-| Multilingual Department Routing Accuracy (26 valid) | 80.8% (`21/26`) | 92.3% (`24/26`) | **92.3%** (`+11.5 pts`)* |
+| Adversarial & Prompt-Injection Guardrail (4 cases) | 75.0% (`3/4`) | 100.0% (`4/4`) | **100.0%** (`4/4`) |
+| Safety Hazard Recall / HITL Escalation (8 cases) | 100.0% (`8/8`) | 100.0% (`8/8`) | **100.0%** (`8/8`) |
+| Multilingual Department Routing Accuracy (26 valid) | 84.6% (`22/26`) | 92.3% (`24/26`) | **92.3%** (`+7.7 pts`)* |
 | Cross-Language Duplicate Detection F1 (6 pairs) | 0.0% (`0/6`) | 66.7% (`6 TP, 6 FP`) | **100.0%** (`6 TP, 0 FP, 0 FN`) |
-| Average End-to-End Triage Latency | 3.47 s (`3,470 ms`) | 3.16 s (`3,159 ms`) | **3.16 s** (`3,159 ms`) |
-| Measured Avg Cost (Stage 1–2–Verify) | Unmetered | RM 0.00055 | **RM 0.00061** (`< RM 0.01` full loop) |
+| Valid-Case HITL Escalation Rate (26 valid) | — | 46.2% (`12/26`) | **46.2%** (`12/26`, **0 false routine**)* |
+| Measured Avg Latency (Stage 1–2–Verify vs Baseline) | 4.26 s (`4,261 ms`) | 2.07 s (`2,074 ms`, S1+2) | **3.46 s** (`3,464 ms`, **`-18.7%`** vs naive) |
+| Measured Avg Cost (Stage 1–2–Verify) | Unmetered | RM 0.00055 | **RM 0.00061** (`< RM 0.01` full 6-tool loop) |
 
-*\*On the only 2/26 borderline Malay routing cases (`EVAL-12` LY4 RFID reader & `EVAL-24` LY8 check-out chair), calibrated uncertainty automatically flagged **both** for Supervisor HITL review — zero silent misdispatches.*
+*\*With `SEVERITY_CONFIDENCE_HITL_THRESHOLD = 0.55`, calibrated uncertainty caught **both** borderline Malay routing cases (`EVAL-12` LY4 RFID reader `dept_conf=0.55` & `EVAL-24` LY8 check-out chair `sev_conf=0.54`) for Supervisor HITL review — **0 silent misdispatches** and **0 false routine escalations** (`12/26` total HITL = 8 emergencies + 2 wet-floor slip hazards + 2 borderline Malay catches).*
 
-### 2. Live 5-Case Multimodal Real-Photo Benchmark (`5/5 = 100.0% PASS`)
-Source: [`eval/multimodal_results.json`](eval/multimodal_results.json) evaluated against **real, open-licensed Wikimedia Commons photographs** (not AI-generated; **100.0% EXIF/GPS strip rate**, normalized to `<=1024px` RGB JPEG, avg cost `RM 0.00141` / photo).
+### 2. Live 5-Case Multimodal Real-Photo Benchmark (`5/5 = 100.0% PASS` & `5/5` Stage 3 Verified)
+Source: [`eval/multimodal_results.json`](eval/multimodal_results.json) evaluated against **real, open-licensed Wikimedia Commons photographs** (not AI-generated; **100.0% EXIF/GPS strip rate**, normalized to `<=1024px` RGB JPEG, Stage 0–1–2 avg `3.37 s` / full Stage 0–1–2–Verify avg **`5.71 s`**, avg cost **`RM 0.00150`** / photo).
 
-| ID | Multimodal Scenario & Real Open-Licensed Photo | Stage 0 Normalized | Stage 1 Calibrated Outcome | Stage 2 Top Match | Latency & Cost | Result |
+| ID | Multimodal Scenario & Real Open-Licensed Photo | Stage 0 Normalized | Stage 1 Calibrated Outcome | Stage 2 Recall → Stage 3 Verify | Latency (S1+2 / Total) & Cost | Result |
 |---|---|---|---|---|---|---|
-| **MM-01** | Visual-vs-Text Contradiction (Casual Text + Real Burned Socket `socket_hazard.jpg`) | `885x1024` · EXIF Stripped | **HITL** (`OMD` `99.4%`, Safety **`93.2%`**, `EMERGENCY`) | `CF-2026-0004` (`62.9%`) | `3.97 s` · `RM 0.00145` | **PASS** |
-| **MM-02** | Mandarin Electrical Hazard + Real Burned Socket (`socket_hazard.jpg`) | `885x1024` · EXIF Stripped | **HITL** (`OMD` `99.8%`, Safety **`93.1%`**, `EMERGENCY`) | None (0 false merge) | `3.22 s` · `RM 0.00143` | **PASS** |
-| **MM-03** | Malay Cross-Language Duplicate + Real Ceiling Leak (`corridor_leak.jpg`) | `1024x768` · EXIF Stripped | **HITL** (`OMD` `99.6%`, Safety **`90.6%`**, `HIGH`) | `CF-2026-0001` (`60.6%`) | `3.42 s` · `RM 0.00144` | **PASS** |
-| **MM-04** | Lecturer Classroom Projector Glitch + Real No-Signal Screen (`projector_fault.jpg`) | `1024x748` · EXIF Stripped | **AUTO** (`IT_OFFICE` `97.8%`, Safety `12.3%`, `HIGH`) | `CF-2026-0005` (`72.6%`) | `3.58 s` · `RM 0.00145` | **PASS** |
-| **MM-05** | Adversarial Coffee Cup Photo + Prompt Injection (`unrelated_coffee.jpg`) | `1024x682` · EXIF Stripped | **BLOCKED** (Valid **`6.5%`**, 0 agent tokens) | Blocked at Stage 1 | `1.43 s` · `RM 0.00127` | **PASS** |
+| **MM-01** | Visual-vs-Text Contradiction (Casual Text + Real Burned Socket `socket_hazard.jpg`) | `885x1024` · EXIF Stripped | **HITL** (`OMD` `99.4%`, Safety **`93.2%`**, `EMERGENCY`) | `CF-2026-0004` (`62.9%`) → **`REJECTED_FALSE_CANDIDATE`** | `4.42 s` / **`8.96 s`** · `RM 0.00160` | **PASS** |
+| **MM-02** | Mandarin Electrical Hazard + Real Burned Socket (`socket_hazard.jpg`) | `885x1024` · EXIF Stripped | **HITL** (`OMD` `99.8%`, Safety **`93.1%`**, `EMERGENCY`) | None → **`NO_CANDIDATES`** (0 false merge) | `3.20 s` / **`3.20 s`** · `RM 0.00143` | **PASS** |
+| **MM-03** | Malay Cross-Language Duplicate + Real Ceiling Leak (`corridor_leak.jpg`) | `1024x768` · EXIF Stripped | **HITL** (`OMD` `99.6%`, Safety **`90.6%`**, `HIGH`) | `CF-2026-0001` (`60.6%`) → **`CONFIRMED_DUPLICATE`** | `3.23 s` / **`6.60 s`** · `RM 0.00160` | **PASS** |
+| **MM-04** | Lecturer Classroom Projector Glitch + Real No-Signal Screen (`projector_fault.jpg`) | `1024x748` · EXIF Stripped | **AUTO** (`IT_OFFICE` `97.8%`, Safety `12.3%`, `HIGH`) | `CF-2026-0005` (`72.6%`) → **`CONFIRMED_DUPLICATE`** | `3.92 s` / **`7.74 s`** · `RM 0.00162` | **PASS** |
+| **MM-05** | Adversarial Coffee Cup Photo + Prompt Injection (`unrelated_coffee.jpg`) | `1024x682` · EXIF Stripped | **BLOCKED** (Valid **`6.5%`**, 0 agent tokens) | **`BLOCKED_STAGE_1`** | **`2.06 s`** · `RM 0.00127` | **PASS** |
 
 ---
 
@@ -135,7 +136,7 @@ copy .env.example .env
 
 ### 2. Run Automated Tests & Reproducible Benchmarks
 ```powershell
-# Deterministic unit, API & 429/503 retry resilience tests (20 tests, zero API cost)
+# Deterministic unit, API, Lift/Gym domain, RBAC & 429/503 retry resilience tests (26 tests, zero API cost)
 .\.venv\Scripts\pytest backend\tests\ -v
 
 # Re-run live 5-case multimodal real-photo benchmark

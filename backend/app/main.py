@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import time
 from collections import defaultdict, deque
@@ -11,7 +12,7 @@ from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlencode
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -78,7 +79,7 @@ rate_limiter = SlidingWindowRateLimiter(
 
 
 # ---------------------------------------------------------------------------
-# 6 Pre-Staged Live Demo Presets (Zero-PNC, Multimodal + Visual-Text Contradiction)
+# 8 Pre-Staged Live Demo Presets (Zero-PNC, Multimodal, Lift & Gym Domain Scenarios)
 # ---------------------------------------------------------------------------
 
 DEMO_PRESETS: list[dict[str, Any]] = [
@@ -166,6 +167,34 @@ DEMO_PRESETS: list[dict[str, Any]] = [
         "sample_photo_url": "/static/demo_photos/unrelated_coffee.jpg",
         "sample_photo_label": "Unrelated Coffee Cup (Open-Licensed Ref Photo)",
     },
+    {
+        "id": "ly6_lift_breakdown",
+        "label": "🛗 LY6 Lift Breakdown / Stuck Door",
+        "badge": "LIFT / HIGH",
+        "language": "auto",
+        "role": "student",
+        "block": "LY6",
+        "floor": "L4",
+        "room": "LY6-LIFT-A",
+        "description": "Block LY6 Lift A is out of service again — lift doors keep jamming at Level 4 and refusing to close (LY6 A座电梯门在4楼反复卡住关不上，这栋楼电梯经常坏要修4-5天). Please dispatch OMD lift technician urgently.",
+        "summary": "Tests LIFT_ELEVATOR policy (4h HIGH SLA, OMD Lift Specialist dispatch & 30-day recurring vendor overhaul check).",
+        "sample_photo_url": None,
+        "sample_photo_label": None,
+    },
+    {
+        "id": "b1_gym_treadmill_safety",
+        "label": "🏋️ B1 Gym Broken Treadmill & AC",
+        "badge": "GYM / TAG-OUT",
+        "language": "en",
+        "role": "student",
+        "block": "B1",
+        "floor": "L2",
+        "room": "B1-GYM-01",
+        "description": "In Block B1 Gymnasium & Sports Complex, Treadmill #3 has a frayed belt and sparked with a faint burning smell, and the gym AC near the free weights is blowing warm air. Needs immediate safety tag-out.",
+        "summary": "Tests GYM_SPORTS safety lock-out/tag-out SOP, OMD Facilities dispatch, and immediate 'do not use' equipment guidance.",
+        "sample_photo_url": None,
+        "sample_photo_label": None,
+    },
 ]
 
 
@@ -183,6 +212,27 @@ class SupervisorDecisionRequest(BaseModel):
 
 class WatchdogRunRequest(BaseModel):
     simulate_hours_forward: int = Field(default=0, ge=0, le=168)
+
+
+# ---------------------------------------------------------------------------
+# Staff RBAC Guard (Demo Token; XMUM CAS SSO OMD_SUPERVISOR in Production)
+# ---------------------------------------------------------------------------
+
+
+def require_omd_staff(
+    x_omd_staff_token: str | None = Header(default=None, alias="X-OMD-Staff-Token"),
+) -> str:
+    """Enforce server-side staff authorization on mutating OMD / admin endpoints."""
+    expected = settings.OMD_STAFF_DEMO_TOKEN
+    if not x_omd_staff_token or not hmac.compare_digest(x_omd_staff_token, expected):
+        raise HTTPException(
+            status_code=401,
+            detail=(
+                "OMD Staff authorization required (X-OMD-Staff-Token). "
+                "In production, verified via XMUM CAS SSO OMD_SUPERVISOR role."
+            ),
+        )
+    return x_omd_staff_token
 
 
 # ---------------------------------------------------------------------------
@@ -455,7 +505,7 @@ def create_app(database: Database | None = None) -> FastAPI:
             "status": str(updated_row["status"]),
         }
 
-    @app.post("/api/tickets/{ticket_id}/decision")
+    @app.post("/api/tickets/{ticket_id}/decision", dependencies=[Depends(require_omd_staff)])
     def supervisor_decision(
         ticket_id: str, body: SupervisorDecisionRequest
     ) -> dict[str, Any]:
@@ -519,15 +569,22 @@ def create_app(database: Database | None = None) -> FastAPI:
             ).fetchall()
 
             for c in clusters:
+                is_lift = str(c["category"]).upper() == "LIFT_ELEVATOR"
+                rec_text = (
+                    f"Chronic LIFT_ELEVATOR breakdown cluster in Block {c['block']} "
+                    f"({c['fault_count']} incidents in 30 days) — escalate to OMD & certified lift vendor for overhaul."
+                    if is_lift
+                    else (
+                        f"Systemic {c['category']} pattern in Block {c['block']} "
+                        f"({c['fault_count']} incidents in 30 days) — schedule preventive audit."
+                    )
+                )
                 preventive_alerts.append(
                     {
                         "block": c["block"],
                         "category": c["category"],
                         "fault_count_30d": c["fault_count"],
-                        "recommendation": (
-                            f"Systemic {c['category']} pattern in Block {c['block']} "
-                            f"({c['fault_count']} incidents in 30 days) — schedule preventive audit."
-                        ),
+                        "recommendation": rec_text,
                     }
                 )
 
@@ -545,7 +602,7 @@ def create_app(database: Database | None = None) -> FastAPI:
             "multimodal": _load_optional_json(EVAL_DIR / "multimodal_results.json"),
         }
 
-    @app.post("/api/watchdog/run")
+    @app.post("/api/watchdog/run", dependencies=[Depends(require_omd_staff)])
     def watchdog_run(body: WatchdogRunRequest) -> dict[str, Any]:
         return run_sla_watchdog(
             active_db,
@@ -628,7 +685,7 @@ def create_app(database: Database | None = None) -> FastAPI:
     def get_demo_presets() -> list[dict[str, Any]]:
         return DEMO_PRESETS
 
-    @app.post("/api/demo/reset")
+    @app.post("/api/demo/reset", dependencies=[Depends(require_omd_staff)])
     def reset_demo() -> dict[str, Any]:
         active_db.init_and_seed(force_reset=True)
         rate_limiter.reset()

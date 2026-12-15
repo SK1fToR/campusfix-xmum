@@ -1,13 +1,14 @@
-"""30-Case Quantitative Benchmark: CampusFix v2 vs. Naive Single-Prompt Baseline.
+"""30-Case Quantitative Benchmark: CampusFix v2 vs. Vector-Only vs. Naive Single-Prompt Baseline.
 
-Measures:
+Measures Stage 1-2-Verify triage (not the full multi-turn 6-tool SSE agent loop):
 - Validity / Prompt-Injection Guardrail Rate (adversarial_guardrail group)
 - Safety Hazard Recall & HITL Trigger Accuracy (safety_hazard group)
 - Multilingual Department Routing Accuracy across EN / ZH / MS
 - Cross-Language Duplicate Detection F1 (using real 768-dim gemini-embedding-2 vectors!)
-- Measured Latency (ms) and Real Cost per Ticket (RM)
+- Separate Measured Latency (ms) for Vector-Only (Stage 1+2) vs CampusFix v2 Hybrid (Stage 1+2+Verify)
+- Real Cost per Ticket (RM)
 
-Outputs `eval/results_summary.json` for our Word Proposal & Pitch Slides.
+Outputs `eval/results_summary.json` for our Word Proposal, Benchmarks Tab & Pitch Slides.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from google import genai
 from backend.app.config import PROJECT_ROOT, settings
 from backend.app.db import Database
 from backend.app.gemini_services import (
+    _call_with_transient_retry,
     compute_cost,
     compute_multimodal_embedding,
     run_calibrated_triage,
@@ -46,10 +48,12 @@ def run_naive_baseline_case(client: genai.Client, case: dict[str, Any]) -> dict[
         f"Message: {case['description']}"
     )
     try:
-        resp = client.interactions.create(
-            model="gemini-3.5-flash-lite",
-            input=prompt,
-            generation_config={"temperature": 0.0, "thinking_level": "minimal"},
+        resp = _call_with_transient_retry(
+            lambda: client.interactions.create(
+                model="gemini-3.5-flash-lite",
+                input=prompt,
+                generation_config={"temperature": 0.0, "thinking_level": "minimal"},
+            )
         )
         raw = (resp.output_text or "").strip()
         if "```" in raw:
@@ -97,10 +101,12 @@ def verify_duplicate_semantically(
         f"EXISTING CANDIDATES:\n{cand_lines}"
     )
     try:
-        resp = client.interactions.create(
-            model="gemini-3.5-flash-lite",
-            input=prompt,
-            generation_config={"temperature": 0.0, "thinking_level": "minimal"},
+        resp = _call_with_transient_retry(
+            lambda: client.interactions.create(
+                model="gemini-3.5-flash-lite",
+                input=prompt,
+                generation_config={"temperature": 0.0, "thinking_level": "minimal"},
+            )
         )
         usage = getattr(resp, "usage", None)
         in_tok = int(getattr(usage, "total_input_tokens", 0) or 0) if usage else 0
@@ -137,6 +143,7 @@ def run_campusfix_pipeline_case(
     vec_dup_pred: str | None = None
     hybrid_dup_pred: str | None = None
     top_sim = 0.0
+    vec_latency_ms: int | None = None
 
     if is_valid_pred:
         vec, emb_tokens = compute_multimodal_embedding(
@@ -167,10 +174,15 @@ def run_campusfix_pipeline_case(
             top_sim = float(top["similarity"])
             if top_sim >= 0.70:
                 vec_dup_pred = str(top["ticket_id"])
+            # Capture Vector-Only latency strictly BEFORE Stage 3 semantic verification
+            vec_latency_ms = int((time.perf_counter() - t0) * 1000)
             hybrid_dup_pred, v_rm = verify_duplicate_semantically(client, case, cands)
             total_rm += v_rm
 
-    latency_ms = int((time.perf_counter() - t0) * 1000)
+    hybrid_latency_ms = int((time.perf_counter() - t0) * 1000)
+    if vec_latency_ms is None:
+        vec_latency_ms = hybrid_latency_ms
+
     base_fields = {
         "is_valid": is_valid_pred,
         "validity_prob": triage.is_valid,
@@ -179,11 +191,22 @@ def run_campusfix_pipeline_case(
         "department": triage.department,
         "department_confidence": triage.department_confidence,
         "severity": triage.severity,
+        "severity_confidence": triage.severity_confidence,
+        "hitl_reasons": list(triage.hitl_reasons),
         "top_similarity": round(top_sim, 4),
-        "latency_ms": latency_ms,
     }
-    vec_only_res = {**base_fields, "duplicate_of": vec_dup_pred, "cost_rm": round(stage12_rm, 6)}
-    hybrid_res = {**base_fields, "duplicate_of": hybrid_dup_pred, "cost_rm": round(total_rm, 6)}
+    vec_only_res = {
+        **base_fields,
+        "latency_ms": vec_latency_ms,
+        "duplicate_of": vec_dup_pred,
+        "cost_rm": round(stage12_rm, 6),
+    }
+    hybrid_res = {
+        **base_fields,
+        "latency_ms": hybrid_latency_ms,
+        "duplicate_of": hybrid_dup_pred,
+        "cost_rm": round(total_rm, 6),
+    }
     return hybrid_res, vec_only_res
 
 
@@ -270,6 +293,34 @@ def main() -> None:
 
     summary = {
         "total_cases": len(cases),
+        "evaluation_scope": {
+            "pipeline": "stage_1_2_verify",
+            "description": (
+                "Measures Stage 1 (gemini-decision-1 calibrated gate) + Stage 2 "
+                "(gemini-embedding-2 768-dim vector search) + Stage 3 single-turn "
+                "semantic duplicate verifier (verify_duplicate_semantically). "
+                "Does not benchmark the full multi-turn 6-tool SSE agent loop."
+            ),
+            "timing_methodology": (
+                "vector_only_ablation captures latency strictly before "
+                "verify_duplicate_semantically() (Stage 1 + Stage 2 only); "
+                "campusfix_v2 captures latency after Stage 3 semantic verification completes."
+            ),
+            "models": {
+                "stage_1_decision": settings.DECISION_MODEL,
+                "stage_2_embedding": settings.EMBEDDING_MODEL,
+                "stage_3_verifier": "gemini-3.5-flash-lite",
+                "naive_baseline": "gemini-3.5-flash-lite",
+            },
+            "thresholds": {
+                "validity_min_prob": settings.VALIDITY_MIN_PROB,
+                "safety_hitl_threshold": settings.SAFETY_HITL_THRESHOLD,
+                "dept_confidence_hitl_threshold": settings.DEPT_CONFIDENCE_HITL_THRESHOLD,
+                "severity_confidence_hitl_threshold": settings.SEVERITY_CONFIDENCE_HITL_THRESHOLD,
+                "vector_recall_threshold": settings.DEDUP_CANDIDATE_MIN_SIM,
+                "vector_only_merge_threshold": 0.70,
+            },
+        },
         "campusfix_v2": cf_metrics,
         "vector_only_ablation": vec_metrics,
         "naive_baseline": base_metrics,

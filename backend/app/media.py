@@ -47,7 +47,7 @@ _PNC_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ),
     (
         "XMUM_STUDENT_ID",
-        re.compile(r"\b(?:AIT|SWE|CST|DMT|CST|FIN|ACC|CME|EEE|MBT|JRN|ADV|ENG|MAT|PHY)\d{7}\b", re.IGNORECASE),
+        re.compile(r"\b(?:AIT|SWE|CST|DMT|FIN|ACC|CME|EEE|MBT|JRN|ADV|ENG|MAT|PHY)\d{7}\b", re.IGNORECASE),
         "[REDACTED_STUDENT_ID]",
     ),
     (
@@ -70,7 +70,6 @@ def preprocess_image(raw_bytes: bytes) -> ProcessedImage:
     try:
         with Image.open(io.BytesIO(raw_bytes)) as img:
             original_format = (img.format or "UNKNOWN").upper()
-            had_exif = bool(img.getexif()) or ("exif" in img.info) or ("gps" in str(img.info).lower())
 
             # Apply EXIF orientation BEFORE discarding metadata so photos stay upright
             oriented = ImageOps.exif_transpose(img)
@@ -110,7 +109,8 @@ def preprocess_image(raw_bytes: bytes) -> ProcessedImage:
                 width=clean_img.width,
                 height=clean_img.height,
                 original_format=original_format,
-                exif_stripped=True if had_exif or True else True,
+                # Re-encoding pixels onto a clean RGB canvas with exif=b"" strips all metadata.
+                exif_stripped=True,
             )
     except UnidentifiedImageError as exc:
         raise ValueError(

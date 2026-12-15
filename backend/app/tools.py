@@ -17,7 +17,13 @@ from typing import Any, Literal
 import numpy as np
 from pydantic import BaseModel, Field
 
-from backend.app.config import SLA_POLICY_MINUTES, XMUM_DEPARTMENTS, settings
+from backend.app.config import (
+    DOMAIN_OPERATIONAL_POLICIES,
+    FIELD_SOP_CHECKLISTS,
+    SLA_POLICY_MINUTES,
+    XMUM_DEPARTMENTS,
+    settings,
+)
 from backend.app.db import Database, iso_utc, parse_iso, utc_now
 
 VALID_DEPARTMENTS = ("OMD", "ACCOMMODATION", "IT_OFFICE", "SECURITY")
@@ -30,9 +36,73 @@ VALID_CATEGORIES = (
     "HOSTEL_ACCESS",
     "STRUCTURAL",
     "FURNITURE",
+    "LIFT_ELEVATOR",
+    "GYM_SPORTS",
     "SAFETY",
     "GENERAL",
 )
+
+
+def get_field_sop_checklist(category: str | None, severity: str = "MEDIUM") -> list[str]:
+    """Return deterministic Field Technician SOP safety checklist for category x severity."""
+    cat = _normalize_category(category)
+    sev = (severity or "MEDIUM").strip().upper()
+    cat_map = FIELD_SOP_CHECKLISTS.get(cat, FIELD_SOP_CHECKLISTS["DEFAULT"])
+
+    if cat == "LIFT_ELEVATOR":
+        key = "EMERGENCY" if sev == "EMERGENCY" else "DEFAULT"
+        return list(cat_map[key])
+
+    if cat == "GYM_SPORTS":
+        key = "HIGH_HAZARD" if sev in ("HIGH", "EMERGENCY") else "DEFAULT"
+        steps = list(cat_map[key])
+        if sev == "EMERGENCY":
+            steps.insert(
+                0,
+                "Confirm immediate student/staff safety perimeter & notify 24h OMD (+60 17-313 5947) / Security Desk.",
+            )
+        return steps
+
+    steps = list(cat_map.get("DEFAULT", FIELD_SOP_CHECKLISTS["DEFAULT"]["DEFAULT"]))
+    if sev == "EMERGENCY" and cat != "ELECTRICAL":
+        steps.insert(
+            0,
+            "Confirm immediate student/staff safety perimeter & notify 24h OMD / Security Desk.",
+        )
+    return steps
+
+
+def get_domain_policy_guidance(category: str | None, severity: str = "MEDIUM") -> dict[str, Any]:
+    """Return domain operational policy & safety guidance for specialized XMUM categories."""
+    cat = _normalize_category(category)
+    sev = (severity or "MEDIUM").strip().upper()
+    policy = DOMAIN_OPERATIONAL_POLICIES.get(cat)
+    result: dict[str, Any] = {
+        "category": cat,
+        "severity": sev,
+        "field_sop_checklist": get_field_sop_checklist(cat, sev),
+    }
+    if not policy:
+        return result
+
+    result["policy_label"] = policy["label"]
+    result["owner_department"] = policy["owner_department"]
+    if cat == "LIFT_ELEVATOR":
+        result["mandatory_hitl_for_entrapment"] = True
+        result["recurring_overhaul_threshold"] = policy["recurring_overhaul_threshold"]
+        result["safety_guidance"] = (
+            policy["emergency_safety_guidance"]
+            if sev == "EMERGENCY"
+            else policy["out_of_service_guidance"]
+        )
+    elif cat == "GYM_SPORTS":
+        result["safety_tagout_required"] = sev in ("HIGH", "EMERGENCY")
+        result["safety_guidance"] = (
+            policy["hazard_safety_guidance"]
+            if sev in ("HIGH", "EMERGENCY")
+            else "Route to OMD Facilities under 24-hour MEDIUM SLA for gymnasium/sports complex servicing."
+        )
+    return result
 
 
 @dataclass
@@ -66,11 +136,18 @@ class SearchSimilarTicketsArgs(BaseModel):
 class GetBuildingSlaArgs(BaseModel):
     block: str = Field(..., description="XMUM building block code.")
     severity: Literal["LOW", "MEDIUM", "HIGH", "EMERGENCY"]
+    category: str | None = Field(
+        default=None,
+        description="Optional defect category (e.g. LIFT_ELEVATOR, GYM_SPORTS, ELECTRICAL) to include domain policy & Field SOP checklist.",
+    )
 
 
 class FindTechnicianArgs(BaseModel):
     department: Literal["OMD", "ACCOMMODATION", "IT_OFFICE", "SECURITY"]
-    specialty: str = Field(..., description="Defect specialty, e.g. ELECTRICAL, PLUMBING, HVAC, IT_NETWORK, HOSTEL_ACCESS, SAFETY, GENERAL.")
+    specialty: str = Field(
+        ...,
+        description="Defect specialty, e.g. ELECTRICAL, PLUMBING, HVAC, IT_NETWORK, HOSTEL_ACCESS, LIFT_ELEVATOR, GYM_SPORTS, SAFETY, GENERAL.",
+    )
     block: str = Field(..., description="XMUM building block code.")
 
 
@@ -242,7 +319,7 @@ def get_xmum_building_and_sla_policy(ctx: ToolContext, **kwargs: Any) -> dict[st
         "accommodation_warden": XMUM_DEPARTMENTS["ACCOMMODATION"]["hotline"],
     }
 
-    return {
+    response: dict[str, Any] = {
         "building": building_info,
         "severity": args.severity,
         "severity_level": policy["level"],
@@ -253,6 +330,15 @@ def get_xmum_building_and_sla_policy(ctx: ToolContext, **kwargs: Any) -> dict[st
         "default_office": XMUM_DEPARTMENTS.get(dept_key, XMUM_DEPARTMENTS["OMD"]),
         "emergency_contacts": hotlines,
     }
+    if args.category:
+        domain_info = get_domain_policy_guidance(args.category, args.severity)
+        response["category"] = domain_info["category"]
+        response["field_sop_checklist"] = domain_info["field_sop_checklist"]
+        if "safety_guidance" in domain_info:
+            response["domain_policy"] = {
+                k: v for k, v in domain_info.items() if k != "field_sop_checklist"
+            }
+    return response
 
 
 def find_available_technician(ctx: ToolContext, **kwargs: Any) -> dict[str, Any]:
@@ -274,7 +360,24 @@ def find_available_technician(ctx: ToolContext, **kwargs: Any) -> dict[str, Any]
     ranked: list[tuple[tuple[int, int, int], dict[str, Any]]] = []
     for r in rows:
         zones = json.loads(r["primary_zones"]) if r["primary_zones"] else []
-        spec_match = 1 if r["specialty"].upper() == specialty else 0
+        tech_spec = str(r["specialty"]).upper()
+        tech_name_low = str(r["name"]).lower()
+        if specialty == "LIFT_ELEVATOR":
+            if tech_spec == "LIFT_ELEVATOR" or "lift" in tech_name_low:
+                spec_match = 2
+            elif tech_spec == "ELECTRICAL":
+                spec_match = 1
+            else:
+                spec_match = 0
+        elif specialty == "GYM_SPORTS":
+            if tech_spec == "GYM_SPORTS" or "gym" in tech_name_low:
+                spec_match = 2
+            elif tech_spec == "GENERAL":
+                spec_match = 1
+            else:
+                spec_match = 0
+        else:
+            spec_match = 1 if tech_spec == specialty else 0
         zone_match = 1 if block in zones else 0
         load = int(r["active_tickets"])
         score_key = (-spec_match, -zone_match, load)
@@ -328,6 +431,20 @@ def detect_recurring_fault_pattern(ctx: ToolContext, **kwargs: Any) -> dict[str,
     projected_count = count + 1
     alert = projected_count >= settings.RECURRING_FAULT_THRESHOLD
 
+    if alert and category == "LIFT_ELEVATOR":
+        recommendation = (
+            f"PREVENTIVE LIFT OVERHAUL ALERT: {projected_count} LIFT_ELEVATOR faults in Block {block} "
+            f"within {args.lookback_days} days. Escalate to OMD & certified lift vendor for full "
+            f"traction/door-controller overhaul to eliminate chronic multi-day breakdowns."
+        )
+    elif alert:
+        recommendation = (
+            f"PREVENTIVE MAINTENANCE ALERT: {projected_count} {category} faults in Block {block} "
+            f"within {args.lookback_days} days. Recommend block-wide inspection."
+        )
+    else:
+        recommendation = "No systemic recurring fault pattern detected."
+
     return {
         "block": block,
         "category": category,
@@ -337,11 +454,7 @@ def detect_recurring_fault_pattern(ctx: ToolContext, **kwargs: Any) -> dict[str,
         "threshold": settings.RECURRING_FAULT_THRESHOLD,
         "preventive_alert": alert,
         "recent_ticket_ids": [r["id"] for r in rows[:5]],
-        "recommendation": (
-            f"PREVENTIVE MAINTENANCE ALERT: {projected_count} {category} faults in Block {block} within {args.lookback_days} days. Recommend block-wide inspection."
-            if alert
-            else "No systemic recurring fault pattern detected."
-        ),
+        "recommendation": recommendation,
     }
 
 
@@ -589,7 +702,7 @@ GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
             "properties": {
                 "block": {"type": "string", "description": "XMUM building block code (e.g., D2, D3, A4, B1, LY4)."},
                 "floor": {"type": "string", "description": "Optional floor label (e.g., L3)."},
-                "category": {"type": "string", "description": "Optional defect category (ELECTRICAL, PLUMBING, HVAC, IT_NETWORK, HOSTEL_ACCESS, STRUCTURAL, FURNITURE, SAFETY, GENERAL)."},
+                "category": {"type": "string", "description": "Optional defect category (ELECTRICAL, PLUMBING, HVAC, IT_NETWORK, HOSTEL_ACCESS, STRUCTURAL, FURNITURE, LIFT_ELEVATOR, GYM_SPORTS, SAFETY, GENERAL)."},
                 "window_hours": {"type": "integer", "description": "Lookback window in hours (default 72)."},
             },
             "required": ["block"],
@@ -598,12 +711,13 @@ GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
     {
         "type": "function",
         "name": "get_xmum_building_and_sla_policy",
-        "description": "Retrieve official XMUM building metadata, target SLA deadline, default department office, and emergency hotlines.",
+        "description": "Retrieve official XMUM building metadata, target SLA deadline, default department office, emergency hotlines, and optional category-specific Field SOP & domain policy.",
         "parameters": {
             "type": "object",
             "properties": {
                 "block": {"type": "string", "description": "XMUM building block code."},
                 "severity": {"type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "EMERGENCY"]},
+                "category": {"type": "string", "description": "Optional defect category (e.g. LIFT_ELEVATOR, GYM_SPORTS, ELECTRICAL) to retrieve domain policy & Field SOP checklist."},
             },
             "required": ["block", "severity"],
         },
@@ -616,7 +730,7 @@ GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "department": {"type": "string", "enum": ["OMD", "ACCOMMODATION", "IT_OFFICE", "SECURITY"]},
-                "specialty": {"type": "string", "description": "Defect specialty (ELECTRICAL, PLUMBING, HVAC, IT_NETWORK, HOSTEL_ACCESS, SAFETY, GENERAL)."},
+                "specialty": {"type": "string", "description": "Defect specialty (ELECTRICAL, PLUMBING, HVAC, IT_NETWORK, HOSTEL_ACCESS, LIFT_ELEVATOR, GYM_SPORTS, SAFETY, GENERAL)."},
                 "block": {"type": "string", "description": "XMUM building block code."},
             },
             "required": ["department", "specialty", "block"],
@@ -865,15 +979,22 @@ def run_sla_watchdog(database: Database, simulate_hours_forward: int = 0) -> dic
         ).fetchall()
 
         for c in clusters:
+            is_lift = str(c["category"]).upper() == "LIFT_ELEVATOR"
+            rec_text = (
+                f"Chronic LIFT_ELEVATOR breakdown cluster in Block {c['block']} "
+                f"({c['fault_count']} incidents in 30 days) — escalate to OMD & certified lift vendor for overhaul."
+                if is_lift
+                else (
+                    f"Systemic {c['category']} pattern in Block {c['block']} "
+                    f"({c['fault_count']} incidents in 30 days) — schedule preventive audit."
+                )
+            )
             preventive_alerts.append(
                 {
                     "block": c["block"],
                     "category": c["category"],
                     "fault_count_30d": c["fault_count"],
-                    "recommendation": (
-                        f"Systemic {c['category']} pattern in Block {c['block']} "
-                        f"({c['fault_count']} incidents in 30 days) — schedule preventive audit."
-                    ),
+                    "recommendation": rec_text,
                 }
             )
 

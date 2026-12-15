@@ -116,7 +116,7 @@
     <!-- ==================== VIEWS 1 & 4: SHARED INTAKE + OPTIONAL JUDGE INSPECTOR ==================== -->
     <section id="view-intake-workspace" class="space-y-6">
 
-      <!-- View 1 Only: Institutional Welcome, XMUM Campus Trust Strip & 6 Quick-Issue Category Tiles -->
+      <!-- View 1 Only: Institutional Welcome, XMUM Campus Trust Strip & 8 Quick-Issue Category Tiles -->
       <div id="student-hero-section" class="space-y-5">
         <div class="surface-card rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-5">
           <div class="space-y-2 max-w-2xl">
@@ -158,13 +158,13 @@
           </div>
         </div>
 
-        <!-- 6 Visual Quick-Issue Category Tiles (Toggleable On/Off) -->
+        <!-- 8 Visual Quick-Issue Category Tiles (4x2 Symmetrical Grid, Toggleable On/Off) -->
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 class="text-base font-bold">1. What kind of issue are you reporting?</h2>
             <span class="text-xs muted-text">Optional starter templates — click a tile to fill, click again to clear</span>
           </div>
-          <div id="category-tiles" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div id="category-tiles" class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <button type="button" aria-pressed="false" data-cat="HVAC" data-sample="The air conditioner in my room is not cooling properly and is dripping water onto the floor." class="cat-tile rounded-xl p-3.5 text-left">
               <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
@@ -236,6 +236,30 @@
               <div class="cat-sub-default text-xs muted-text mt-0.5">Desks, doors, glass</div>
               <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
             </button>
+
+            <button type="button" aria-pressed="false" data-cat="LIFT_ELEVATOR" data-sample="Hostel lift in Block LY6 is out of service with doors stuck half-open and error indicator flashing." class="cat-tile rounded-xl p-3.5 text-left">
+              <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
+              <div class="w-9 h-9 rounded-lg bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300 inline-flex items-center justify-center mb-2" aria-hidden="true">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/><path d="m7 10 2-2 2 2"/><path d="m13 14 2 2 2-2"/></svg>
+              </div>
+              <div class="text-sm font-bold leading-snug">Lift / Elevator</div>
+              <div class="cat-sub-default text-xs muted-text mt-0.5">Stuck, out of service</div>
+              <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
+            </button>
+
+            <button type="button" aria-pressed="false" data-cat="GYM_SPORTS" data-sample="Treadmill in Block B1 Gymnasium has a frayed belt and sparking motor, and nearby gym AC is blowing warm air." class="cat-tile rounded-xl p-3.5 text-left">
+              <span class="cat-check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#1c449c] dark:bg-blue-500 text-white inline-flex items-center justify-center" aria-hidden="true">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
+              <div class="w-9 h-9 rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 inline-flex items-center justify-center mb-2" aria-hidden="true">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+              </div>
+              <div class="text-sm font-bold leading-snug">Gym / Sports</div>
+              <div class="cat-sub-default text-xs muted-text mt-0.5">Treadmill, cables, AC</div>
+              <div class="cat-clear-cue text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">Click again to clear</div>
+            </button>
           </div>
           <div id="category-hint-bar" class="hidden mt-2.5 subtle-box rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
             <span id="category-hint-text" class="secondary-text"></span>
@@ -296,11 +320,11 @@
               </div>
             </div>
 
-            <!-- Collapsible Demo Scenarios Drawer (6 Presets with Real Photo Thumbnails) -->
+            <!-- Collapsible Demo Scenarios Drawer (8 Presets with Real Photo Thumbnails + Lift & Gym Scenarios) -->
             <div id="presets-drawer" class="hidden subtle-box rounded-xl p-3.5 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-semibold secondary-text">1-Click Competition Scenarios (auto-attaches real open-licensed JPEG defect photos)</span>
-                <span class="text-[11px] font-semibold muted-text">6 live presets</span>
+                <span class="text-xs font-semibold secondary-text">1-Click Competition Scenarios (open-licensed JPEG photos + Lift &amp; Gym domain demos)</span>
+                <span id="presets-count-label" class="text-[11px] font-semibold muted-text">8 live presets</span>
               </div>
               <div id="preset-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
             </div>
@@ -326,7 +350,7 @@
                       <option value="D5">D5 — Hostel D5</option>
                       <option value="D6">D6 — Canteen / Dining</option>
                     </optgroup>
-                    <optgroup label="Hostels (LY Series)">
+                    <optgroup label="Hostels &amp; Lifts (LY Series)">
                       <option value="LY2">LY2 — Hostel LY2</option>
                       <option value="LY4">LY4 — Hostel LY4</option>
                       <option value="LY5">LY5 — Hostel LY5</option>
@@ -335,13 +359,13 @@
                       <option value="LY8">LY8 — Hostel LY8</option>
                       <option value="LY9">LY9 — Hostel LY9</option>
                     </optgroup>
-                    <optgroup label="Academic &amp; Admin">
+                    <optgroup label="Academic, Gym &amp; Admin">
                       <option value="A1">A1 — Academic Block A1</option>
                       <option value="A2">A2 — Academic Block A2</option>
                       <option value="A3">A3 — Library &amp; Admin</option>
                       <option value="A4">A4 — Engineering &amp; Labs</option>
                       <option value="A5">A5 — Academic Block A5</option>
-                      <option value="B1">B1 — OMD / SAO Hub</option>
+                      <option value="B1">B1 — Activity Hub, Gym &amp; OMD</option>
                     </optgroup>
                   </select>
                 </div>
@@ -535,6 +559,16 @@
           <p class="text-sm muted-text">Supervisor HITL approvals, spatial 19-block campus health map, live technician dispatch load, and SLA watchdog.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-staff-rbac-toggle"
+            type="button"
+            aria-pressed="true"
+            title="Toggle Demo Staff RBAC header (X-OMD-Staff-Token). Turn OFF to verify live server-side HTTP 401 enforcement."
+            class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 dark:text-emerald-200 dark:border-emerald-700 text-xs font-bold transition inline-flex items-center gap-1.5"
+          >
+            <span id="staff-rbac-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span id="staff-rbac-label">Staff RBAC: Demo Session Active (CAS-Ready)</span>
+          </button>
           <button id="btn-watchdog" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700 text-xs font-bold transition inline-flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span>Run SLA Watchdog (+4h Sim)</span>
@@ -778,13 +812,15 @@
         <button id="qr-modal-close" type="button" aria-label="Close Room QR modal" class="px-2.5 py-1 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-bold">✕</button>
       </div>
 
-      <!-- 3 Quick-Pick XMUM Room QR Presets -->
+      <!-- 5 Quick-Pick XMUM Room QR Presets (including Hostel Lift Lobby & B1 Gymnasium) -->
       <div class="space-y-1.5">
         <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Quick-Pick XMUM Locations</div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <button type="button" data-qr-preset="A4|L3|A4-302|lecturer" class="qr-preset-btn px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold text-center transition">A4-302 Lab</button>
           <button type="button" data-qr-preset="D3|L4|D3-405|student" class="qr-preset-btn px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold text-center transition">D3-405 Hostel</button>
           <button type="button" data-qr-preset="A3|L2|A3-L2 Library|student" class="qr-preset-btn px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold text-center transition">A3-L2 Library</button>
+          <button type="button" data-qr-preset="LY6|L1|LY6-LIFT-A|student" class="qr-preset-btn px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold text-center transition">LY6-LIFT-A Lobby</button>
+          <button type="button" data-qr-preset="B1|L2|B1-GYM-01|student" class="qr-preset-btn px-2.5 py-1.5 rounded-lg subtle-box hover:border-[#1c449c] text-xs font-semibold text-center transition sm:col-span-2">B1-GYM-01 Gymnasium</button>
         </div>
       </div>
 

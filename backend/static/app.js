@@ -48,28 +48,28 @@ const BLOCK_DEFAULTS = {
 
 const MAP_LAYOUT = [
   // Academic Spine (Top)
-  { code: "A1", label: "Academic", x: 32, y: 54, w: 152, h: 66 },
-  { code: "A2", label: "Academic", x: 200, y: 54, w: 152, h: 66 },
-  { code: "A3", label: "Library / IT", x: 368, y: 54, w: 184, h: 66 },
-  { code: "A4", label: "Eng. & Labs", x: 568, y: 54, w: 152, h: 66 },
-  { code: "A5", label: "Academic", x: 736, y: 54, w: 152, h: 66 },
+  { code: "A1", label: "Academic", tooltipSub: "Lecture Halls & Tutorial Rooms", x: 32, y: 54, w: 152, h: 66 },
+  { code: "A2", label: "Academic", tooltipSub: "Lecture Halls & Science Labs", x: 200, y: 54, w: 152, h: 66 },
+  { code: "A3", label: "Library / IT", tooltipSub: "Library (L1–3), IT & Admin (L7)", x: 368, y: 54, w: 184, h: 66 },
+  { code: "A4", label: "Eng. & Labs", tooltipSub: "Engineering & Computing Labs", x: 568, y: 54, w: 152, h: 66 },
+  { code: "A5", label: "Academic", tooltipSub: "Lecture Halls & Tutorial Rooms", x: 736, y: 54, w: 152, h: 66 },
   // Central Operations Hub (Middle)
-  { code: "B1", label: "OMD · IT · SAO Hub", x: 310, y: 156, w: 300, h: 64 },
+  { code: "B1", label: "Activity Hub · Gym · OMD", tooltipSub: "Activity Hub & Gym · OMD / IT / SAO", x: 310, y: 156, w: 300, h: 64 },
   // South Hostels & Dining (Bottom Left)
-  { code: "D1", label: "Hostel", x: 32, y: 266, w: 118, h: 52 },
-  { code: "D2", label: "Hostel", x: 162, y: 266, w: 118, h: 52 },
-  { code: "D3", label: "Hostel", x: 292, y: 266, w: 118, h: 52 },
-  { code: "D4", label: "Hostel", x: 32, y: 328, w: 118, h: 52 },
-  { code: "D5", label: "Hostel", x: 162, y: 328, w: 118, h: 52 },
-  { code: "D6", label: "Dining", x: 292, y: 328, w: 118, h: 52 },
+  { code: "D1", label: "Hostel", tooltipSub: "Hostels & Lifts (D Series)", x: 32, y: 266, w: 118, h: 52 },
+  { code: "D2", label: "Hostel", tooltipSub: "Hostels & Lifts (D Series)", x: 162, y: 266, w: 118, h: 52 },
+  { code: "D3", label: "Hostel", tooltipSub: "Hostels & Lifts (D Series)", x: 292, y: 266, w: 118, h: 52 },
+  { code: "D4", label: "Hostel", tooltipSub: "Hostels & Lifts (D Series)", x: 32, y: 328, w: 118, h: 52 },
+  { code: "D5", label: "Hostel", tooltipSub: "Hostels & Lifts (D Series)", x: 162, y: 328, w: 118, h: 52 },
+  { code: "D6", label: "Dining", tooltipSub: "Campus Dining Hall & Food Court", x: 292, y: 328, w: 118, h: 52 },
   // East Hostels (Bottom Right)
-  { code: "LY2", label: "Hostel", x: 454, y: 266, w: 98, h: 52 },
-  { code: "LY4", label: "Hostel", x: 564, y: 266, w: 98, h: 52 },
-  { code: "LY5", label: "Hostel", x: 674, y: 266, w: 98, h: 52 },
-  { code: "LY6", label: "Hostel", x: 784, y: 266, w: 104, h: 52 },
-  { code: "LY7", label: "Hostel", x: 509, y: 328, w: 114, h: 52 },
-  { code: "LY8", label: "Hostel", x: 635, y: 328, w: 114, h: 52 },
-  { code: "LY9", label: "Hostel", x: 761, y: 328, w: 127, h: 52 },
+  { code: "LY2", label: "Hostel", tooltipSub: "Hostels & Lifts (LY Series)", x: 454, y: 266, w: 98, h: 52 },
+  { code: "LY4", label: "Hostel", tooltipSub: "Hostels & Lifts (LY Series)", x: 564, y: 266, w: 98, h: 52 },
+  { code: "LY5", label: "Hostel", tooltipSub: "Hostels & Lifts (LY Series)", x: 674, y: 266, w: 98, h: 52 },
+  { code: "LY6", label: "Hostel", tooltipSub: "Hostels & Lifts (LY Series)", x: 784, y: 266, w: 104, h: 52 },
+  { code: "LY7", label: "Hostel", tooltipSub: "Hostels & Lifts (LY Series)", x: 509, y: 328, w: 114, h: 52 },
+  { code: "LY8", label: "Hostel", tooltipSub: "Hostels & Lifts (LY Series)", x: 635, y: 328, w: 114, h: 52 },
+  { code: "LY9", label: "Hostel", tooltipSub: "Hostels & Lifts (LY Series)", x: 761, y: 328, w: 127, h: 52 },
 ];
 
 // Crisp inline SVG icon snippets (zero OS emojis)
@@ -134,6 +134,37 @@ let lastFocusedBeforeModal = null;
 
 const upvotedTicketIds = new Set();
 const inFlightActions = new Set();
+
+// Demo-friendly Staff RBAC session (production enforces XMUM CAS SSO OMD_SUPERVISOR role)
+const OMD_STAFF_DEMO_TOKEN = "XMUM-OMD-DEMO-2026";
+let staffRbacUnlocked = true;
+
+function buildStaffHeaders(extraHeaders = {}) {
+  const headers = { ...extraHeaders };
+  if (staffRbacUnlocked) {
+    headers["X-OMD-Staff-Token"] = OMD_STAFF_DEMO_TOKEN;
+  }
+  return headers;
+}
+
+function renderStaffRbacPill() {
+  const btn = $("btn-staff-rbac-toggle");
+  const dot = $("staff-rbac-dot");
+  const label = $("staff-rbac-label");
+  if (!btn || !dot || !label) return;
+  btn.setAttribute("aria-pressed", String(staffRbacUnlocked));
+  if (staffRbacUnlocked) {
+    btn.className =
+      "px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 dark:text-emerald-200 dark:border-emerald-700 text-xs font-bold transition inline-flex items-center gap-1.5";
+    dot.className = "w-2 h-2 rounded-full bg-emerald-500 shrink-0";
+    label.textContent = "Staff RBAC: Demo Session Active (CAS-Ready)";
+  } else {
+    btn.className =
+      "px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 dark:text-rose-200 dark:border-rose-700 text-xs font-bold transition inline-flex items-center gap-1.5";
+    dot.className = "w-2 h-2 rounded-full bg-rose-500 shrink-0";
+    label.textContent = "Staff RBAC: Locked (HTTP 401 Test)";
+  }
+}
 
 // ---------------------------------------------------------------------------
 // XSS-Safe Escaping, Clean Labels & Markdown Renderer
@@ -925,6 +956,11 @@ async function loadPresets() {
     currentPresets = [];
   }
 
+  const countLabel = $("presets-count-label");
+  if (countLabel && currentPresets.length) {
+    countLabel.textContent = `${currentPresets.length} live presets`;
+  }
+
   const grid = $("preset-grid");
   grid.innerHTML = currentPresets
     .map((p) => {
@@ -934,7 +970,7 @@ async function loadPresets() {
         ? "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200"
         : p.badge?.includes("BLOCKED")
         ? "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200"
-        : p.badge?.includes("PREVENTIVE")
+        : p.badge?.includes("PREVENTIVE") || p.badge?.includes("LIFT") || p.badge?.includes("TAG-OUT")
         ? "bg-amber-100 text-amber-900 dark:bg-amber-900/45 dark:text-amber-200"
         : "bg-blue-50 text-[#1c449c] dark:bg-blue-950/60 dark:text-blue-200";
       return `
@@ -2091,9 +2127,11 @@ function renderCampusMap(heatmap) {
     node.addEventListener("mouseenter", (e) => {
       if (!tooltip || !shell) return;
       const b = byCode.get(code) || { code, name: `Block ${code}`, active_tickets: 0, pending_hitl: 0, escalated: 0 };
+      const layoutMeta = MAP_LAYOUT.find((m) => m.code === code);
       const hasPrev = activePrevBlocks.has(code);
       tooltip.innerHTML = `
         <div class="font-bold text-[#122e66] dark:text-blue-200">${escapeHtml(b.code)} — ${escapeHtml(b.name)}</div>
+        ${layoutMeta?.tooltipSub ? `<div class="text-[11px] font-semibold text-[#1c449c] dark:text-blue-300 mt-0.5">${escapeHtml(layoutMeta.tooltipSub)}</div>` : ""}
         <div class="mt-1 space-y-0.5 muted-text">
           <div>Active Tickets: <strong class="secondary-text">${escapeHtml(b.active_tickets)}</strong></div>
           ${b.pending_hitl > 0 ? `<div class="text-red-600 dark:text-red-400 font-bold">Pending HITL: ${escapeHtml(b.pending_hitl)}</div>` : ""}
@@ -2382,7 +2420,7 @@ async function handleSupervisorDecision(ticketId, action, dept, customNote = nul
   try {
     const res = await fetch(`/api/tickets/${encodeURIComponent(ticketId)}/decision`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: buildStaffHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         action,
         department: dept,
@@ -2391,7 +2429,7 @@ async function handleSupervisorDecision(ticketId, action, dept, customNote = nul
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
-      showToast(`Action failed for ${ticketId}: ${err.detail || "Server error"}`, "error");
+      showToast(`HTTP ${res.status} — Action blocked for ${ticketId}: ${err.detail || "Server error"}`, "error");
       return false;
     }
     showToast(toastMap[action] || `Updated ${ticketId}.`, action === "REJECT" ? "warning" : "success");
@@ -2419,7 +2457,45 @@ async function handleSupervisorDecision(ticketId, action, dept, customNote = nul
 // Category x Severity Field Technician SOP Safety Checklist
 function getFieldSopSteps(category, severity) {
   const cat = String(category || "GENERAL").toUpperCase();
-  const isEmergency = String(severity || "").toUpperCase() === "EMERGENCY";
+  const sev = String(severity || "").toUpperCase();
+  const isEmergency = sev === "EMERGENCY";
+  const isHighOrEmergency = sev === "HIGH" || isEmergency;
+
+  if (cat === "LIFT_ELEVATOR") {
+    return isEmergency
+      ? [
+          "IMMEDIATE RESCUE PROTOCOL: Establish two-way voice contact via lift intercom, instruct riders NOT to pry doors open, and summon OMD 24h (+60 17-313 5947) + Campus Security + DOSH-certified lift rescue vendor.",
+          "Isolate lift traction power ONLY after verifying cabin landing zone and brake engagement per DOSH rescue procedure.",
+          "Keep lift locked out of service with lobby barricades after evacuation until certified lift vendor clears brake/door-sensor fault.",
+          "Log incident for 30-day recurring lift overhaul audit and mandatory supervisor safety sign-off.",
+        ]
+      : [
+          "Post 'Out of Service' barricades at affected lift lobby floors and record controller fault code.",
+          "Inspect cabin landing alignment, infrared door safety edge sensors, and emergency intercom continuity.",
+          "Dispatch DOSH-certified lift vendor with fault log and check 30-day recurring breakdown count (>=3 triggers overhaul escalation).",
+          "Complete multi-floor load and door-reopen sensor cycle tests before returning lift to student service.",
+        ];
+  }
+
+  if (cat === "GYM_SPORTS") {
+    const gymSteps = isHighOrEmergency
+      ? [
+          "IMMEDIATE SAFETY TAG-OUT: Attach physical 'DO NOT USE — UNSAFE EQUIPMENT' lock-out tag and clear a 2m safety perimeter around the machine.",
+          "For sparking, smoking, or motorized cardio units (treadmills), disconnect wall power plug or isolate DB circuit breaker immediately.",
+          "Inspect steel cables, pulley sheaves, weight-stack pins, or heavy rack anchor bolts for structural fatigue and secure loose parts.",
+          "Keep equipment locked out until OMD Facilities / certified gym vendor replaces damaged components and passes load safety verification.",
+        ]
+      : [
+          "Inspect reported Block B1 Gymnasium / Sports Complex fixture (cardio console, locker, gym AC, or lighting) and cordon off if needed.",
+          "Check electrical power supply, mounting fasteners, and controls for secondary wear or safety risks.",
+          "Repair or log replacement part order with OMD Facilities and verify safe normal operation.",
+          "Clear work area and record maintenance closeout note for OMD audit trail.",
+        ];
+    if (isEmergency) {
+      gymSteps.unshift("Confirm immediate student/staff safety perimeter & notify 24h OMD (+60 17-313 5947) / Security Desk.");
+    }
+    return gymSteps;
+  }
 
   const base = {
     ELECTRICAL: [
@@ -3084,7 +3160,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btn-judge-open-benchmarks").addEventListener("click", () => setActiveView("benchmarks"));
   $("btn-bench-try-judge").addEventListener("click", () => setActiveView("judge"));
 
-  // 6 Quick-Issue Category Tiles (True Toggle On/Off — Fixes P0-1)
+  // 8 Quick-Issue Category Tiles (True Toggle On/Off)
   document.querySelectorAll(".cat-tile").forEach((tile) => {
     tile.addEventListener("click", () => {
       const descEl = $("input-description");
@@ -3275,6 +3351,27 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btn-clear-block-filter").addEventListener("click", clearBlockFilter);
   $("btn-clear-block-map").addEventListener("click", clearBlockFilter);
 
+  // Staff RBAC Demo Session Toggle (allows security judges to test live HTTP 401 guard)
+  const rbacToggleBtn = $("btn-staff-rbac-toggle");
+  if (rbacToggleBtn) {
+    renderStaffRbacPill();
+    rbacToggleBtn.addEventListener("click", () => {
+      staffRbacUnlocked = !staffRbacUnlocked;
+      renderStaffRbacPill();
+      if (staffRbacUnlocked) {
+        showToast(
+          "Staff RBAC Demo Session unlocked (X-OMD-Staff-Token active; CAS SSO ready in production).",
+          "success"
+        );
+      } else {
+        showToast(
+          "Staff RBAC locked (token omitted). Click any staff action to verify server-side HTTP 401 enforcement.",
+          "warning"
+        );
+      }
+    });
+  }
+
   // SLA Watchdog (+4h Simulation) — Explicit Mutation with In-Flight Lock
   $("btn-watchdog").addEventListener("click", async () => {
     const btn = $("btn-watchdog");
@@ -3285,10 +3382,13 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const res = await fetch("/api/watchdog/run", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: buildStaffHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ simulate_hours_forward: 4 }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+        throw new Error(`HTTP ${res.status} — ${err.detail || "Server error"}`);
+      }
       const data = await res.json();
       const escNames = (data.escalated_tickets || [])
         .map((x) => `${x.ticket_id} (${x.block}, +${x.overdue_minutes}m overdue)`)
@@ -3337,8 +3437,15 @@ document.addEventListener("DOMContentLoaded", () => {
     confirmBtn.disabled = true;
     confirmBtn.textContent = "Resetting...";
     try {
-      const res = await fetch("/api/demo/reset", { method: "POST" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const res = await fetch("/api/demo/reset", {
+        method: "POST",
+        headers: buildStaffHeaders(),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+        if (res.status === 401) closeResetModal();
+        throw new Error(`HTTP ${res.status} — ${err.detail || "Server error"}`);
+      }
       closeResetModal();
       resetAllClientState();
       await Promise.all([loadStaffPortal(), loadHealth()]);
@@ -3366,7 +3473,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $(id).addEventListener("change", updateQrModalPreview);
   });
 
-  // 3 Quick-Pick XMUM Room QR Presets
+  // 5 Quick-Pick XMUM Room QR Presets
   document.querySelectorAll(".qr-preset-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const [blk, flr, rm, role] = (btn.dataset.qrPreset || "").split("|");

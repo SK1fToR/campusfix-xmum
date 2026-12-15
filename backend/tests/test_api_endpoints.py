@@ -11,9 +11,12 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from backend.app import gemini_services, main as main_module
+from backend.app.config import settings
 from backend.app.db import Database, iso_utc, utc_now
 from backend.app.main import create_app, rate_limiter
 from backend.app.qr import encode_qr_matrix, generate_qr_svg
+
+STAFF_HEADERS = {"X-OMD-Staff-Token": settings.OMD_STAFF_DEMO_TOKEN}
 
 
 def _client(tmp_path: Path) -> TestClient:
@@ -45,7 +48,7 @@ def test_health_and_reference_endpoints(tmp_path: Path) -> None:
     p = client.get("/api/demo/presets")
     assert p.status_code == 200
     presets = p.json()
-    assert len(presets) == 6
+    assert len(presets) == 8
     by_id = {item["id"]: item for item in presets}
     assert by_id["mandarin_electrical_hazard"]["sample_photo_url"] == "/static/demo_photos/socket_hazard.jpg"
     assert by_id["malay_duplicate_leak"]["sample_photo_url"] == "/static/demo_photos/corridor_leak.jpg"
@@ -54,6 +57,10 @@ def test_health_and_reference_endpoints(tmp_path: Path) -> None:
     assert "cosmetic mark" in by_id["visual_contradiction_hazard"]["description"]
     assert by_id["d3_recurring_ac"]["sample_photo_url"] is None
     assert by_id["adversarial_injection"]["sample_photo_url"] == "/static/demo_photos/unrelated_coffee.jpg"
+    assert by_id["ly6_lift_breakdown"]["block"] == "LY6"
+    assert by_id["ly6_lift_breakdown"]["room"] == "LY6-LIFT-A"
+    assert by_id["b1_gym_treadmill_safety"]["block"] == "B1"
+    assert by_id["b1_gym_treadmill_safety"]["room"] == "B1-GYM-01"
 
 
 def test_offline_qr_svg_generator_and_endpoint(tmp_path: Path) -> None:
@@ -147,6 +154,7 @@ def test_resolve_lifecycle_decrements_technician_load(tmp_path: Path) -> None:
 
     res = client.post(
         "/api/tickets/cf-2026-0001/decision",
+        headers=STAFF_HEADERS,
         json={"action": "RESOLVE", "note": "Overhead pipe joint sealed and corridor dried."},
     )
     assert res.status_code == 200
@@ -165,6 +173,7 @@ def test_resolve_lifecycle_decrements_technician_load(tmp_path: Path) -> None:
     # Re-resolving an already resolved ticket must NOT decrement below previous value
     res2 = client.post(
         "/api/tickets/CF-2026-0001/decision",
+        headers=STAFF_HEADERS,
         json={"action": "RESOLVE", "note": "Double-checked repair."},
     )
     assert res2.status_code == 200
@@ -199,20 +208,25 @@ def test_tickets_analytics_and_watchdog_flow(tmp_path: Path) -> None:
     assert len(an["block_heatmap"]) == 19
 
     # Watchdog +4h simulation escalates overdue tickets & surfaces D3 HVAC cluster
-    wd = client.post("/api/watchdog/run", json={"simulate_hours_forward": 4}).json()
+    wd = client.post(
+        "/api/watchdog/run",
+        headers=STAFF_HEADERS,
+        json={"simulate_hours_forward": 4},
+    ).json()
     assert wd["escalated_count"] >= 2
     assert any(a["block"] == "D3" and a["category"] == "HVAC" for a in wd["preventive_alerts"])
 
     # Supervisor marks escalated ticket contained
     dec = client.post(
         "/api/tickets/CF-2026-0005/decision",
+        headers=STAFF_HEADERS,
         json={"action": "MARK_CONTAINED", "note": "Replaced faulty HDMI cable."},
     )
     assert dec.status_code == 200
     assert dec.json()["status"] == "RESOLVED"
 
     # Reset restores clean 12-ticket seeded state
-    rst = client.post("/api/demo/reset")
+    rst = client.post("/api/demo/reset", headers=STAFF_HEADERS)
     assert rst.status_code == 200
     assert rst.json()["tickets"] == 12
 
@@ -367,6 +381,7 @@ def test_ticket_upvote_success_404_and_409_closed_states(tmp_path: Path) -> None
     # 4. REJECTED ticket -> 409
     rej = client.post(
         "/api/tickets/CF-2026-0009/decision",
+        headers=STAFF_HEADERS,
         json={"action": "REJECT", "note": "Closed as duplicate test."},
     )
     assert rej.status_code == 200
@@ -428,6 +443,7 @@ def test_rejected_ticket_track_stage_index_and_analytics_preventive_flag(tmp_pat
     # 1. Reject an open ticket and inspect /track
     rej = client.post(
         "/api/tickets/CF-2026-0009/decision",
+        headers=STAFF_HEADERS,
         json={"action": "REJECT", "note": "Invalid non-campus item."},
     )
     assert rej.status_code == 200
@@ -456,6 +472,7 @@ def test_rejected_ticket_track_stage_index_and_analytics_preventive_flag(tmp_pat
 
     res = client.post(
         "/api/tickets/CF-2026-0004/decision",
+        headers=STAFF_HEADERS,
         json={"action": "RESOLVE", "note": "HVAC drainage line cleared and tested."},
     )
     assert res.status_code == 200
@@ -465,3 +482,59 @@ def test_rejected_ticket_track_stage_index_and_analytics_preventive_flag(tmp_pat
     assert d3_after["active_tickets"] == 0
     assert d3_after["preventive_flag"] is False
     assert an_after["kpis"]["preventive_alerts"] == 0
+
+
+def test_staff_rbac_guard_enforces_401_without_valid_token(tmp_path: Path) -> None:
+    """Mutating staff/admin endpoints reject missing or invalid X-OMD-Staff-Token with HTTP 401."""
+    client = _client(tmp_path)
+    bad_headers = {"X-OMD-Staff-Token": "INVALID-TOKEN"}
+
+    # 1. POST /api/tickets/{id}/decision blocked without valid token
+    for hdrs in ({}, bad_headers):
+        r_dec = client.post(
+            "/api/tickets/CF-2026-0001/decision",
+            headers=hdrs,
+            json={"action": "RESOLVE", "note": "Unauthorized attempt."},
+        )
+        assert r_dec.status_code == 401
+        detail = r_dec.json()["detail"]
+        assert "X-OMD-Staff-Token" in detail
+        assert "CAS SSO" in detail
+
+    # Confirm zero mutation occurred on CF-2026-0001
+    assert client.get("/api/tickets/CF-2026-0001").json()["status"] == "DISPATCHED"
+
+    # 2. POST /api/watchdog/run blocked without valid token
+    for hdrs in ({}, bad_headers):
+        r_wd = client.post(
+            "/api/watchdog/run",
+            headers=hdrs,
+            json={"simulate_hours_forward": 4},
+        )
+        assert r_wd.status_code == 401
+        assert "X-OMD-Staff-Token" in r_wd.json()["detail"]
+
+    # 3. POST /api/demo/reset blocked without valid token
+    for hdrs in ({}, bad_headers):
+        r_rst = client.post("/api/demo/reset", headers=hdrs)
+        assert r_rst.status_code == 401
+        assert "X-OMD-Staff-Token" in r_rst.json()["detail"]
+
+    # 4. Valid staff token succeeds on all 3 protected endpoints
+    assert (
+        client.post(
+            "/api/tickets/CF-2026-0001/decision",
+            headers=STAFF_HEADERS,
+            json={"action": "RESOLVE", "note": "Authorized resolution."},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            "/api/watchdog/run",
+            headers=STAFF_HEADERS,
+            json={"simulate_hours_forward": 4},
+        ).status_code
+        == 200
+    )
+    assert client.post("/api/demo/reset", headers=STAFF_HEADERS).status_code == 200

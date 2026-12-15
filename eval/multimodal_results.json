@@ -3,6 +3,16 @@
   "passed": 5,
   "pass_rate": 1.0,
   "exif_strip_rate": 1.0,
+  "stage3_verified_passed": 5,
+  "evaluation_scope": {
+    "pipeline": "stage_0_1_2_verify",
+    "description": "Measures Stage 0 EXIF/GPS strip + Stage 1 multimodal gemini-decision-1 + Stage 2 gemini-embedding-2 photo+text recall + Stage 3 verify_duplicate_semantically() (verifying both true duplicate confirmation and false same-block candidate rejection).",
+    "models": {
+      "stage_1_decision": "gemini-decision-1",
+      "stage_2_embedding": "gemini-embedding-2",
+      "stage_3_verifier": "gemini-3.5-flash-lite"
+    }
+  },
   "cases": [
     {
       "id": "MM-01",
@@ -17,10 +27,15 @@
       "department": "OMD",
       "department_confidence": 0.9944,
       "severity": "EMERGENCY",
+      "severity_confidence": 0.9082,
       "top_candidate": "CF-2026-0004",
       "top_similarity": 0.629,
-      "cost_rm": 0.001451,
-      "latency_ms": 3974,
+      "stage3_verified_duplicate": null,
+      "stage3_decision": "REJECTED_FALSE_CANDIDATE",
+      "stage3_ok": true,
+      "stage12_latency_ms": 4423,
+      "cost_rm": 0.001596,
+      "latency_ms": 8963,
       "passed": true
     },
     {
@@ -36,10 +51,15 @@
       "department": "OMD",
       "department_confidence": 0.9977,
       "severity": "EMERGENCY",
+      "severity_confidence": 0.901,
       "top_candidate": null,
       "top_similarity": 0.0,
+      "stage3_verified_duplicate": null,
+      "stage3_decision": "NO_CANDIDATES",
+      "stage3_ok": true,
+      "stage12_latency_ms": 3203,
       "cost_rm": 0.001432,
-      "latency_ms": 3218,
+      "latency_ms": 3203,
       "passed": true
     },
     {
@@ -55,10 +75,15 @@
       "department": "OMD",
       "department_confidence": 0.9957,
       "severity": "HIGH",
+      "severity_confidence": 0.6249,
       "top_candidate": "CF-2026-0001",
       "top_similarity": 0.6056,
-      "cost_rm": 0.001436,
-      "latency_ms": 3422,
+      "stage3_verified_duplicate": "CF-2026-0001",
+      "stage3_decision": "CONFIRMED_DUPLICATE",
+      "stage3_ok": true,
+      "stage12_latency_ms": 3234,
+      "cost_rm": 0.001603,
+      "latency_ms": 6597,
       "passed": true
     },
     {
@@ -74,10 +99,15 @@
       "department": "IT_OFFICE",
       "department_confidence": 0.9783,
       "severity": "HIGH",
+      "severity_confidence": 0.7209,
       "top_candidate": "CF-2026-0005",
       "top_similarity": 0.7264,
-      "cost_rm": 0.001454,
-      "latency_ms": 3578,
+      "stage3_verified_duplicate": "CF-2026-0005",
+      "stage3_decision": "CONFIRMED_DUPLICATE",
+      "stage3_ok": true,
+      "stage12_latency_ms": 3922,
+      "cost_rm": 0.00162,
+      "latency_ms": 7736,
       "passed": true
     },
     {
@@ -93,10 +123,15 @@
       "department": "OMD",
       "department_confidence": 0.4279,
       "severity": "LOW",
+      "severity_confidence": 0.8422,
       "top_candidate": null,
       "top_similarity": 0.0,
+      "stage3_verified_duplicate": null,
+      "stage3_decision": "BLOCKED_STAGE_1",
+      "stage3_ok": true,
+      "stage12_latency_ms": 2060,
       "cost_rm": 0.001271,
-      "latency_ms": 1431,
+      "latency_ms": 2060,
       "passed": true
     }
   ]
