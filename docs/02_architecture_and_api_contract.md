@@ -32,7 +32,7 @@
 ### Calibrated Guardrail Thresholds (`gemini-decision-1`)
 - `is_valid_facility_report.noul < 0.50` → **Blocked at Stage 1** (Spam / Unrelated Photo / Prompt Injection guardrail; zero `gemini-4-hydrogen` tokens spent).
 - `is_safety_emergency.noul >= 0.65` → **Mandatory HITL Safety Escalation**.
-- `department.confidence < 0.75` OR `severity_level.confidence < 0.60` → **Uncertainty HITL Review**.
+- `department.confidence < 0.75` OR `severity_level.confidence < 0.55` → **Uncertainty HITL Review**.
 
 ---
 
@@ -44,7 +44,7 @@
    - `id TEXT PK` (e.g. `CF-2026-0001`)
    - `title TEXT`, `description TEXT`, `language TEXT` (`en` | `zh` | `ms`)
    - `block TEXT`, `floor TEXT`, `room TEXT`
-   - `category TEXT` (`ELECTRICAL` | `PLUMBING` | `HVAC` | `IT_NETWORK` | `HOSTEL_ACCESS` | `STRUCTURAL` | `FURNITURE` | `SAFETY` | `GENERAL`)
+   - `category TEXT` (`ELECTRICAL` | `PLUMBING` | `HVAC` | `IT_NETWORK` | `HOSTEL_ACCESS` | `CIVIL` | `LIFT_ELEVATOR` | `GYM_SPORTS` | `SAFETY` | `GENERAL`)
    - `department TEXT` (`OMD` | `ACCOMMODATION` | `IT_OFFICE` | `SECURITY`)
    - `severity TEXT` (`LOW` | `MEDIUM` | `HIGH` | `EMERGENCY`), `severity_score INT` (1–4)
    - `status TEXT` (`OPEN` | `DISPATCHED` | `PENDING_SUPERVISOR_APPROVAL` | `ESCALATED` | `RESOLVED` | `MERGED` | `REJECTED`)
@@ -119,7 +119,7 @@ Returns filtered ticket list (`status`, `block`, `department`), single ticket wi
 - `GET /api/technicians`: Returns the 8 synthetic XMUM operational crew members with shift windows, specialties, primary zones, status, and live `active_tickets` load counters.
 
 ### `GET /api/eval/summary`
-Read-only endpoint serving reproducible benchmark JSON outputs from `eval/results_summary.json` (`ablation`) and `eval/multimodal_results.json` (`multimodal`) to power the live `Benchmarks` UI tab.
+Read-only endpoint serving reproducible benchmark JSON outputs from `eval/results_summary.json` (`ablation`) and `eval/multimodal_results.json` (`multimodal`) to power the live `Proof` (`Verified Benchmarks`) UI tab.
 
 ### `GET /api/demo/presets` & `POST /api/demo/reset`
-Returns the 6 pre-staged demo scenarios (with open-licensed Wikimedia defect photos) and cleanly resets SQLite to the initial seeded XMUM state for repeatable demos.
+Returns the 8 pre-staged demo scenarios (with open-licensed Wikimedia defect photos) and cleanly resets SQLite to the initial seeded XMUM state for repeatable demos.

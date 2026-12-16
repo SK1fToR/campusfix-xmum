@@ -14,7 +14,7 @@
   <script>
     tailwind.config = { darkMode: "class" };
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=20261216a" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261216c" />
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
@@ -265,9 +265,9 @@
               <div id="step-embedding" class="stage-chip">Embed</div>
               <div id="step-agent_loop" class="stage-chip">Agent</div>
             </div>
-            <div id="resilience-banner" class="hidden rounded-2xl border border-amber-400 bg-amber-50 text-amber-950 p-3 text-s flex items-start justify-between gap-2">
+            <div id="resilience-banner" class="hidden rounded-2xl border border-amber-400 bg-amber-50 text-amber-950 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-100 p-3 text-s flex items-start justify-between gap-2">
               <div id="resilience-banner-body" class="space-y-1"></div>
-              <button id="resilience-close" type="button" class="text-s font-semibold px-2 py-0.5 rounded-full bg-amber-200/70 shrink-0">Dismiss</button>
+              <button id="resilience-close" type="button" class="text-s font-semibold px-2 py-0.5 rounded-full bg-amber-200/70 dark:bg-amber-800/70 dark:text-amber-100 shrink-0">Dismiss</button>
             </div>
             <div id="decision-panel" class="hidden subtle-box rounded-2xl p-3.5 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -606,6 +606,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/static/app.js?v=20261216a"></script>
+  <script type="module" src="/static/app.js?v=20261216c"></script>
 </body>
 </html>

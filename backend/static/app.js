@@ -347,7 +347,7 @@ function statusBadge(st) {
   const map = {
     PENDING_SUPERVISOR_APPROVAL: "bg-red-100 text-red-800 border-red-400 dark:bg-red-900/55 dark:text-red-200 dark:border-red-600",
     ESCALATED: "bg-orange-100 text-orange-900 border-orange-400 dark:bg-orange-900/50 dark:text-orange-200 dark:border-orange-600",
-    DISPATCHED: "bg-[#18181b] text-white border-[#18181b] dark:bg-[#f96316] dark:text-white dark:border-[#f96316]",
+    DISPATCHED: "status-badge-dispatched bg-[#18181b] text-white border-[#18181b] dark:bg-[#f96316] dark:text-white dark:border-[#f96316]",
     OPEN: "bento-apricot",
     RESOLVED: "bento-sage text-emerald-900 dark:text-emerald-200",
     REJECTED: "subtle-box muted-text",
@@ -1163,6 +1163,7 @@ function renderCalibratedGauges(ev) {
   const probs = ev.department_probs && typeof ev.department_probs === "object" ? ev.department_probs : null;
   if (probs) {
     const units = ["OMD", "IT_OFFICE", "ACCOMMODATION", "SECURITY"];
+    const compactUnit = { OMD: "OMD", IT_OFFICE: "IT", ACCOMMODATION: "Hostel", SECURITY: "Security" };
     deptBox.classList.remove("hidden");
     deptBox.innerHTML = `
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1171,10 +1172,10 @@ function renderCalibratedGauges(ev) {
             const p = Number(probs[u] ?? 0) * 100;
             const isWin = u === ev.department;
             return `
-              <div class="rounded-xl p-2 border ${isWin ? "border-[#f96316] bento-apricot" : "divider-soft surface-card"}">
-                <div class="flex items-center justify-between gap-1 text-s mb-1">
-                  <span class="${isWin ? "font-bold" : "font-semibold muted-text"}">${escapeHtml(DEPT_SHORT[u] || u)}</span>
-                  <span class="num font-bold ${isWin ? "" : "muted-text"}">${p.toFixed(0)}%</span>
+              <div class="rounded-xl p-2 border min-w-0 ${isWin ? "border-[#f96316] bento-apricot" : "divider-soft surface-card"}">
+                <div class="flex items-center justify-between gap-1 text-s mb-1 min-w-0">
+                  <span class="truncate ${isWin ? "font-bold" : "font-semibold muted-text"}">${escapeHtml(compactUnit[u] || u)}</span>
+                  <span class="num font-bold shrink-0 ${isWin ? "" : "muted-text"}">${p.toFixed(0)}%</span>
                 </div>
                 <div class="h-1.5 rounded-full overflow-hidden" style="background-color: var(--track-bg);">
                   <div class="h-full ${isWin ? "bg-[#f96316]" : "bg-[#9f9488] dark:bg-neutral-600"} bar-fill" style="width:${Math.max(2, Math.min(100, p))}%"></div>
@@ -3396,7 +3397,7 @@ document.addEventListener("DOMContentLoaded", () => {
       showToast(`Failed to reset Demo DB: ${String(err)}`, "error");
     } finally {
       confirmBtn.disabled = false;
-      confirmBtn.textContent = "Yes, Reset Demo DB";
+      confirmBtn.textContent = "Reset";
     }
   });
 

@@ -750,22 +750,64 @@ html.theme-dark .student-step.blocked {
   font-weight: 600;
   padding: 6px 10px;
   border-radius: 999px;
-  background-color: var(--obsidian-well);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #a19b93;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  color: var(--text-muted);
   transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .stage-chip.active {
+  background-color: var(--apricot-bg);
+  border-color: var(--accent);
+  color: var(--apricot-ink);
+}
+
+.stage-chip.done {
+  background-color: var(--sage);
+  border-color: var(--sage-border);
+  color: #15803d;
+}
+
+html.theme-dark .stage-chip {
+  background-color: var(--obsidian-well);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #a19b93;
+}
+
+html.theme-dark .stage-chip.active {
   border-color: var(--accent);
   color: #fdba74;
   background-color: rgba(249, 99, 22, 0.16);
 }
 
-.stage-chip.done {
+html.theme-dark .stage-chip.done {
   border-color: rgba(52, 211, 153, 0.45);
   color: #86efac;
   background-color: rgba(16, 185, 129, 0.16);
+}
+
+/* Native select option contrast in dark & light themes */
+select option,
+select optgroup {
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+}
+
+/* Inspector mode vertical alignment when receipt + pipeline stack */
+.rsg-stage[data-intake-mode="judge"] .rsg-right-ceramic {
+  justify-content: flex-start;
+}
+
+.rsg-stage[data-intake-mode="judge"] #student-guidance-card {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* Ensure DISPATCHED badge stays crisp inside Matte Obsidian banners */
+.bento-obsidian .status-badge-dispatched {
+  background-color: rgba(249, 99, 22, 0.22);
+  border-color: rgba(249, 99, 22, 0.55);
+  color: #fdba74;
 }
 
 /* Spatial 19-Block XMUM Inline-SVG Map */

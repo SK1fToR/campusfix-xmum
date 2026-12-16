@@ -765,7 +765,7 @@ def build_proposal() -> Path:
             [
                 "Functionality & Technical Implementation",
                 "25%",
-                "End-to-end working FastAPI + SQLite + SSE Dual-View web app; 3 specialized Gemini models; 8 issue categories (incl. Lift/Elevator & Gym/Sports), 8 live presets & 5 Room QR quick-picks; 6 deterministic Pydantic tools (with MYT shift-aware dispatch, continuous background SLA watchdog & optional outbound webhook); server-side X-OMD-Staff-Token RBAC guard; 28/28 pytest suite; 30-case Stage 1–2–Verify 3-way ablation + 5/5 Stage 0–1–2–Verify multimodal eval + 4/4 full 6-tool multi-turn Lift/Gym live agent eval.",
+                "End-to-end working FastAPI + SQLite + SSE web app (Minimal Clarity 'Radiant Split Glass' 5-tab UI: Report, Track, OMD, Inspector, Proof); 3 specialized Gemini models; 8 issue categories (incl. Lift/Elevator & Gym/Sports), 8 live presets & 5 Room QR quick-picks; 6 deterministic Pydantic tools (with MYT shift-aware dispatch, continuous background SLA watchdog & optional outbound webhook); server-side X-OMD-Staff-Token RBAC guard; 28/28 pytest suite; 30-case Stage 1–2–Verify 3-way ablation + 5/5 Stage 0–1–2–Verify multimodal eval + 4/4 full 6-tool multi-turn Lift/Gym live agent eval.",
             ],
             [
                 "Problem Identification & Relevance",
@@ -785,7 +785,7 @@ def build_proposal() -> Path:
             [
                 "Presentation & Demonstration",
                 "15%",
-                "Real-time Split Mission Control UI (calibrated probability gauges, live SSE reasoning trace, 19-block campus heatmap, +4h SLA Watchdog sim), rubric-mapped proposal, and resilient backup demo.",
+                "Minimal Clarity 'Radiant Split Glass' 5-tab UI (Report, Track, OMD, Inspector with calibrated probability gauges & live SSE reasoning trace, 19-block SVG campus map, +4h Watchdog sim, Proof benchmarks), rubric-mapped proposal, and resilient backup demo.",
             ],
         ],
         col_widths=[2.1, 0.7, 4.0],
@@ -1031,7 +1031,7 @@ def build_proposal() -> Path:
     add_bullet(
         doc,
         "Server-Side Staff RBAC Guard (X-OMD-Staff-Token, CAS SSO-Ready): ",
-        "All privileged operational endpoints (POST /api/tickets/{id}/decision, POST /api/watchdog/run, and POST /api/demo/reset) enforce a server-side FastAPI dependency (require_omd_staff) performing constant-time verification of the X-OMD-Staff-Token header (configured via CAMPUSFIX_STAFF_TOKEN, default XMUM-OMD-DEMO-2026). Missing or invalid tokens deterministically return HTTP 401 Unauthorized with zero database mutation. The OMD Supervisor Portal exposes a live toggleable 'Staff RBAC: Demo Session Active (CAS-Ready)' pill (default ON for smooth judging; toggleable OFF on stage to demonstrate real 401 blocks), providing a clean drop-in seam for XMUM CAS SSO tokens in production.",
+        "All privileged operational endpoints (POST /api/tickets/{id}/decision, POST /api/watchdog/run, and POST /api/demo/reset) enforce a server-side FastAPI dependency (require_omd_staff) performing constant-time verification of the X-OMD-Staff-Token header (configured via CAMPUSFIX_STAFF_TOKEN, default XMUM-OMD-DEMO-2026). Missing or invalid tokens deterministically return HTTP 401 Unauthorized with zero database mutation. The OMD Operations view exposes a live toggleable 'RBAC On / Off' pill (default ON for smooth judging; toggleable OFF on stage to demonstrate real 401 blocks), providing a clean drop-in seam for XMUM CAS SSO tokens in production.",
     )
     add_bullet(
         doc,
@@ -1316,7 +1316,7 @@ def build_proposal() -> Path:
             ["Official AI SDK", "google-genai (>= 3.5.0)", "Unified Python client for Decisions API (v1beta), Embeddings API, and stateful Interactions API (v1). Zero deprecated SDKs used."],
             ["Backend & Validation", "Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLite", "Async REST & SSE streaming API, server-side X-OMD-Staff-Token RBAC guard (CAS SSO-ready), per-IP sliding-window rate limiter, schema-validated deterministic tools, and transactional local DB."],
             ["Media & Math", "Pillow (PIL), NumPy", "EXIF/GPS metadata stripping, JPEG/PNG/WebP/RGBA→RGB JPEG normalization (<=1024px), and fast 768-dim cosine similarity ranking."],
-            ["Frontend & Deployment", "HTML5, Tailwind CSS, Modular ES6 JS, Docker", "Zero-build Mission Control UI (8 Quick-Select Issue Category Tiles in 4×2 grid incl. Lift/Elevator & Gym/Sports + 8 One-Click Live Demo Presets + '+1 Me Too' Pre-Submit Radar + Live Tracker + OMD Spatial 19-Block SVG Map + toggleable Staff RBAC Demo Session pill + 8-Technician Load Board + 5 Offline Room QR Quick-Picks incl. LY6-LIFT-A & B1-GYM-01 + Interactive Benchmarks Tab) in a single container."],
+            ["Frontend & Deployment", "HTML5, Tailwind CSS, Modular ES6 JS, Docker", "Zero-build Minimal Clarity 'Radiant Split Glass' 5-tab UI (Report, Track, OMD, Inspector, Proof; Warm Sand/Ceramic/Tangerine light & Matte Obsidian dark themes; 8 quick-tap category chips in 4×2 grid incl. Lift & Gym + 8 one-click live presets + '+1 Me Too' radar + live 4-step tracker + OMD 19-block SVG Campus Map + RBAC On/Off toggle + 8-crew Capacity board + 5 offline Room QR quick-picks incl. LY6-LIFT-A & B1-GYM-01 + Proof Benchmarks) in a single container."],
             ["Testing & Documentation", "Pytest, HTTPX, python-docx, python-pptx", "28 deterministic unit/API/RBAC/shift/retry/domain tests (28/28 PASS), 30-case Stage 1–2–Verify + 5-case Stage 0–1–2–Verify live real-photo + 4-case full 6-tool multi-turn Lift/Gym evaluation harnesses, and programmatic Word/PowerPoint generators."],
             ["Development Environment", "Google Antigravity IDE / Coding Assistant, Git, GitHub, Render", "AI-assisted engineering IDE used for code authoring, test automation, and debugging under full human architectural direction and verification, hosted via GitHub & Render Docker."],
             ["Open-Licensed Demo Photos", "4 Real Wikimedia Commons Photos\n(backend/static/demo_photos/SOURCES.md)", "Real-world, zero-face, EXIF-stripped Creative Commons photographs (NOT AI-generated): socket_hazard.jpg (Karl Palutke, CC BY-SA 2.0), corridor_leak.jpg (Atomicdragon136, CC BY 3.0), projector_fault.jpg (Liz Sullivan, CC BY-SA 4.0), unrelated_coffee.jpg (Artem Beliaikin, CC BY 2.0)."],
