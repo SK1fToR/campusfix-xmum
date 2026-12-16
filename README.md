@@ -185,7 +185,7 @@ docker run --rm -p 7860:7860 --env-file .env campusfix-xmum
 - **Stage 1 Gate:** `gemini-decision-1` (`google-genai >= 3.5.0`, `v1beta` Decisions API — 0 output tokens)
 - **Stage 2 Multimodal Embeddings:** `gemini-embedding-2` (`768`-dim auto-normalized photo + multilingual text embeddings)
 - **Stage 3 Autonomous Agent:** `gemini-3.5-flash-lite` (Interactions API `v1`, `MAX_AGENT_TURNS=6`; optional `gemini-4-hydrogen` via `CAMPUSFIX_AGENT_MODEL`)
-- **Stack & Dev Tools:** Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLite (WAL), Pillow, NumPy, Pytest (`28/28` passing), HTTPX, HTML5 + Offline-Vendored Tailwind CSS + Modular ES6 JS, Docker, Google Antigravity IDE.
+- **Stack & Dev Tools:** Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLite (WAL), Pillow, NumPy, Pytest (`28/28` passing), HTTPX, HTML5 + Offline-Vendored Tailwind CSS + Modular ES6 JS, Docker, Canva (pitch deck), Google Antigravity IDE.
 
 ### Real Open-Licensed Reference Photographs (`backend/static/demo_photos/SOURCES.md`)
 All 4 demo and evaluation photographs are **real-world, open-licensed photographs** from **Wikimedia Commons** (NOT AI-generated), verified free of human faces, watermarks, and PNC data, with EXIF/GPS metadata stripped:
